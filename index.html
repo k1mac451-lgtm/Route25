@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>奪還と逃走の ルート25</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141822;
+    --panel-2: #1c2230;
+    --line: #2d3548;
+    --text: #eef1f7;
+    --muted: #9aa5b8;
+    --accent: #d6b25e;
+    --danger: #d94343;
+    --police: #4ea8ff;
+    --ok: #38b778;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #171c29, var(--bg) 65%);
+    color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 12px;
+    position: relative;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .title-sub {
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 2px;
+  }
+  .title-main {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .credit {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s ease;
+  }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  button.danger { background: rgba(217,67,67,0.18); border-color: var(--danger); color: #ff9c9c; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #0f131c;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .grid-rooms {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    width: 100%;
+    height: 100%;
+  }
+  .room {
+    border: 1px solid #242b3b;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px;
+    font-size: 10px;
+    position: relative;
+    background: rgba(255,255,255,0.01);
+  }
+  .room.selectable {
+    outline: 2px solid var(--accent);
+    background: rgba(214,178,94,0.16);
+    cursor: pointer;
+  }
+  .room.encircled {
+    background: rgba(78,168,255,0.14);
+  }
+  .room.explorable {
+    outline: 2px dashed var(--police);
+    cursor: pointer;
+  }
+  .room.visited {
+    background: rgba(255,255,255,0.05);
+  }
+  .coord { color: #67748d; font-size: 9px; }
+  .center-mark {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .joker-badge { color: #ffd166; }
+  .trace-badge { color: #ff8585; font-size: 11px; }
+
+  .area-layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    pointer-events: none;
+  }
+  .area-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .area-btn {
+    pointer-events: auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 10px;
+    background: rgba(15,20,30,0.85);
+    border: 1px solid var(--police);
+    color: var(--police);
+    opacity: 0.45;
+  }
+  .area-btn.active {
+    opacity: 1;
+    background: var(--police);
+    color: #08101a;
+    box-shadow: 0 0 10px rgba(78,168,255,0.7);
+  }
+  .area-btn.current {
+    opacity: 1;
+    background: #14273d;
+    border-width: 2px;
+    color: #fff;
+  }
+
+  .log {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    max-height: 110px;
+    overflow-y: auto;
+  }
+  .log div { padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(12, 14, 20, 0.96),
+      rgba(12, 14, 20, 0.96) 16px,
+      rgba(217, 67, 67, 0.14) 16px,
+      rgba(217, 67, 67, 0.14) 32px
+    );
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 30;
+    gap: 14px;
+  }
+  .overlay.show { display: flex; }
+  .danger-tag {
+    border: 2px solid var(--danger);
+    color: #ff9c9c;
+    background: rgba(217,67,67,0.18);
+    padding: 6px 14px;
+    font-weight: 800;
+    letter-spacing: 0.25em;
+    font-size: 12px;
+  }
+  .result-box {
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- タイトル -->
+  <div id="screenTitle" class="card" style="margin-top:24px;">
+    <div class="title-sub">奪還と逃走の</div>
+    <div class="title-main">ルート25</div>
+    <div class="credit">制作／美理慈庵　企画／料理長K</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+      <button class="primary" onclick="startGame('JOKER')">JOKER側で開始（パス＆プレイ）</button>
+      <button onclick="startGame('POLICE')">警察（♠）側で開始（パス＆プレイ）</button>
+      <button onclick="toggleRules()">ルール確認</button>
+    </div>
+    <div id="rulesBox" class="log hidden" style="margin-top:12px;max-height:220px;">
+      <div>・全11ターン。JOKERは縦横移動・再訪不可。2〜10ターン目に痕跡（♦2〜10）を残す。</div>
+      <div>・警察は4×4交差点エリア移動のみ。ターン1はエリア配置→探索が可能、以降は移動か探索の1手。</div>
+      <div>・お宝（♦J,Q,K,A,♥）はターン1終了時にランダム配置。獲得／保護はサイレント処理で非公開。</div>
+      <div>・JOKERフェーズ中は警告バナーで警察側を遮断。逮捕で警察勝利、11ターン逃げ切りでJOKER勝利。</div>
+    </div>
+  </div>
+
+  <!-- ゲーム画面 -->
+  <div id="screenGame" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="card between" style="padding:10px 14px;">
+      <div>
+        <div class="title-sub" style="text-align:left;letter-spacing:0.15em;">奪還と逃走の</div>
+        <div style="font-weight:800;font-size:17px;">ルート25</div>
+      </div>
+      <div class="row">
+        <span class="pill" id="turnPill">T1 / 11</span>
+        <span class="pill" id="phasePill">JOKER</span>
+        <button style="padding:6px 10px;font-size:11px;" onclick="switchViewRole()">視点切替</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px;">
+      <div class="board-wrap">
+        <div id="gridRooms" class="grid-rooms"></div>
+        <div id="areaLayer" class="area-layer"></div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="between">
+        <strong id="actionTitle">操作</strong>
+        <span id="viewRoleLabel" class="pill">表示：JOKER</span>
+      </div>
+      <div id="actionDesc" style="font-size:12px;color:var(--muted);"></div>
+      <div id="actionButtons" class="row"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;margin-bottom:4px;">捜査・進行ログ</div>
+      <div id="logBox" class="log"></div>
+    </div>
+  </div>
+
+  <!-- リザルト -->
+  <div id="screenResult" class="result-box hidden">
+    <div class="title-sub">RESULT</div>
+    <div id="winnerText" style="font-size:22px;font-weight:800;text-align:center;"></div>
+    <div class="card" style="background:var(--panel-2);">
+      <div style="font-size:12px;color:var(--muted);">JOKER（JOKER）称号</div>
+      <div id="jokerTitle" style="font-size:18px;font-weight:800;color:#ffd166;"></div>
+      <div id="jokerTreasures" style="font-size:12px;margin-top:4px;"></div>
+    </div>
+    <div class="card" style="background:var(--panel-2);">
+      <div style="font-size:12px;color:var(--muted);">警察（♠／協力時♣）称号</div>
+      <div id="policeTitle" style="font-size:18px;font-weight:800;color:var(--police);"></div>
+      <div id="policeTreasures" style="font-size:12px;margin-top:4px;"></div>
+    </div>
+    <button class="primary" onclick="location.reload()">タイトルへ戻る</button>
+  </div>
+</div>
+
+<!-- 警告バナー遮断オーバーレイ -->
+<div id="overlay" class="overlay">
+  <div class="danger-tag">DANGER / STAND BY</div>
+  <div id="overlayTitle" style="font-size:24px;font-weight:800;"></div>
+  <div id="overlaySub" style="font-size:13px;color:var(--muted);max-width:300px;"></div>
+  <button class="primary" onclick="dismissOverlay()">確認して画面を表示</button>
+</div>
+
+<script>
+const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
+const JOKER_TITLES = {
+  arrest: ['ゴロツキ', 'こそドロ', 'お尋ね者', '大泥棒', '稀代の賞金首'],
+  escape: ['鼠小僧', '闇の侵入者', '月下の盗賊', 'ルパンの系譜', 'ゴエモンソウル']
+};
+const POLICE_TITLES = {
+  arrest: ['鬼平の火付盗賊改', '銭形の突撃班', '大岡裁き・検挙班', '警視庁SP・特務班', '明治の警視総監（川路系譜）'],
+  escape: ['夜回り同心（見失い）', '袋小路の交番班', '月夜の手配書係', 'ICPO・特命追跡官', 'SP・殉職覚悟の残党']
+};
+
+let state = null;
+let viewRole = 'JOKER';
+let overlayPending = false;
+
+function toggleRules() {
+  document.getElementById('rulesBox').classList.toggle('hidden');
+}
+
+function startGame(initialRole) {
+  state = {
+    turn: 1,
+    phase: 'JOKER', // 'JOKER' | 'POLICE' | 'ENDED'
+    jokerPos: null,
+    visited: new Set(),
+    traces: {}, // "r,c" -> number (2..10)
+    revealedTraces: new Set(),
+    treasures: {}, // "r,c" -> '♦J' | ... | '♥'
+    jokerCollected: [],
+    policeProtected: [],
+    area: null, // {r, c} 0..3
+    policeStep: 'PLACE_AREA', // T1: 'PLACE_AREA' | 'SEARCH' | 'DONE', T2+: 'CHOOSE' | 'MOVE_AREA' | 'SEARCH' | 'DONE'
+    winner: null,
+    logs: ['作戦開始。ターン1：JOKERは初期位置を選択してください。']
+  };
+  viewRole = initialRole;
+  document.getElementById('screenTitle').classList.add('hidden');
+  document.getElementById('screenResult').classList.add('hidden');
+  document.getElementById('screenGame').classList.remove('hidden');
+  render();
+}
+
+function placeTreasuresRandomly() {
+  const cells = [];
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const k = `${r},${c}`;
+      if (k !== state.jokerPos) cells.push(k);
+    }
+  }
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+  TREASURES_POOL.forEach((t, idx) => {
+    state.treasures[cells[idx]] = t;
+  });
+}
+
+function silentCollectJoker(key) {
+  const t = state.treasures[key];
+  if (t) {
+    state.jokerCollected.push(t);
+    delete state.treasures[key];
+    // サイレント処理：相手には非公開
+  }
+}
+
+function silentProtectPolice(key) {
+  const t = state.treasures[key];
+  if (t) {
+    state.policeProtected.push(t);
+    delete state.treasures[key];
+    // サイレント処理：相手には非公開
+  }
+}
+
+function addLog(msg) {
+  state.logs.unshift(`T${state.turn} ${msg}`);
+}
+
+function switchViewRole() {
+  viewRole = viewRole === 'JOKER' ? 'POLICE' : 'JOKER';
+  showOverlay(
+    viewRole === 'JOKER' ? 'JOKER視点へ切替' : '警察（♠）視点へ切替',
+    '秘匿情報保護のため、周囲に画面を見られないようご注意ください。'
+  );
+  render();
+}
+
+function showOverlay(title, sub) {
+  overlayPending = true;
+  document.getElementById('overlayTitle').textContent = title;
+  document.getElementById('overlaySub').textContent = sub;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function dismissOverlay() {
+  overlayPending = false;
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function isOrthogonalAdjacent(a, b) {
+  const [r1, c1] = a.split(',').map(Number);
+  const [r2, c2] = b.split(',').map(Number);
+  return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+}
+
+function getAreaRooms(area) {
+  if (!area) return [];
+  return [
+    `${area.r},${area.c}`,
+    `${area.r},${area.c + 1}`,
+    `${area.r + 1},${area.c}`,
+    `${area.r + 1},${area.c + 1}`
+  ];
+}
+
+function onRoomClick(r, c) {
+  if (state.phase === 'ENDED') return;
+  const key = `${r},${c}`;
+
+  if (state.phase === 'JOKER' && viewRole === 'JOKER') {
+    if (state.turn === 1 && !state.jokerPos) {
+      state.jokerPos = key;
+      state.visited.add(key);
+      placeTreasuresRandomly();
+      silentCollectJoker(key);
+      addLog('JOKERが初期配置を完了（お宝ランダム配置・サイレント処理）。');
+      state.phase = 'POLICE';
+      state.policeStep = 'PLACE_AREA';
+      viewRole = 'POLICE';
+      showOverlay('JOKER逃亡中…／捜査フェーズへ移行', '警察（♠）はターン1の特例として捜査エリア配置→探索を行えます。');
+      render();
+      return;
+    }
+    if (isOrthogonalAdjacent(state.jokerPos, key) && !state.visited.has(key)) {
+      const prev = state.jokerPos;
+      if (state.turn >= 2 && state.turn <= 10) {
+        state.traces[prev] = state.turn; // ♦2〜10相当
+      }
+      state.jokerPos = key;
+      state.visited.add(key);
+      silentCollectJoker(key);
+      addLog(`JOKERが移動${state.turn <= 10 ? '（痕跡配置）' : '（最終ターン）'}。`);
+      state.phase = 'POLICE';
+      state.policeStep = 'CHOOSE';
+      viewRole = 'POLICE';
+      showOverlay('JOKER逃亡中…／捜査フェーズへ移行', '警察（♠）はエリア移動または4択探索の1アクションを選択してください。');
+      render();
+    }
+    return;
+  }
+
+  if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
+    const rooms = getAreaRooms(state.area);
+    if (!rooms.includes(key)) return;
+    silentProtectPolice(key);
+
+    if (key === state.jokerPos) {
+      addLog(`探索結果：部屋(${r},${c})でJOKERを逮捕！`);
+      finishGame('POLICE');
+      return;
+    }
+    if (state.traces[key]) {
+      state.revealedTraces.add(key);
+      addLog(`探索結果：部屋(${r},${c})に痕跡♦${state.traces[key]}を発見。`);
+    } else {
+      addLog(`探索結果：部屋(${r},${c})は収穫なし。`);
+    }
+    endTurn();
+  }
+}
+
+function onAreaClick(r, c) {
+  if (state.phase !== 'POLICE' || viewRole !== 'POLICE') return;
+  if (state.policeStep !== 'PLACE_AREA' && state.policeStep !== 'MOVE_AREA') return;
+
+  state.area = { r, c };
+  addLog(`警察が捜査エリア(${r},${c})へ展開。`);
+
+  if (state.turn === 1 && state.policeStep === 'PLACE_AREA') {
+    state.policeStep = 'SEARCH';
+  } else {
+    endTurn();
+    return;
+  }
+  render();
+}
+
+function choosePoliceAction(act) {
+  if (act === 'MOVE_AREA') {
+    state.policeStep = 'MOVE_AREA';
+  } else if (act === 'SEARCH') {
+    state.policeStep = 'SEARCH';
+  }
+  render();
+}
+
+function endTurn() {
+  if (state.turn >= 11) {
+    finishGame('JOKER');
+    return;
+  }
+  state.turn += 1;
+  state.phase = 'JOKER';
+  viewRole = 'JOKER';
+  showOverlay(`TURN ${state.turn}／JOKERフェーズ`, '警察側は待機してください。JOKERは縦横移動（再訪不可）を選択します。');
+  render();
+}
+
+function finishGame(winner) {
+  state.phase = 'ENDED';
+  state.winner = winner;
+  document.getElementById('screenGame').classList.add('hidden');
+  document.getElementById('screenResult').classList.remove('hidden');
+
+  const jokerDiaCount = state.jokerCollected.filter(t => t.startsWith('♦')).length;
+  const policeDiaCount = state.policeProtected.filter(t => t.startsWith('♦')).length;
+  const jokerHasHeart = state.jokerCollected.includes('♥');
+  const policeHasHeart = state.policeProtected.includes('♥');
+
+  const mode = winner === 'POLICE' ? 'arrest' : 'escape';
+  const jBase = JOKER_TITLES[mode][Math.min(4, jokerDiaCount)];
+  const pBase = POLICE_TITLES[mode][Math.min(4, policeDiaCount)];
+
+  document.getElementById('winnerText').textContent =
+    winner === 'POLICE' ? '警察（♠）の勝利 — 逮捕完了' : 'JOKERの勝利 — 11ターン逃げ切り';
+  document.getElementById('jokerTitle').textContent =
+    jBase + (jokerHasHeart ? ' ／ ♥ハート泥棒' : '');
+  document.getElementById('policeTitle').textContent =
+    pBase + (policeHasHeart ? ' ／ ♥要人警護' : '');
+
+  document.getElementById('jokerTreasures').textContent =
+    `獲得お宝：${state.jokerCollected.length ? state.jokerCollected.join(' ') : 'なし'}`;
+  document.getElementById('policeTreasures').textContent =
+    `保護お宝：${state.policeProtected.length ? state.policeProtected.join(' ') : 'なし'}`;
+}
+
+function render() {
+  document.getElementById('turnPill').textContent = `T${state.turn} / 11`;
+  document.getElementById('phasePill').textContent = state.phase === 'JOKER' ? 'JOKER' : '捜査';
+  document.getElementById('viewRoleLabel').textContent = `表示：${viewRole === 'JOKER' ? 'JOKER' : '警察(♠)'}`;
+
+  const encircled = new Set(getAreaRooms(state.area));
+  const grid = document.getElementById('gridRooms');
+  grid.innerHTML = '';
+
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const key = `${r},${c}`;
+      const div = document.createElement('div');
+      div.className = 'room';
+      if (encircled.has(key)) div.classList.add('encircled');
+
+      let selectable = false;
+      let explorable = false;
+
+      if (state.phase === 'JOKER' && viewRole === 'JOKER') {
+        if (state.turn === 1 && !state.jokerPos) selectable = true;
+        else if (state.jokerPos && isOrthogonalAdjacent(state.jokerPos, key) && !state.visited.has(key)) selectable = true;
+      }
+      if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && encircled.has(key)) {
+        explorable = true;
+      }
+      if (selectable) div.classList.add('selectable');
+      if (explorable) div.classList.add('explorable');
+      if (viewRole === 'JOKER' && state.visited.has(key)) div.classList.add('visited');
+
+      let centerHtml = '';
+      if (viewRole === 'JOKER') {
+        if (state.jokerPos === key) centerHtml += `<div class="center-mark joker-badge">🃏</div>`;
+        if (state.traces[key]) centerHtml += `<div class="trace-badge">♦${state.traces[key]}</div>`;
+      } else {
+        if (state.revealedTraces.has(key)) {
+          centerHtml += `<div class="trace-badge">♦${state.traces[key]}</div>`;
+        }
+      }
+
+      div.innerHTML = `<span class="coord">${r},${c}</span>${centerHtml}<span></span>`;
+      div.onclick = () => onRoomClick(r, c);
+      grid.appendChild(div);
+    }
+  }
+
+  // 4x4 交差点エリア描画
+  const areaLayer = document.getElementById('areaLayer');
+  areaLayer.innerHTML = '';
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const node = document.createElement('div');
+      node.className = 'area-node';
+      const btn = document.createElement('button');
+      btn.className = 'area-btn';
+      btn.textContent = '♠';
+      const isCurrent = state.area && state.area.r === r && state.area.c === c;
+      if (isCurrent) btn.classList.add('current');
+      const canPickArea = state.phase === 'POLICE' && viewRole === 'POLICE' &&
+        (state.policeStep === 'PLACE_AREA' || state.policeStep === 'MOVE_AREA');
+      if (canPickArea) btn.classList.add('active');
+      btn.disabled = !canPickArea;
+      btn.onclick = (e) => { e.stopPropagation(); onAreaClick(r, c); };
+      node.appendChild(btn);
+      areaLayer.appendChild(node);
+    }
+  }
+
+  // アクションパネル
+  const titleEl = document.getElementById('actionTitle');
+  const descEl = document.getElementById('actionDesc');
+  const btnsEl = document.getElementById('actionButtons');
+  btnsEl.innerHTML = '';
+
+  if (state.phase === 'JOKER') {
+    titleEl.textContent = 'JOKERフェーズ';
+    if (viewRole === 'JOKER') {
+      descEl.textContent = state.turn === 1 && !state.jokerPos
+        ? '初期配置の部屋を1つ選択してください（確定後にお宝がランダム配置されます）。'
+        : '黄枠の隣接部屋（未踏・縦横のみ）を選択して移動してください。';
+    } else {
+      descEl.textContent = 'JOKER逃亡中… 警察側は待機してください（視点切替で遮断確認可能）。';
+    }
+  } else {
+    titleEl.textContent = '捜査フェーズ（警察♠）';
+    if (viewRole !== 'POLICE') {
+      descEl.textContent = '警察の捜査中です。JOKER側は包囲網と公開済み痕跡を確認できます。';
+    } else if (state.policeStep === 'PLACE_AREA') {
+      descEl.textContent = 'ターン1特例：青く光る交差点（♠）を選んで捜査エリアを配置してください。';
+    } else if (state.policeStep === 'MOVE_AREA') {
+      descEl.textContent = '移動先の交差点（♠）を選択してください。';
+    } else if (state.policeStep === 'SEARCH') {
+      descEl.textContent = '包囲網（青枠）内の4部屋から1つを選んで探索してください。';
+    } else {
+      descEl.textContent = '「エリア移動」または「4択探索」のどちらか1アクションを選択してください。';
+      const b1 = document.createElement('button');
+      b1.textContent = 'エリア移動';
+      b1.onclick = () => choosePoliceAction('MOVE_AREA');
+      const b2 = document.createElement('button');
+      b2.className = 'primary';
+      b2.textContent = '4択探索';
+      b2.disabled = !state.area;
+      b2.onclick = () => choosePoliceAction('SEARCH');
+      btnsEl.append(b1, b2);
+    }
+  }
+
+  document.getElementById('logBox').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+}
+</script>
+</body>
+</html>
