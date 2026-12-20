@@ -45,7 +45,6 @@
   }
   button:disabled { opacity: 0.34; cursor: not-allowed; }
 
-  /* タイトル画面ブラッシュアップ */
   .title-screen {
     grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between;
     padding: 22px 18px; gap: 14px;
@@ -76,10 +75,7 @@
   .title-actions { display: flex; flex-direction: column; gap: 9px; }
   .title-actions button { padding: 13px 12px; font-size: 14px; letter-spacing: 0.04em; }
 
-  /* メイン上段：タイトルバナー＋カタカナターン＋連動リバースパネル */
-  .top-hud {
-    display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch;
-  }
+  .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
   .hud-title {
     display: flex; flex-direction: column; justify-content: center;
     padding: 6px 9px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line);
@@ -100,18 +96,11 @@
     transform-style: preserve-3d;
   }
   .reverse-panel.flip { transform: rotateY(90deg); }
-  .reverse-panel.joker {
-    background: linear-gradient(145deg, #4b131c, #22080d);
-    border-color: #ff7582; color: #ffe3e6;
-  }
-  .reverse-panel.police {
-    background: linear-gradient(145deg, #11345c, #091a30);
-    border-color: #7cc0ff; color: #dceeff;
-  }
+  .reverse-panel.joker { background: linear-gradient(145deg, #4b131c, #22080d); border-color: #ff7582; color: #ffe3e6; }
+  .reverse-panel.police { background: linear-gradient(145deg, #11345c, #091a30); border-color: #7cc0ff; color: #dceeff; }
   .reverse-panel .tag { font-size: 9px; letter-spacing: 0.14em; opacity: 0.85; }
   .reverse-panel .side { font-size: 13px; font-weight: 900; white-space: nowrap; }
 
-  /* 盤面 */
   .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
   .board-wrap {
     position: relative; width: min(100%, calc(100dvh - 234px)); aspect-ratio: 1 / 1;
@@ -157,11 +146,6 @@
   .diamond-shape.found { background: linear-gradient(135deg, #7f1d1d, #3b0d14); border: 2px dashed #fda4af; box-shadow: none; }
   .diamond-num { transform: rotate(-45deg); color: #fff; font-size: clamp(16px, 5vw, 23px); font-weight: 900; }
   .lock-tag { position: absolute; top: 2px; right: 2px; font-size: 12px; line-height: 1; }
-  .treasure-mark {
-    position: absolute; bottom: 2px; left: 3px; font-size: 11px; font-weight: 900;
-    color: #ff7b89; text-shadow: 0 1px 3px #000;
-  }
-  .treasure-mark.heart { color: #ff9ebb; }
 
   .road-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
   .area-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
@@ -193,10 +177,7 @@
     font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center;
   }
 
-  /* 下部：左＝全面メッセージ／右＝コマンド縦積み＋送りボタン */
-  .bottom-dock {
-    display: grid; grid-template-columns: 1fr 122px; gap: 6px; align-items: stretch; min-height: 128px;
-  }
+  .bottom-dock { display: grid; grid-template-columns: 1fr 122px; gap: 6px; align-items: stretch; min-height: 128px; }
   .msg-panel {
     background: #0d111a; border: 1.5px solid #3b4761; border-radius: 12px;
     padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between;
@@ -209,7 +190,6 @@
   .cmd-stack button { width: 100%; padding: 6px 6px; font-size: 11px; }
   .cmd-wait { font-size: 10px; color: var(--muted); text-align: center; padding: 6px 4px; border: 1px dashed var(--line); border-radius: 8px; }
 
-  /* 毎回デカ表示カットイン */
   .cutin {
     position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0);
     background: linear-gradient(90deg, rgba(8,10,16,0.97), rgba(229,190,99,0.34), rgba(8,10,16,0.97));
@@ -240,7 +220,6 @@
 </head>
 <body>
 <div class="app">
-  <!-- 1. タイトル画面 -->
   <div id="screenTitle" class="title-screen card">
     <div>
       <div class="title-kicker">奪還と逃走の</div>
@@ -262,7 +241,6 @@
     <div class="credit">1人プレイ特化版／4パターン・ジャズBGM＆SE内蔵</div>
   </div>
 
-  <!-- 2. メイン盤面 -->
   <div id="screenGame" class="hidden" style="display:contents;">
     <div class="top-hud">
       <div class="hud-title">
@@ -307,21 +285,18 @@
   </div>
 </div>
 
-<!-- 毎回デカ表示カットイン -->
 <div id="cutin" class="cutin">
   <div id="cutinTitle" class="cutin-title"></div>
   <div id="cutinSub" class="cutin-sub"></div>
 </div>
 
-<!-- KEEP OUT 警戒バナー（3秒静止） -->
 <div id="overlay" class="overlay">
   <div class="keepout-tag">KEEP OUT!</div>
-  <div id="overlayTitle" style="font-size:22px;font-weight:900;">JOKERフェーズ警戒中</div>
-  <div id="overlaySub" style="font-size:12px;color:#ffd0d0;max-width:300px;">裏側で潜伏・移動処理を実行中…（3秒静止）</div>
-  <div id="overlayTimer" class="pill" style="font-size:12px;border-color:var(--danger);">3</div>
+  <div id="overlayTitle" style="font-size:22px;font-weight:900;">JOKER思考中…</div>
+  <div id="overlaySub" style="font-size:12px;color:#ffd0d0;max-width:300px;">JOKERテーマ1ループ再生中</div>
+  <div id="overlayTimer" class="pill" style="font-size:12px;border-color:var(--danger);">1/8</div>
 </div>
 
-<!-- 履歴 -->
 <div id="logModal" class="modal" onclick="closeModal('logModal')">
   <div class="card modal-box" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
@@ -332,7 +307,6 @@
   </div>
 </div>
 
-<!-- リザルト -->
 <div id="resultModal" class="modal">
   <div class="card modal-box" style="border-color:var(--accent);display:flex;flex-direction:column;gap:8px;">
     <div class="title-kicker" style="font-size:13px;letter-spacing:0.25em;">ENDING RESULT</div>
@@ -363,8 +337,34 @@ const POLICE_TITLES = {
   escape: ['夜回り同心（見失い）', '袋小路の交番班', '月夜の手配書係', 'ICPO・特命追跡官', 'SP・殉職覚悟の残党']
 };
 
-/* --- Web Audio API: 4パターン・ジャズBGM＆SE --- */
-// ① JOKER / ② POLICE / ③ LAST / ④ ENDING
+/* --- Web Audio API: 4パターンBGM＆SE --- */
+const BGM_PATTERNS = {
+  JOKER: { // ① ジャジーなノワール・ジャズ（7th/9thコード＋ウォーキングベース）
+    tempo: 410,
+    bass: [110, 130.81, 146.83, 155.56, 164.81, 155.56, 146.83, 123.47],
+    lead: [392.0, 466.16, 523.25, 466.16, 392.0, 349.23, 311.13, 392.0],
+    type: 'triangle', vol: 0.055
+  },
+  POLICE: { // ② アップテンポ捜査テーマ
+    tempo: 255,
+    bass: [98, 146.83, 98, 164.81, 110, 164.81, 130.81, 196.0],
+    lead: [587.33, 659.25, 783.99, 659.25, 587.33, 880.0, 783.99, 587.33],
+    type: 'sawtooth', vol: 0.032
+  },
+  LAST: { // ③ ラストエスケープ／最終捜査（共通疾走）
+    tempo: 230,
+    bass: [110, 164.81, 174.61, 196.0, 174.61, 164.81, 146.83, 164.81],
+    lead: [659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 659.25, 783.99],
+    type: 'square', vol: 0.025
+  },
+  ENDING: { // ④ エンディングリザルト（バラード風）
+    tempo: 580,
+    bass: [130.81, 110, 98, 110, 130.81, 146.83, 164.81, 130.81],
+    lead: [523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 523.25, 0],
+    type: 'sine', vol: 0.048
+  }
+};
+
 let audioCtx = null, soundOn = true, bgmTimer = null, bgmStep = 0, currentBgmMode = 'NONE';
 function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -392,11 +392,7 @@ function seFlip() { playTone(260, 0.08, 'triangle', 0.06); playTone(400, 0.07, '
 function seTreasure() { [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, 0.22, 'sine', 0.07, i * 0.07)); }
 function seTrace() { playTone(130, 0.26, 'sawtooth', 0.08); playTone(980, 0.18, 'triangle', 0.05, 0.06); }
 function seMiss() { playTone(220, 0.18, 'sine', 0.05); playTone(175, 0.22, 'sine', 0.04, 0.1); }
-function seAlarm() {
-  playTone(185, 0.34, 'sawtooth', 0.08, 0);
-  playTone(146, 0.34, 'sawtooth', 0.08, 0.42);
-  playTone(185, 0.34, 'sawtooth', 0.08, 0.85);
-}
+function seAlarm() { playTone(185, 0.22, 'sawtooth', 0.07, 0); playTone(146, 0.22, 'sawtooth', 0.07, 0.25); }
 function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 function startBgm(mode) {
   const switched = currentBgmMode !== mode;
@@ -404,40 +400,13 @@ function startBgm(mode) {
   if (switched) bgmStep = 0;
   stopBgm();
   if (!soundOn || !audioCtx || mode === 'NONE') return;
-
-  const patterns = {
-    JOKER: { // ① スウィング・ノワールジャズ
-      tempo: 410,
-      bass: [110, 130.81, 146.83, 155.56, 164.81, 155.56, 146.83, 123.47],
-      lead: [392.0, 0, 466.16, 440.0, 392.0, 349.23, 311.13, 0],
-      type: 'triangle', vol: 0.055
-    },
-    POLICE: { // ② タイト捜査ジャズ
-      tempo: 350,
-      bass: [98, 98, 146.83, 130.81, 123.47, 110, 146.83, 164.81],
-      lead: [587.33, 0, 523.25, 0, 440.0, 493.88, 587.33, 0],
-      type: 'sawtooth', vol: 0.032
-    },
-    LAST: { // ③ ラストエスケープ／最終捜査（共通疾走ジャズ）
-      tempo: 280,
-      bass: [110, 164.81, 174.61, 196.0, 174.61, 164.81, 146.83, 164.81],
-      lead: [659.25, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 659.25],
-      type: 'square', vol: 0.026
-    },
-    ENDING: { // ④ リザルト（エンディング・ジャズバラード）
-      tempo: 520,
-      bass: [130.81, 110, 98, 110, 130.81, 146.83, 164.81, 130.81],
-      lead: [523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 523.25, 0],
-      type: 'sine', vol: 0.05
-    }
-  };
-  const p = patterns[mode] || patterns.JOKER;
+  const p = BGM_PATTERNS[mode] || BGM_PATTERNS.JOKER;
   bgmTimer = setInterval(() => {
     if (!soundOn || !audioCtx) return;
-    const b = p.bass[bgmStep % p.bass.length];
-    const l = p.lead[bgmStep % p.lead.length];
-    playTone(b, p.tempo * 0.0009, p.type, p.vol);
-    if (l > 0) playTone(l, p.tempo * 0.0007, 'sine', 0.038, 0.03);
+    const i = bgmStep % p.bass.length;
+    playTone(p.bass[i], p.tempo * 0.0009, p.type, p.vol);
+    if (p.lead[i] > 0) playTone(p.lead[i], p.tempo * 0.00072, 'sine', 0.038, 0.03);
+    if (mode === 'POLICE' && bgmStep % 2 === 1) playTone(1200, 0.03, 'square', 0.015);
     bgmStep++;
   }, p.tempo);
 }
@@ -456,17 +425,9 @@ function closeModal(id) { document.getElementById(id).classList.remove('show'); 
 function phaseCutin(side) {
   const isJoker = side === 'JOKER';
   if (state.turn === 11) {
-    return {
-      type: 'CUTIN',
-      title: isJoker ? 'ラストエスケープ' : '最終捜査',
-      sub: 'ターン 11 / ラストターン'
-    };
+    return { type: 'CUTIN', title: isJoker ? 'ラストエスケープ' : '最終捜査', sub: 'ターン 11 / ラストターン' };
   }
-  return {
-    type: 'CUTIN',
-    title: isJoker ? 'JOKERサイド' : '警察サイド',
-    sub: `ターン ${state.turn} / 11`
-  };
+  return { type: 'CUTIN', title: isJoker ? 'JOKERサイド' : '警察サイド', sub: `ターン ${state.turn} / 11` };
 }
 
 function buildRoads() {
@@ -505,15 +466,18 @@ async function stepQueue() {
     return;
   }
   if (it.type === 'KEEP_OUT') {
-    stopBgm();
+    // JOKERテーマを1ループ再生しながら待機演出
+    startBgm(state.turn === 11 ? 'LAST' : 'JOKER');
     seAlarm();
     const ov = document.getElementById('overlay');
-    document.getElementById('overlayTitle').textContent = it.title || 'JOKERフェーズ警戒中';
-    document.getElementById('overlaySub').textContent = it.sub || '裏側で潜伏・移動処理を実行中…';
+    const p = BGM_PATTERNS[state.turn === 11 ? 'LAST' : 'JOKER'];
+    const loopLen = p.bass.length;
+    document.getElementById('overlayTitle').textContent = it.title || 'JOKER思考中…';
+    document.getElementById('overlaySub').textContent = it.sub || 'JOKERテーマ1ループ再生中';
     ov.classList.add('show');
-    for (let s = 3; s >= 1; s--) {
-      document.getElementById('overlayTimer').textContent = s;
-      await sleep(1000);
+    for (let step = 1; step <= loopLen; step++) {
+      document.getElementById('overlayTimer').textContent = `${step}/${loopLen}`;
+      await sleep(p.tempo);
     }
     ov.classList.remove('show');
     if (it.onDone) it.onDone();
@@ -601,7 +565,7 @@ function startGame(mode) {
   if (mode === 'CPU_POLICE') {
     enqueue([
       phaseCutin('JOKER'),
-      { type: 'KEEP_OUT', title: 'JOKERフェーズ警戒中', sub: 'CPU JOKERが裏側で潜伏中…', onDone: cpuJokerAct },
+      { type: 'KEEP_OUT', title: 'JOKER思考中…', sub: 'JOKERテーマ1ループ再生中', onDone: cpuJokerAct },
       phaseCutin('POLICE'),
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
       { type: 'MSG', speaker: '捜査本部', text: '初期エリア（A1〜D4）を選択してください。' }
@@ -640,7 +604,7 @@ function onRoomClick(r, c) {
       state.jokerPos = key; state.visited.add(key);
     }
     const t = state.treasures[key];
-    if (t) { state.jokerCollected.push(t); delete state.treasures[key]; addLog(`JOKERが${t}を獲得`); }
+    if (t) { state.jokerCollected.push(t); delete state.treasures[key]; addLog('JOKERがお宝を獲得'); }
     else addLog('JOKERが移動');
 
     const seq = [
@@ -719,7 +683,7 @@ function setPoliceCmd(cmd) {
       viewRole = 'POLICE';
       enqueue([
         phaseCutin('JOKER'),
-        { type: 'KEEP_OUT', title: 'JOKERフェーズ警戒中', sub: 'CPU JOKERが裏側で移動中…', onDone: cpuJokerAct },
+        { type: 'KEEP_OUT', title: 'JOKER思考中…', sub: 'JOKERテーマ1ループ再生中', onDone: cpuJokerAct },
         phaseCutin('POLICE'),
         { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } },
         { type: 'MSG', speaker: '捜査本部', text: '右のコマンド（移動／捜査）を選択してください。' }
@@ -875,10 +839,6 @@ function render() {
       if (state.jokerPos === key) inner.innerHTML = `<div class="joker-icon">🃏</div>`;
       else if (state.traces[key]) {
         inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape ${isLocked?'found':''}"><span class="diamond-num">${state.traces[key]}</span></div></div>${isLocked?'<span class="lock-tag">🔒</span>':''}`;
-      }
-      if (state.treasures[key]) {
-        const t = state.treasures[key];
-        inner.innerHTML += `<span class="treasure-mark ${t==='♥'?'heart':''}">${t}</span>`;
       }
     } else if (isLocked) {
       inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape"><span class="diamond-num">${state.traces[key]}</span></div></div><span class="lock-tag">🔒</span>`;
