@@ -45,6 +45,7 @@
   }
   button.primary { background: var(--accent); color: #111; border-color: #ffe39b; }
   button.blue { background: var(--spade); color: #061221; border-color: #8cc8ff; }
+  button.club { background: var(--club); color: #062016; border-color: #9ff0cf; }
   button.next-btn {
     background: linear-gradient(180deg, #f3d078, #c99b37);
     color: #111; border-color: #ffe7a6; font-weight: 900; width: 100%; padding: 10px 6px;
@@ -53,7 +54,7 @@
 
   .title-screen {
     grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 22px 18px; gap: 14px;
+    padding: 20px 18px; gap: 12px;
     background:
       radial-gradient(circle at 50% 18%, rgba(229,190,99,0.16), transparent 55%),
       linear-gradient(180deg, #101624 0%, #07090e 100%);
@@ -78,8 +79,8 @@
   .suit-strip .blue { color: var(--spade); }
   .suit-strip .gold { color: var(--accent); }
   .credit { text-align: center; font-size: 11px; color: var(--muted); }
-  .title-actions { display: flex; flex-direction: column; gap: 9px; }
-  .title-actions button { padding: 13px 12px; font-size: 14px; letter-spacing: 0.04em; }
+  .title-actions { display: flex; flex-direction: column; gap: 8px; }
+  .title-actions button { padding: 12px 12px; font-size: 13.5px; letter-spacing: 0.03em; }
 
   .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
   .hud-title {
@@ -96,7 +97,7 @@
   .hud-turn .num { font-size: 20px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
 
   .reverse-panel {
-    width: 106px; border-radius: 11px; padding: 5px 8px;
+    width: 112px; border-radius: 11px; padding: 5px 8px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     border: 2px solid #fff; transition: transform 0.32s ease, background 0.25s ease;
     transform-style: preserve-3d;
@@ -105,7 +106,7 @@
   .reverse-panel.joker { background: linear-gradient(145deg, #4b131c, #22080d); border-color: #ff7582; color: #ffe3e6; }
   .reverse-panel.police { background: linear-gradient(145deg, #11345c, #091a30); border-color: #7cc0ff; color: #dceeff; }
   .reverse-panel .tag { font-size: 9px; letter-spacing: 0.14em; opacity: 0.85; }
-  .reverse-panel .side { font-size: 13px; font-weight: 900; white-space: nowrap; }
+  .reverse-panel .side { font-size: 12px; font-weight: 900; white-space: nowrap; }
 
   .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
   .board-wrap {
@@ -174,7 +175,8 @@
     background: var(--spade); border-color: #fff; color: #061221;
     box-shadow: 0 0 16px rgba(59,158,255,0.95); transform: translate(-50%, -50%) scale(1.1);
   }
-  .area-node.current .code { color: #061221; }
+  .area-node.current.club-node { background: var(--club); color: #062016; }
+  .area-node.current .code { color: inherit; }
   .area-node.dim { opacity: 0.4; }
   .club-mini {
     position: absolute; right: -4px; bottom: -2px;
@@ -183,17 +185,17 @@
     font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center;
   }
 
-  .bottom-dock { display: grid; grid-template-columns: 1fr 122px; gap: 6px; align-items: stretch; min-height: 128px; }
+  .bottom-dock { display: grid; grid-template-columns: 1fr 126px; gap: 6px; align-items: stretch; min-height: 132px; }
   .msg-panel {
     background: #0d111a; border: 1.5px solid #3b4761; border-radius: 12px;
-    padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .msg-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .msg-speaker { font-size: 11px; color: var(--accent); font-weight: 900; letter-spacing: 0.08em; }
-  .msg-text { font-size: 14.5px; font-weight: 800; line-height: 1.45; color: #fff; margin-top: 4px; flex: 1; display: flex; align-items: center; }
-  .right-stack { display: flex; flex-direction: column; gap: 5px; justify-content: space-between; }
-  .cmd-stack { display: flex; flex-direction: column; gap: 4px; flex: 1; justify-content: center; }
-  .cmd-stack button { width: 100%; padding: 6px 6px; font-size: 11px; }
+  .msg-header { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .msg-speaker { font-size: 11px; color: var(--accent); font-weight: 900; letter-spacing: 0.06em; }
+  .msg-text { font-size: 14px; font-weight: 800; line-height: 1.42; color: #fff; margin-top: 4px; flex: 1; display: flex; align-items: center; }
+  .right-stack { display: flex; flex-direction: column; gap: 4px; justify-content: space-between; }
+  .cmd-stack { display: flex; flex-direction: column; gap: 3px; flex: 1; justify-content: center; }
+  .cmd-stack button { width: 100%; padding: 5px 6px; font-size: 10.5px; }
   .cmd-wait { font-size: 10px; color: var(--muted); text-align: center; padding: 6px 4px; border: 1px dashed var(--line); border-radius: 8px; }
 
   .cutin {
@@ -214,9 +216,7 @@
   .overlay {
     background: repeating-linear-gradient(-45deg, rgba(12,8,10,0.97), rgba(12,8,10,0.97) 18px, rgba(217,67,67,0.28) 18px, rgba(217,67,67,0.28) 36px);
   }
-  .overlay.silence {
-    background: rgba(3, 5, 9, 0.96);
-  }
+  .overlay.silence { background: rgba(3, 5, 9, 0.96); }
   .modal { background: rgba(7,10,15,0.88); }
   .overlay.show, .modal.show { display: flex; }
   .incident-banner {
@@ -227,7 +227,16 @@
     border: 3px solid var(--danger); color: #ffb4b4; background: rgba(217,67,67,0.28);
     padding: 5px 14px; font-weight: 900; letter-spacing: 0.28em; font-size: 13px;
   }
-  .modal-box { width: 100%; max-width: 400px; max-height: 78dvh; overflow-y: auto; text-align: left; }
+  .modal-box { width: 100%; max-width: 400px; max-height: 82dvh; overflow-y: auto; text-align: left; }
+  .radio-log { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; margin: 8px 0; }
+  .radio-msg { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 11.5px; }
+  .radio-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .radio-presets button { font-size: 10.5px; padding: 5px 7px; }
+  .radio-input-row { display: flex; gap: 6px; }
+  .radio-input-row input {
+    flex: 1; background: #0c1018; color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 9px; font-size: 12px;
+  }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -249,9 +258,10 @@
     <div class="title-actions">
       <button class="primary" onclick="startGame('CPU_JOKER')">JOKERサイドで潜入（vs CPU警察♠）</button>
       <button class="blue" onclick="startGame('CPU_POLICE')">警察サイドで捜査（♠ vs CPU JOKER）</button>
+      <button class="club" onclick="startGame('COOP_POLICE')">協力捜査（♠♣バディ vs CPU JOKER）</button>
     </div>
 
-    <div class="credit">ST＋♦2〜10痕跡整合／5秒思考＆無音切替演出内蔵</div>
+    <div class="credit">カットイン3秒静止／称号刷新／無線連絡（♠♣協力）内蔵</div>
   </div>
 
   <div id="screenGame" class="hidden" style="display:contents;">
@@ -282,7 +292,8 @@
       <div class="msg-panel">
         <div class="msg-header">
           <div class="msg-speaker" id="msgSpeaker">SYSTEM</div>
-          <div class="row" style="gap:4px;">
+          <div class="row" style="gap:3px;">
+            <button id="btnRadio" class="hidden" style="padding:2px 6px;font-size:10px;border-color:var(--club);color:#9ff0cf;" onclick="openModal('radioModal')">無線</button>
             <button id="btnAudio" style="padding:2px 6px;font-size:10px;" onclick="toggleAudio()">音:ON</button>
             <button style="padding:2px 6px;font-size:10px;" onclick="openModal('logModal')">履歴</button>
           </div>
@@ -311,6 +322,25 @@
   <div id="overlayTimer" class="pill" style="font-size:12px;border-color:var(--danger);">5</div>
 </div>
 
+<div id="radioModal" class="modal" onclick="closeModal('radioModal')">
+  <div class="card modal-box" style="border-color:var(--club);" onclick="event.stopPropagation()">
+    <div class="between" style="margin-bottom:6px;">
+      <strong style="color:#9ff0cf;">♠♣ 無線連絡（作戦会議）</strong>
+      <button style="padding:4px 8px;font-size:10px;" onclick="closeModal('radioModal')">閉じる</button>
+    </div>
+    <div class="row" style="gap:6px;margin-bottom:6px;">
+      <button id="radioSenderSpade" class="blue" style="padding:4px 8px;font-size:11px;" onclick="setRadioSender('♠')">♠から送信</button>
+      <button id="radioSenderClub" style="padding:4px 8px;font-size:11px;" onclick="setRadioSender('♣')">♣から送信</button>
+    </div>
+    <div class="radio-presets" id="radioPresets"></div>
+    <div class="radio-input-row">
+      <input id="radioInput" type="text" maxlength="40" placeholder="短文メッセージを入力（40文字まで）" />
+      <button class="club" onclick="sendRadioInput()">送信</button>
+    </div>
+    <div class="radio-log" id="radioLog"></div>
+  </div>
+</div>
+
 <div id="logModal" class="modal" onclick="closeModal('logModal')">
   <div class="card modal-box" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
@@ -331,7 +361,7 @@
       <div id="jokerTreasures" style="font-size:11px;margin-top:3px;"></div>
     </div>
     <div class="card" style="background:var(--panel-2);">
-      <div style="font-size:10px;color:var(--muted);">警察（♠）称号</div>
+      <div style="font-size:10px;color:var(--muted);">警察（♠／♣バディ）称号</div>
       <div id="policeTitle" style="font-size:16px;font-weight:900;color:var(--spade);"></div>
       <div id="policeTreasures" style="font-size:11px;margin-top:3px;"></div>
     </div>
@@ -342,16 +372,24 @@
 <script>
 const ROWS = ['A', 'B', 'C', 'D'];
 const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
+const RADIO_PRESETS = [
+  'ダイヤの臭いがする！',
+  'そっちは移動、こっちで捜査する',
+  '了解、任せた！',
+  '封鎖ラインを狭めよう',
+  'ラスト1手、ヤマを張れ！'
+];
+
+/* 刷新した称号（世界観・立場を統一） */
 const JOKER_TITLES = {
-  arrest: ['ゴロツキ', 'こそドロ', 'お尋ね者', '大泥棒', '稀代の賞金首'],
-  escape: ['鼠小僧', '闇の侵入者', '月下の盗賊', 'ルパンの系譜', 'ゴエモンソウル']
+  arrest: ['駆け出しスリ', '夜道のコソ泥', '指名手配犯', '神出鬼没の怪盗', '伝説のファントム'],
+  escape: ['潜入ルーキー', '影渡りの泥棒', '月下の義賊', 'ルパンの系譜', 'ルート25の帝王']
 };
 const POLICE_TITLES = {
-  arrest: ['鬼平の火付盗賊改', '銭形の突撃班', '大岡裁き・検挙班', '警視庁SP・特務班', '明治の警視総監（川路系譜）'],
-  escape: ['夜回り同心（見失い）', '袋小路の交番班', '月夜の手配書係', 'ICPO・特命追跡官', 'SP・殉職覚悟の残党']
+  arrest: ['交番勤務の巡査', '機動捜査隊員', '特命捜査官', '警視庁・敏腕バディ', '警視総監・伝説の特務班'],
+  escape: ['夜回り当番', '振り出し捜査班', '手配書追跡係', '広域捜査の残党', '不屈の特命バディ']
 };
 
-/* --- 確定4曲BGM（①C / ②B / ③C / ④B） --- */
 const BGM_PATTERNS = {
   JOKER: {
     tempo: 240, swing: 0, hat: 0.012,
@@ -426,8 +464,8 @@ function startBgm(mode) {
   }, p.tempo);
 }
 
-/* --- ゲーム状態＆マニュアル送りキュー --- */
 let state = null, viewRole = 'JOKER', queue = [], currentQueueItem = null, busy = false, lastHudSide = '';
+let radioSender = '♠';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function areaCode(r, c) { return `${ROWS[r]}${c + 1}`; }
 function isAdj(a, b) { const [r1,c1]=a.split(',').map(Number), [r2,c2]=b.split(',').map(Number); return Math.abs(r1-r2)+Math.abs(c1-c2)===1; }
@@ -437,21 +475,50 @@ function addLog(m) { state.logs.unshift(`T${state.turn} ${m}`); }
 function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function traceLabelForTurn(t) { return t === 1 ? 'ST' : String(t); }
+function recordJokerTrace() { if (state.jokerPos && state.turn <= 10) state.traces[state.jokerPos] = traceLabelForTurn(state.turn); }
+function isCoop() { return state && state.mode === 'COOP_POLICE'; }
 
-function recordJokerTrace() {
-  if (!state.jokerPos) return;
-  if (state.turn <= 10) state.traces[state.jokerPos] = traceLabelForTurn(state.turn);
+function setRadioSender(sym) {
+  radioSender = sym;
+  document.getElementById('radioSenderSpade').className = sym === '♠' ? 'blue' : '';
+  document.getElementById('radioSenderClub').className = sym === '♣' ? 'club' : '';
+}
+function initRadioPresets() {
+  const wrap = document.getElementById('radioPresets');
+  wrap.innerHTML = '';
+  RADIO_PRESETS.forEach(txt => {
+    const b = document.createElement('button');
+    b.textContent = txt;
+    b.onclick = () => sendRadioMessage(txt);
+    wrap.appendChild(b);
+  });
+}
+function sendRadioMessage(text) {
+  const clean = (text || '').trim().slice(0, 40);
+  if (!clean || !state) return;
+  seClick();
+  state.radioMessages.unshift({ from: radioSender, turn: state.turn, text: clean });
+  addLog(`無線[${radioSender}]: ${clean}`);
+  renderRadioLog();
+  document.getElementById('msgSpeaker').textContent = `無線 ${radioSender}`;
+  document.getElementById('msgText').textContent = clean;
+}
+function sendRadioInput() {
+  const inp = document.getElementById('radioInput');
+  sendRadioMessage(inp.value);
+  inp.value = '';
+}
+function renderRadioLog() {
+  if (!state) return;
+  document.getElementById('radioLog').innerHTML = state.radioMessages
+    .map(m => `<div class="radio-msg"><strong>${m.from}</strong> (T${m.turn})：${m.text}</div>`).join('');
 }
 
 function phaseCutin(side, customTitle = null) {
   const isJoker = side === 'JOKER';
-  if (customTitle) {
-    return { type: 'CUTIN', title: customTitle, sub: `ターン ${state.turn} / 11` };
-  }
-  if (state.turn === 11) {
-    return { type: 'CUTIN', title: isJoker ? 'ラストエスケープ' : '最終捜査', sub: 'ターン 11 / ラストターン' };
-  }
-  return { type: 'CUTIN', title: isJoker ? 'JOKERサイド' : '警察サイド', sub: `ターン ${state.turn} / 11` };
+  if (customTitle) return { type: 'CUTIN', title: customTitle, sub: `ターン ${state.turn} / 11` };
+  if (state.turn === 11) return { type: 'CUTIN', title: isJoker ? 'ラストエスケープ' : '最終捜査', sub: 'ターン 11 / ラストターン' };
+  return { type: 'CUTIN', title: isJoker ? 'JOKERサイド' : (isCoop() ? '協力捜査 ♠♣' : '警察サイド'), sub: `ターン ${state.turn} / 11` };
 }
 
 function buildRoads() {
@@ -483,14 +550,13 @@ async function stepQueue() {
     document.getElementById('cutinTitle').textContent = it.title;
     document.getElementById('cutinSub').textContent = it.sub || '';
     el.classList.add('show');
-    await sleep(860);
+    await sleep(3000); // カットイン全般は最低3秒静止
     el.classList.remove('show');
     busy = false;
     stepQueue();
     return;
   }
   if (it.type === 'SILENCE_LAST') {
-    // ラスト突入時の無音の間（2.2秒）を作ってから曲切替
     stopBgm();
     currentBgmMode = 'NONE';
     const ov = document.getElementById('overlay');
@@ -511,7 +577,6 @@ async function stepQueue() {
     return;
   }
   if (it.type === 'KEEP_OUT') {
-    // JOKERテーマを流しつつ最低5秒の思考タイム
     startBgm(state.turn === 11 ? 'LAST' : 'JOKER');
     seAlarm();
     const ov = document.getElementById('overlay');
@@ -593,23 +658,29 @@ function startGame(mode) {
   ensureAudio();
   seClick();
   queue = []; currentQueueItem = null; busy = false; lastHudSide = '';
-  const humanRole = mode === 'CPU_POLICE' ? 'POLICE' : 'JOKER';
+  const humanRole = mode === 'CPU_JOKER' ? 'JOKER' : 'POLICE';
   state = {
     mode, humanRole, turn: 1, phase: 'JOKER',
     jokerPos: null, visited: new Set(), traces: {}, revealedTraces: new Set(),
     treasures: {}, jokerCollected: [], policeProtected: [],
-    area: null, policeStep: 'PLACE_AREA', policeActionUsed: false,
+    area: null, buddyArea: null, activeBuddy: 'SPADE',
+    policeStep: 'PLACE_AREA', policeActionUsed: false,
     flippingKey: null, revealCell: null,
     storySeen: {},
+    radioMessages: [{ from: '本部', turn: 1, text: '♠♣バディ回線接続。1ターン1行動を相談して進めよう！' }],
     logs: ['ターン1 作戦開始']
   };
   viewRole = humanRole;
+  initRadioPresets();
+  setRadioSender('♠');
+  renderRadioLog();
   buildRoads();
   document.getElementById('screenTitle').classList.add('hidden');
   document.getElementById('screenGame').classList.remove('hidden');
+  document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE');
   syncBgmForTurn();
 
-  if (mode === 'CPU_POLICE') {
+  if (mode === 'CPU_POLICE' || mode === 'COOP_POLICE') {
     enqueue([
       {
         type: 'KEEP_OUT',
@@ -618,10 +689,16 @@ function startGame(mode) {
         sub: 'JOKERテーマ再生中（5秒・裏側処理）',
         onDone: cpuJokerAct
       },
-      phaseCutin('POLICE', 'ターン1 事件発生'),
+      phaseCutin('POLICE', mode === 'COOP_POLICE' ? 'ターン1 協力捜査' : 'ターン1 事件発生'),
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
       { type: 'MSG', speaker: '捜査本部', text: '犯人はスタート（ST）に起点を作り、ダイヤのカードを置いて逃走…JOKERだ！' },
-      { type: 'MSG', speaker: '捜査本部', text: '初期捜査エリア（A1〜D4）を選択してサーチライトを照射しよう。' }
+      {
+        type: 'MSG',
+        speaker: mode === 'COOP_POLICE' ? '♠♣バディ' : '捜査本部',
+        text: mode === 'COOP_POLICE'
+          ? '無線連絡で作戦会議しよう！まずは♠の初期エリア（A1〜D4）を選択だ。'
+          : '初期捜査エリア（A1〜D4）を選択してサーチライトを照射しよう。'
+      }
     ]);
   } else {
     enqueue([
@@ -629,6 +706,14 @@ function startGame(mode) {
       { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう！一度入った部屋は通れないぞ' }
     ]);
   }
+}
+
+function getActiveBuddyPos() {
+  return (isCoop() && state.activeBuddy === 'CLUB') ? state.buddyArea : state.area;
+}
+function setActiveBuddyPos(pos) {
+  if (isCoop() && state.activeBuddy === 'CLUB') state.buddyArea = pos;
+  else state.area = pos;
 }
 
 function placeTreasuresRandomly() {
@@ -650,79 +735,63 @@ function onRoomClick(r, c) {
     if (!canJokerEnter(key)) return;
     seClick();
     const isFirst = state.turn === 1 && !state.jokerPos;
-    if (isFirst) {
-      state.jokerPos = key; state.visited.add(key); placeTreasuresRandomly();
-    } else {
-      recordJokerTrace();
-      state.jokerPos = key; state.visited.add(key);
-    }
+    if (isFirst) { state.jokerPos = key; state.visited.add(key); placeTreasuresRandomly(); }
+    else { recordJokerTrace(); state.jokerPos = key; state.visited.add(key); }
     const t = state.treasures[key];
     if (t) { state.jokerCollected.push(t); delete state.treasures[key]; addLog(`JOKERがお宝 ${t} を獲得`); }
     else addLog('JOKERが移動');
 
     const seq = [
       {
-        type: 'FLIP_REVEAL',
-        key,
-        icon: t ? t : (isFirst ? 'ST' : '×'),
-        se: t ? 'treasure' : 'miss',
-        speaker: 'JOKER',
+        type: 'FLIP_REVEAL', key, icon: t ? t : (isFirst ? 'ST' : '×'),
+        se: t ? 'treasure' : 'miss', speaker: 'JOKER',
         text: t ? `お宝 ${t} を奪取！手際がいいぞ。` : (isFirst ? '潜伏起点（ST）を確保した。' : 'この部屋にはお宝は無い。')
       },
       { type: 'FLIP_END', key }
     ];
-
-    if (isFirst) {
-      seq.push({
-        type: 'MSG',
-        speaker: 'JOKER',
-        text: '入った部屋にはダイヤのカードを置いて行くのがJOKERの流儀だ（起点はST、次は♦2）'
-      });
-    }
-
+    if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: '入った部屋にはダイヤのカードを置いて行くのがJOKERの流儀だ（起点はST、次は♦2）' });
     if (state.mode === 'CPU_JOKER') {
-      seq.push(
-        phaseCutin('POLICE'),
-        { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); cpuPoliceAct(); } }
-      );
+      seq.push(phaseCutin('POLICE'), { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); cpuPoliceAct(); } });
     }
     enqueue(seq);
     return;
   }
 
   if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
-    if (!areaRooms(state.area).includes(key) || state.revealedTraces.has(key)) return;
+    const buddyPos = getActiveBuddyPos();
+    if (!buddyPos || !areaRooms(buddyPos).includes(key) || state.revealedTraces.has(key)) return;
     seClick();
+    const tag = isCoop() ? (state.activeBuddy === 'CLUB' ? '♣' : '♠') : '捜査本部';
     state.policeActionUsed = true;
     state.policeStep = 'DONE';
     if (key === state.jokerPos) {
-      addLog('JOKERを逮捕！');
+      addLog(`${tag}がJOKERを逮捕！`);
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: '🚨', se: 'treasure', speaker: '捜査本部', text: '包囲網にJOKERを捕捉！逮捕完了だ！' },
+        { type: 'FLIP_REVEAL', key, icon: '🚨', se: 'treasure', speaker: tag, text: '包囲網にJOKERを捕捉！逮捕完了だ！' },
         { type: 'RUN', fn: () => finishGame('POLICE') }
       ]);
       return;
     }
     const t = state.treasures[key];
     if (t) {
-      state.policeProtected.push(t); delete state.treasures[key]; addLog(`お宝 ${t} を保護`);
+      state.policeProtected.push(t); delete state.treasures[key]; addLog(`${tag}がお宝 ${t} を保護`);
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！（無線傍受でJOKERにも共有）` },
+        { type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: tag, text: `お宝 ${t} を保護！（無線傍受でJOKERにも共有）` },
         { type: 'FLIP_END', key },
-        { type: 'MSG', speaker: '捜査本部', text: 'ターンエンドを押して次のターンへ進もう。' }
+        { type: 'MSG', speaker: tag, text: '今ターンの行動完了。ターンエンドを押そう。' }
       ]);
     } else if (state.traces[key]) {
       const lbl = state.traces[key];
-      state.revealedTraces.add(key); addLog(`痕跡 ♦${lbl} を発見`);
+      state.revealedTraces.add(key); addLog(`${tag}が痕跡 ♦${lbl} を発見`);
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: `♦${lbl}`, se: 'trace', speaker: '捜査本部', text: `痕跡 ♦${lbl} を発見・封印！逃げ道が狭まった。` },
+        { type: 'FLIP_REVEAL', key, icon: `♦${lbl}`, se: 'trace', speaker: tag, text: `痕跡 ♦${lbl} を発見・封印！逃げ道が狭まった。` },
         { type: 'FLIP_END', key },
-        { type: 'MSG', speaker: '捜査本部', text: 'ターンエンドを押して次のターンへ進もう。' }
+        { type: 'MSG', speaker: tag, text: '今ターンの行動完了。ターンエンドを押そう。' }
       ]);
     } else {
-      addLog('手がかりなし');
+      addLog(`${tag}の捜査：手がかりなし`);
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '空振りだ…だが焦るな。ターンエンドを押そう。' },
+        { type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: tag, text: '空振りだ…だが焦るな。ターンエンドを押そう。' },
         { type: 'FLIP_END', key }
       ]);
     }
@@ -733,16 +802,43 @@ function onAreaClick(r, c) {
   if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return;
   if (state.policeStep === 'PLACE_AREA') {
     seClick();
-    state.area = { r, c }; state.policeStep = 'SEARCH';
-    addLog(`初期エリア ${areaCode(r, c)} へ展開`);
-    enqueue([{ type: 'MSG', speaker: '捜査本部', text: `エリア ${areaCode(r, c)} を照射！4部屋から1つ捜査しよう。` }]);
+    if (!state.area) {
+      state.area = { r, c };
+      addLog(`♠初期エリア ${areaCode(r, c)} へ展開`);
+      if (isCoop()) {
+        state.activeBuddy = 'CLUB';
+        enqueue([{ type: 'MSG', speaker: '♣バディ', text: `♠は ${areaCode(r, c)} に展開。次は♣の初期エリア（A1〜D4）を選ぼう！` }]);
+      } else {
+        state.policeStep = 'SEARCH';
+        enqueue([{ type: 'MSG', speaker: '捜査本部', text: `エリア ${areaCode(r, c)} を照射！4部屋から1つ捜査しよう。` }]);
+      }
+      return;
+    }
+    if (isCoop() && !state.buddyArea) {
+      state.buddyArea = { r, c };
+      state.activeBuddy = 'SPADE';
+      state.policeStep = 'CHOOSE';
+      addLog(`♣初期エリア ${areaCode(r, c)} へ展開`);
+      enqueue([{ type: 'MSG', speaker: '♠♣バディ', text: `展開完了！2人で1行動だ。「移動」または「捜査」を選ぼう。` }]);
+    }
   } else if (state.policeStep === 'MOVE') {
-    if (!isAreaAdj(state.area, { r, c })) return;
+    const cur = getActiveBuddyPos();
+    if (!cur || !isAreaAdj(cur, { r, c })) return;
     seClick();
-    state.area = { r, c }; state.policeActionUsed = true; state.policeStep = 'DONE';
-    addLog(`エリア ${areaCode(r, c)} へ移動`);
-    enqueue([{ type: 'MSG', speaker: '捜査本部', text: `エリア ${areaCode(r, c)} へ移動完了。ターンエンドを押そう。` }]);
+    setActiveBuddyPos({ r, c });
+    state.policeActionUsed = true;
+    state.policeStep = 'DONE';
+    const tag = isCoop() ? (state.activeBuddy === 'CLUB' ? '♣' : '♠') : '捜査本部';
+    addLog(`${tag}がエリア ${areaCode(r, c)} へ移動`);
+    enqueue([{ type: 'MSG', speaker: tag, text: `エリア ${areaCode(r, c)} へ移動完了。ターンエンドを押そう。` }]);
   }
+}
+
+function switchBuddy() {
+  if (!isCoop() || busy || currentQueueItem || state.policeActionUsed) return;
+  seClick();
+  state.activeBuddy = state.activeBuddy === 'SPADE' ? 'CLUB' : 'SPADE';
+  render();
 }
 
 function maybePushStoryLine(seq, side) {
@@ -750,27 +846,13 @@ function maybePushStoryLine(seq, side) {
   const k = `${side}_T${t}`;
   if (state.storySeen[k]) return;
   if (side === 'JOKER') {
-    if (t === 2) {
-      state.storySeen[k] = true;
-      seq.push({ type: 'MSG', speaker: 'JOKER', text: 'ここからは♦2〜♦10の痕跡を残す。警察に読ませるなよ。' });
-    } else if (t === 6) {
-      state.storySeen[k] = true;
-      seq.push({ type: 'MSG', speaker: 'JOKER', text: '折り返しだ。残りの部屋と封鎖ラインを数えておけ。' });
-    } else if (t === 10) {
-      state.storySeen[k] = true;
-      seq.push({ type: 'MSG', speaker: 'JOKER', text: '次がラストだ！痕跡は残らない…最後の一手を決めろ。' });
-    }
+    if (t === 2) { state.storySeen[k] = true; seq.push({ type: 'MSG', speaker: 'JOKER', text: 'ここからは♦2〜♦10の痕跡を残す。警察に読ませるなよ。' }); }
+    else if (t === 6) { state.storySeen[k] = true; seq.push({ type: 'MSG', speaker: 'JOKER', text: '折り返しだ。残りの部屋と封鎖ラインを数えておけ。' }); }
+    else if (t === 10) { state.storySeen[k] = true; seq.push({ type: 'MSG', speaker: 'JOKER', text: '次がラストだ！痕跡は残らない…最後の一手を決めろ。' }); }
   } else {
-    if (t === 2) {
-      state.storySeen[k] = true;
-      seq.push({ type: 'MSG', speaker: '捜査本部', text: 'STから♦2〜♦10の痕跡を辿れば進行方向が絞れる。追い込め！' });
-    } else if (t === 6) {
-      state.storySeen[k] = true;
-      seq.push({ type: 'MSG', speaker: '捜査本部', text: '作戦は折り返し。残るお宝と痕跡の数を照合しろ。' });
-    } else if (t === 10) {
-      state.storySeen[k] = true;
-      seq.push({ type: 'MSG', speaker: '捜査本部', text: 'あと1ターンで逃げ切られる！次が最終捜査だ。' });
-    }
+    if (t === 2) { state.storySeen[k] = true; seq.push({ type: 'MSG', speaker: '捜査本部', text: 'STから♦2〜♦10の痕跡を辿れば進行方向が絞れる。追い込め！' }); }
+    else if (t === 6) { state.storySeen[k] = true; seq.push({ type: 'MSG', speaker: '捜査本部', text: '作戦は折り返し。残るお宝と痕跡の数を照合しろ。' }); }
+    else if (t === 10) { state.storySeen[k] = true; seq.push({ type: 'MSG', speaker: '捜査本部', text: 'あと1ターンで逃げ切られる！次が最終捜査だ。' }); }
   }
 }
 
@@ -781,7 +863,7 @@ function setPoliceCmd(cmd) {
     if (state.turn >= 11) { finishGame('JOKER'); return; }
     state.turn += 1; state.phase = 'JOKER';
     const isLast = state.turn === 11;
-    if (state.mode === 'CPU_POLICE') {
+    if (state.mode === 'CPU_POLICE' || state.mode === 'COOP_POLICE') {
       viewRole = 'POLICE';
       const seq = [
         { type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `ターン ${state.turn}`, title: 'JOKER思考中…', sub: 'JOKERテーマ再生中（5秒・裏側処理）', onDone: cpuJokerAct }
@@ -792,7 +874,11 @@ function setPoliceCmd(cmd) {
         { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } }
       );
       maybePushStoryLine(seq, 'POLICE');
-      seq.push({ type: 'MSG', speaker: '捜査本部', text: isLast ? '最終捜査だ！痕跡は無い…どこかに潜んでいるはずだ！' : '右のコマンド（移動／捜査）を選択してください。' });
+      seq.push({
+        type: 'MSG',
+        speaker: isCoop() ? '♠♣バディ' : '捜査本部',
+        text: isLast ? '最終捜査だ！痕跡は無い…2人でヤマを張り切れ！' : (isCoop() ? '無線で相談し、♠か♣を選んで「移動」または「捜査」を押そう。' : '右のコマンド（移動／捜査）を選択してください。')
+      });
       enqueue(seq);
     } else {
       viewRole = 'JOKER';
@@ -845,40 +931,23 @@ function cpuPoliceAct() {
     const rooms = areaRooms(state.area).filter(k => !state.revealedTraces.has(k));
     const target = rooms[Math.floor(Math.random()*rooms.length)] || areaRooms(state.area)[0];
     if (target === state.jokerPos) {
-      seq.push(
-        { type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'trace', speaker: '捜査無線', text: 'JOKERが逮捕されました！' },
-        { type: 'RUN', fn: () => finishGame('POLICE') }
-      );
-      enqueue(seq);
-      return;
+      seq.push({ type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'trace', speaker: '捜査無線', text: 'JOKERが逮捕されました！' }, { type: 'RUN', fn: () => finishGame('POLICE') });
+      enqueue(seq); return;
     }
     const t = state.treasures[target];
     if (t) {
       state.policeProtected.push(t); delete state.treasures[target]; addLog(`警察がお宝 ${t} を保護`);
-      seq.push(
-        { type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `傍受：警察がお宝 ${t} を保護した！` },
-        { type: 'FLIP_END', key: target }
-      );
+      seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `傍受：警察がお宝 ${t} を保護した！` }, { type: 'FLIP_END', key: target });
     } else if (state.traces[target]) {
       const lbl = state.traces[target];
       state.revealedTraces.add(target); addLog(`痕跡 ♦${lbl} 発覚`);
-      seq.push(
-        { type: 'FLIP_REVEAL', key: target, icon: `♦${lbl}`, se: 'trace', speaker: '捜査無線', text: `傍受：痕跡 ♦${lbl} が発覚・封印された！` },
-        { type: 'FLIP_END', key: target }
-      );
+      seq.push({ type: 'FLIP_REVEAL', key: target, icon: `♦${lbl}`, se: 'trace', speaker: '捜査無線', text: `傍受：痕跡 ♦${lbl} が発覚・封印された！` }, { type: 'FLIP_END', key: target });
     } else {
       addLog('警察の捜査：手がかりなし');
-      seq.push(
-        { type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '傍受：警察の捜査は空振りだ。' },
-        { type: 'FLIP_END', key: target }
-      );
+      seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '傍受：警察の捜査は空振りだ。' }, { type: 'FLIP_END', key: target });
     }
   }
-  if (state.turn >= 11) {
-    seq.push({ type: 'RUN', fn: () => finishGame('JOKER') });
-    enqueue(seq);
-    return;
-  }
+  if (state.turn >= 11) { seq.push({ type: 'RUN', fn: () => finishGame('JOKER') }); enqueue(seq); return; }
   state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER';
   const isLast = state.turn === 11;
   if (isLast) seq.push({ type: 'SILENCE_LAST' });
@@ -900,16 +969,14 @@ function computeTitles(winner) {
 
 function buildClimaxLine(winner, jTitle, pTitle) {
   if (state.humanRole === 'JOKER') {
-    if (winner === 'JOKER') {
-      return `逃げ切り達成！『${jTitle}』の名を刻み、闇へ消えた。`;
-    }
-    return `無念の逮捕…『${jTitle}』も警視庁の包囲網には抗えなかった。`;
-  } else {
-    if (winner === 'POLICE') {
-      return `逮捕完了！『${pTitle}』の執念がJOKERを裁いた。`;
-    }
-    return `取り逃し…『${pTitle}』として次なる夜に備えよう。`;
+    return winner === 'JOKER'
+      ? `逃げ切り達成！『${jTitle}』の名を刻み、闇へ消えた。`
+      : `無念の逮捕…『${jTitle}』も警視庁の包囲網には抗えなかった。`;
   }
+  const unit = isCoop() ? '♠♣バディ' : '捜査陣';
+  return winner === 'POLICE'
+    ? `逮捕完了！${unit}『${pTitle}』の連携がJOKERを裁いた。`
+    : `取り逃し…${unit}『${pTitle}』として次なる夜に備えよう。`;
 }
 
 function finishGame(winner) {
@@ -933,7 +1000,7 @@ function updateReversePanel() {
   const panel = document.getElementById('reversePanel');
   const label = document.getElementById('reverseSide');
   const isJoker = state.phase === 'JOKER';
-  const nextSide = isJoker ? 'JOKERサイド' : '警察サイド';
+  const nextSide = isJoker ? 'JOKERサイド' : (isCoop() ? '協力捜査♠♣' : '警察サイド');
   if (lastHudSide && lastHudSide !== nextSide) {
     panel.classList.add('flip');
     setTimeout(() => {
@@ -954,7 +1021,11 @@ function render() {
   document.getElementById('turnNum').textContent = `${state.turn} / 11`;
   updateReversePanel();
 
-  const enc = new Set(areaRooms(state.area));
+  const activePos = getActiveBuddyPos();
+  const enc = new Set([
+    ...areaRooms(state.area),
+    ...(isCoop() ? areaRooms(state.buddyArea) : [])
+  ]);
   const grid = document.getElementById('gridRooms');
   grid.innerHTML = '';
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
@@ -962,7 +1033,7 @@ function render() {
     div.className = 'room';
     const isLocked = state.revealedTraces.has(key), isLit = enc.has(key), isVisited = state.visited.has(key);
     const isSel = !busy && !currentQueueItem && state.phase === 'JOKER' && viewRole === 'JOKER' && canJokerEnter(key);
-    const isExp = !busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && isLit && !isLocked;
+    const isExp = !busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key) && !isLocked;
 
     if (viewRole === 'JOKER' && isVisited) div.classList.add('visited');
     if (isLit) div.classList.add('lit');
@@ -992,14 +1063,18 @@ function render() {
   const canPlace = !busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'PLACE_AREA';
   const canMove = !busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'MOVE';
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-    const isCur = state.area && state.area.r === r && state.area.c === c;
-    const isMovable = canPlace || (canMove && state.area && isAreaAdj(state.area, { r, c }));
+    const isSpade = state.area && state.area.r === r && state.area.c === c;
+    const isClub = isCoop() && state.buddyArea && state.buddyArea.r === r && state.buddyArea.c === c;
+    const isCur = isSpade || isClub;
+    const isMovable = canPlace || (canMove && activePos && isAreaAdj(activePos, { r, c }));
     const btn = document.createElement('button'); btn.className = 'area-node';
     btn.style.left = `${(c+1)*20}%`; btn.style.top = `${(r+1)*20}%`;
-    if (isCur) btn.classList.add('current');
+    if (isCur) { btn.classList.add('current'); if (isClub && !isSpade) btn.classList.add('club-node'); }
     else if (isMovable) btn.classList.add('movable');
     else if (canMove) btn.classList.add('dim');
-    btn.innerHTML = `<span class="sym">♠</span><span class="code">${areaCode(r,c)}</span>${isCur && state.mode==='CPU_POLICE' ? '<span class="club-mini">♣</span>' : ''}`;
+    const sym = isClub && !isSpade ? '♣' : '♠';
+    const badge = (isSpade && isClub) ? '<span class="club-mini">♣</span>' : '';
+    btn.innerHTML = `<span class="sym">${sym}</span><span class="code">${areaCode(r,c)}</span>${badge}`;
     btn.disabled = !isMovable;
     btn.onclick = () => onAreaClick(r, c);
     layer.appendChild(btn);
@@ -1010,8 +1085,17 @@ function render() {
   if (state.phase === 'JOKER') {
     const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '移動先を選択'; btns.appendChild(w);
   } else if (state.policeStep === 'PLACE_AREA') {
-    const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '初期エリア選択'; btns.appendChild(w);
+    const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = isCoop() ? (!state.area ? '♠初期配置' : '♣初期配置') : '初期エリア選択';
+    btns.appendChild(w);
   } else {
+    if (isCoop()) {
+      const bBuddy = document.createElement('button');
+      bBuddy.className = state.activeBuddy === 'CLUB' ? 'club' : 'blue';
+      bBuddy.textContent = `担当:${state.activeBuddy === 'CLUB' ? '♣' : '♠'}`;
+      bBuddy.disabled = busy || !!currentQueueItem || state.policeActionUsed;
+      bBuddy.onclick = switchBuddy;
+      btns.appendChild(bBuddy);
+    }
     const bMove = document.createElement('button'); bMove.textContent = '移動';
     bMove.disabled = busy || !!currentQueueItem || state.policeActionUsed;
     bMove.onclick = () => setPoliceCmd('MOVE');
