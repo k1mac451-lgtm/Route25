@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>奪還と逃走！ルート25</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
     --bg: #06080d;
@@ -27,7 +28,7 @@
   }
   .app {
     width: 100%; max-width: 440px; height: 100dvh; padding: 8px;
-    display: grid; grid-template-rows: auto 1fr auto; gap: 6px; overflow: hidden;
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: 5px; overflow: hidden;
   }
   .card {
     background: rgba(16, 22, 34, 0.96); border: 1px solid var(--line);
@@ -53,34 +54,35 @@
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  /* 映画ポスター風タイトル（文字サイズ拡大） */
+  /* 映画ポスター風タイトル */
   .title-screen {
     grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between;
-    padding: 16px 14px; gap: 10px; overflow-y: auto;
+    padding: 16px 14px; gap: 10px; overflow-y: auto; position: relative;
     background:
-      linear-gradient(180deg, rgba(220,63,70,0.25) 0%, rgba(12,17,28,0.95) 36%, #06080d 100%);
-    border: 1.5px solid rgba(232,190,90,0.6);
-    box-shadow: inset 0 0 40px rgba(0,0,0,0.85);
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 4px),
+      linear-gradient(180deg, rgba(220,63,70,0.28) 0%, rgba(12,17,28,0.96) 36%, #06080d 100%);
+    border: 1.5px solid rgba(232,190,90,0.65);
+    box-shadow: inset 0 0 44px rgba(0,0,0,0.9);
   }
   .poster-top {
-    border-top: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent);
-    padding: 14px 8px; background: rgba(6,8,13,0.72); text-align: center;
+    border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+    padding: 14px 8px; background: rgba(6,8,13,0.78); text-align: center;
   }
   .poster-kicker {
     font-size: clamp(20px, 5.8vw, 27px); font-weight: 900; letter-spacing: 0.22em;
-    color: #ff737c; text-shadow: 0 2px 12px rgba(220,63,70,0.75);
+    color: #ff737c; text-shadow: 0 2px 14px rgba(220,63,70,0.85);
   }
   .poster-hero {
     font-size: clamp(54px, 16vw, 76px); font-weight: 900; letter-spacing: 0.06em; line-height: 1.02;
     margin-top: 4px;
     background: linear-gradient(180deg, #ffffff 0%, #f5d37a 54%, #b6821c 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 6px 16px rgba(0,0,0,0.95));
+    filter: drop-shadow(0 6px 18px rgba(0,0,0,0.95));
   }
   .poster-suits { display: flex; justify-content: center; gap: 16px; margin-top: 8px; font-size: 22px; }
   .poster-credit {
     margin-top: 10px; padding: 8px 10px; border-radius: 8px;
-    background: rgba(232,190,90,0.13); border: 1px solid rgba(232,190,90,0.45);
+    background: rgba(232,190,90,0.14); border: 1px solid rgba(232,190,90,0.5);
     font-size: clamp(13px, 3.8vw, 15.5px); font-weight: 900; letter-spacing: 0.14em; color: #ffe9ad;
   }
   .mode-group { display: flex; flex-direction: column; gap: 6px; }
@@ -126,9 +128,17 @@
   .reverse-panel .tag { font-size: 9px; letter-spacing: 0.12em; opacity: 0.85; }
   .reverse-panel .side { font-size: 12px; font-weight: 900; white-space: nowrap; }
 
+  .loot-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 8px; border-radius: 9px; background: rgba(13, 18, 28, 0.92);
+    border: 1px solid var(--line); font-size: 10.5px; font-weight: 800;
+  }
+  .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loot-badge.police { color: #8cc8ff; }
+
   .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
   .board-wrap {
-    position: relative; width: min(100%, calc(100dvh - 234px)); aspect-ratio: 1 / 1;
+    position: relative; width: min(100%, calc(100dvh - 266px)); aspect-ratio: 1 / 1;
     background: #0c1018; border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
   }
   .grid-rooms {
@@ -141,12 +151,25 @@
     border-radius: 7px; position: relative; display: flex; align-items: center; justify-content: center;
     user-select: none;
   }
+  .coord-tag {
+    position: absolute; left: 3px; top: 2px; font-size: 8px; font-weight: 800;
+    color: rgba(210, 224, 248, 0.45); pointer-events: none; line-height: 1;
+  }
   .room.visited { background: #0a0d13; border-color: #1e2432; }
   .room.lit { background: radial-gradient(circle, #464e5e 0%, #242c3b 100%); border-color: #ffe89c; }
   .room.locked { background: linear-gradient(145deg, #2b1218, #180a0e); border-color: #b91c1c; }
-  .room.selectable { border: 2.5px solid var(--accent); cursor: pointer; }
-  .room.explorable { border: 2.5px solid #fff2b2; cursor: pointer; }
-  .room.reveal { border-color: #fff; z-index: 5; background: #1f2a3d; }
+  .room.selectable { border: 2.5px solid var(--accent); cursor: pointer; box-shadow: inset 0 0 10px rgba(232,190,90,0.22); }
+  .room.explorable { border: 2.5px solid #fff2b2; cursor: pointer; box-shadow: inset 0 0 10px rgba(255,242,178,0.24); }
+  .room.patrol-flash { animation: patrolFlash 0.28s infinite alternate; z-index: 6; }
+  @keyframes patrolFlash {
+    0% { background: #7f1d1d; box-shadow: inset 0 0 20px #ff3b47; border-color: #ff9aa0; }
+    100% { background: #173a7a; box-shadow: inset 0 0 20px #4da6ff; border-color: #9ed0ff; }
+  }
+  .room.smoke-flash { animation: smokeFlash 0.55s ease-out; z-index: 6; }
+  @keyframes smokeFlash {
+    0% { background: #fff7d6; box-shadow: inset 0 0 24px #ffe39b; }
+    100% { background: #1f2a3d; box-shadow: none; }
+  }
   .room-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
   .joker-icon { font-size: clamp(26px, 8vw, 40px); }
   .reveal-icon { font-size: clamp(20px, 6.4vw, 32px); font-weight: 900; color: #fff7d6; }
@@ -180,7 +203,7 @@
     display: flex; align-items: center; justify-content: center;
   }
 
-  .bottom-dock { display: grid; grid-template-columns: 1fr 124px; gap: 6px; min-height: 130px; }
+  .bottom-dock { display: grid; grid-template-columns: 1fr 124px; gap: 6px; min-height: 128px; }
   .msg-panel {
     background: #0d111a; border: 1.5px solid #3b4761; border-radius: 12px;
     padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
@@ -194,8 +217,9 @@
 
   .cutin {
     position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0);
-    background: linear-gradient(90deg, rgba(6,8,13,0.98), rgba(220,63,70,0.32), rgba(232,190,90,0.28), rgba(6,8,13,0.98));
-    border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+    background: linear-gradient(90deg, #000, rgba(220,63,70,0.42), rgba(232,190,90,0.34), #000);
+    border-top: 4px solid var(--accent); border-bottom: 4px solid var(--accent);
+    box-shadow: 0 0 0 22dvh rgba(0,0,0,0.55);
     padding: 20px 12px; text-align: center; z-index: 45; pointer-events: none; transition: transform 0.2s ease;
   }
   .cutin.show { transform: translateY(-50%) scaleY(1); }
@@ -253,7 +277,7 @@
     </div>
 
     <div class="mode-group">
-      <div class="mode-label">通信モード（four51k1-peer-server連携）</div>
+      <div class="mode-label">通信モード（PeerJS / four51k1-peer-server）</div>
       <div class="mode-grid-2">
         <button class="danger" onclick="openLobby('VS')">① VSルート</button>
         <button class="club" onclick="openLobby('COOP')">② 協力捜査（2人）</button>
@@ -261,7 +285,7 @@
     </div>
 
     <div style="text-align:center;font-size:11px;color:var(--muted);">
-      Render pearサーバー同期・再接続ID維持対応
+      P2P同期・招待URL再接続・Renderスリープ復帰対応
     </div>
   </div>
 
@@ -278,13 +302,13 @@
         <button id="btnRolePolice" style="padding:5px 9px;" onclick="setHostRole('POLICE')">警察</button>
       </div>
       <div class="row" style="gap:6px;">
-        <button class="primary" style="flex:1;" onclick="createRoom()">ルーム作成＆招待URL発行</button>
+        <button class="primary" style="flex:1;" onclick="createPeerHostRoom()">ルーム作成＆招待URL発行</button>
         <button style="padding:8px 9px;" onclick="pingPearServer()">疎通確認</button>
       </div>
       <div id="inviteArea" class="hidden">
         <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">招待URL（コピペ送信）</div>
         <div class="invite-row">
-          <input id="inviteUrl" type="text" readonly />
+          <input id="inviteUrl" type="text" readonly onclick="this.select()" />
           <button class="primary" onclick="copyInviteUrl()">コピー</button>
         </div>
         <div id="roomMeta" style="font-size:11px;color:#9ff0cf;margin-top:6px;"></div>
@@ -295,10 +319,10 @@
       <div style="font-weight:800;">ゲスト参加／手動ID再接続</div>
       <div class="invite-row">
         <input id="manualRoomInput" type="text" placeholder="ルームID（例: R25-ABCD）" />
-        <button class="blue" onclick="joinRoomManual()">入室／再接続</button>
+        <button class="blue" onclick="joinPeerGuestRoom()">入室／再接続</button>
       </div>
       <div id="netStatus" style="font-size:11px;color:var(--muted);">
-        サーバー：four51k1-peer-server.onrender.com
+        Peerサーバー：four51k1-peer-server.onrender.com
       </div>
     </div>
 
@@ -319,6 +343,11 @@
         <div class="tag">サイド</div>
         <div class="side" id="reverseSide">JOKERサイド</div>
       </div>
+    </div>
+
+    <div class="loot-strip">
+      <div class="loot-badge" id="lootJoker">🃏奪取: なし</div>
+      <div class="loot-badge police" id="lootPolice">♠保護: なし</div>
     </div>
 
     <div class="board-slot">
@@ -408,13 +437,20 @@
 </div>
 
 <script>
-const PEAR_CONFIG = {
+const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
-  wsUrl: 'wss://four51k1-peer-server.onrender.com/ws',
-  storageKey: 'route25_pear_session_v1'
+  peerOptions: {
+    host: 'four51k1-peer-server.onrender.com',
+    port: 443,
+    path: '/',
+    secure: true
+  },
+  storageKey: 'route25_peer_session_v2'
 };
 
 const ROWS = ['A', 'B', 'C', 'D'];
+const COLS_5 = ['1', '2', '3', '4', '5'];
+const ROWS_5 = ['A', 'B', 'C', 'D', 'E'];
 const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
 const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、こっちで捜査する', '了解、任せた！', '封鎖ラインを狭めよう', 'ラスト1手、ヤマを張れ！'];
 const JOKER_TITLES = {
@@ -426,126 +462,94 @@ const POLICE_TITLES = {
   escape: ['夜回り当番', '振り出し捜査班', '手配書追跡係', '広域捜査の残党', '不屈の特命バディ']
 };
 
-/* --- 原型ベースライン維持＋2フレーズ化＋サンプル正確スケジューリング --- */
 const BGM_PATTERNS = {
   JOKER: {
     stepSec: 0.24, hat: true, bassType: 'square', leadType: 'sine', bassVol: 0.024, leadVol: 0.026,
-    bass: [
-      110,110,146.83,130.81,110,164.81,146.83,123.47,
-      110,110,146.83,130.81,164.81,146.83,130.81,98.0
-    ],
-    lead: [
-      440,0,523.25,587.33,0,659.25,587.33,493.88,
-      440,523.25,0,587.33,659.25,0,523.25,440
-    ]
+    bass: [110,110,146.83,130.81,110,164.81,146.83,123.47, 110,110,146.83,130.81,164.81,146.83,130.81,98.0],
+    lead: [440,0,523.25,587.33,0,659.25,587.33,493.88, 440,523.25,0,587.33,659.25,0,523.25,440]
   },
   POLICE: {
     stepSec: 0.21, hat: true, bassType: 'sawtooth', leadType: 'triangle', bassVol: 0.028, leadVol: 0.03,
-    bass: [
-      82.41,82.41,164.81,82.41,98.0,98.0,196.0,146.83,
-      82.41,82.41,164.81,110.0,123.47,123.47,196.0,146.83
-    ],
-    lead: [
-      659.25,0,783.99,880.0,0,783.99,659.25,587.33,
-      659.25,783.99,0,880.0,987.77,0,880.0,783.99
-    ]
+    bass: [82.41,82.41,164.81,82.41,98.0,98.0,196.0,146.83, 82.41,82.41,164.81,110.0,123.47,123.47,196.0,146.83],
+    lead: [659.25,0,783.99,880.0,0,783.99,659.25,587.33, 659.25,783.99,0,880.0,987.77,0,880.0,783.99]
   },
   LAST: {
     stepSec: 0.22, hat: true, bassType: 'triangle', leadType: 'sine', bassVol: 0.052, leadVol: 0.035,
-    bass: [
-      123.47,185.0,130.81,196.0,110.0,
-      123.47,185.0,146.83,220.0,164.81
-    ],
-    lead: [
-      739.99,0,880.0,932.33,783.99,
-      739.99,880.0,987.77,1046.5,880.0
-    ]
+    bass: [123.47,185.0,130.81,196.0,110.0, 123.47,185.0,146.83,220.0,164.81],
+    lead: [739.99,0,880.0,932.33,783.99, 739.99,880.0,987.77,1046.5,880.0]
   },
   ENDING: {
     stepSec: 0.46, hat: false, bassType: 'sine', leadType: 'sine', bassVol: 0.04, leadVol: 0.036,
-    bass: [
-      261.63,0,220.0,0,196.0,0,174.61,196.0,
-      220.0,0,196.0,0,164.81,0,174.61,130.81
-    ],
-    lead: [
-      783.99,880.0,783.99,659.25,587.33,659.25,523.25,0,
-      659.25,783.99,659.25,587.33,523.25,493.88,523.25,0
-    ]
+    bass: [261.63,0,220.0,0,196.0,0,174.61,196.0, 220.0,0,196.0,0,164.81,0,174.61,130.81],
+    lead: [783.99,880.0,783.99,659.25,587.33,659.25,523.25,0, 659.25,783.99,659.25,587.33,523.25,493.88,523.25,0]
   }
 };
 
 let audioCtx = null, soundOn = true, bgmTimer = null, bgmStep = 0, nextNoteTime = 0, currentBgmMode = 'NONE';
-function ensureAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-}
-function toggleAudio() {
-  soundOn = !soundOn;
-  document.getElementById('btnAudio').textContent = `音:${soundOn ? 'ON' : 'OFF'}`;
-  if (!soundOn) stopBgm(); else if (state) startBgm(currentBgmMode);
-}
+function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+function toggleAudio() { soundOn = !soundOn; document.getElementById('btnAudio').textContent = `音:${soundOn ? 'ON' : 'OFF'}`; if (!soundOn) stopBgm(); else if (state) startBgm(currentBgmMode); }
 function scheduleToneAt(freq, startTime, dur, type = 'triangle', gainVal = 0.05) {
   if (!soundOn || !audioCtx || freq <= 0) return;
   const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, startTime);
-  g.gain.setValueAtTime(0.0001, startTime);
-  g.gain.linearRampToValueAtTime(gainVal, startTime + 0.01);
-  g.gain.setValueAtTime(gainVal * 0.85, startTime + Math.max(0.015, dur * 0.55));
-  g.gain.linearRampToValueAtTime(0.0001, startTime + dur);
-  osc.connect(g); g.connect(audioCtx.destination);
-  osc.start(startTime); osc.stop(startTime + dur + 0.02);
+  osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
+  g.gain.setValueAtTime(0.0001, startTime); g.gain.linearRampToValueAtTime(gainVal, startTime + 0.01);
+  g.gain.setValueAtTime(gainVal * 0.85, startTime + Math.max(0.015, dur * 0.55)); g.gain.linearRampToValueAtTime(0.0001, startTime + dur);
+  osc.connect(g); g.connect(audioCtx.destination); osc.start(startTime); osc.stop(startTime + dur + 0.02);
 }
-function scheduleHatAt(startTime, vol = 0.009) {
+function scheduleHatAt(startTime, vol = 0.008) {
   if (!soundOn || !audioCtx) return;
-  const len = Math.floor(audioCtx.sampleRate * 0.025);
-  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-  const data = buf.getChannelData(0);
+  const len = Math.floor(audioCtx.sampleRate * 0.025), buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), data = buf.getChannelData(0);
   for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  const src = audioCtx.createBufferSource(); src.buffer = buf;
-  const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000;
-  const g = audioCtx.createGain(); g.gain.value = vol;
-  src.connect(hp); hp.connect(g); g.connect(audioCtx.destination);
-  src.start(startTime);
+  const src = audioCtx.createBufferSource(); src.buffer = buf; const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000; const g = audioCtx.createGain(); g.gain.value = vol;
+  src.connect(hp); hp.connect(g); g.connect(audioCtx.destination); src.start(startTime);
 }
-function playTone(freq, dur, type = 'triangle', gainVal = 0.06, delay = 0) {
-  if (!soundOn || !audioCtx || freq <= 0) return;
-  scheduleToneAt(freq, audioCtx.currentTime + delay, dur, type, gainVal);
-}
+function playTone(freq, dur, type = 'triangle', gainVal = 0.06, delay = 0) { if (!soundOn || !audioCtx || freq <= 0) return; scheduleToneAt(freq, audioCtx.currentTime + delay, dur, type, gainVal); }
 function seClick() { playTone(540, 0.05, 'square', 0.035); }
 function seFlip() { playTone(260, 0.08, 'triangle', 0.05); playTone(400, 0.07, 'sine', 0.035, 0.04); }
 function seTreasure() { [587.33,739.99,880,1174.66].forEach((f,i)=>playTone(f,0.2,'sine',0.06,i*0.07)); }
 function seTrace() { playTone(130,0.24,'sawtooth',0.06); }
 function seMiss() { playTone(220,0.16,'sine',0.045); }
 function seAlarm() { playTone(185,0.2,'sawtooth',0.055,0); playTone(146,0.2,'sawtooth',0.055,0.25); }
+function seSirenFinish() {
+  if (!soundOn || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  for (let cycle = 0; cycle < 2; cycle++) {
+    const t0 = now + cycle * 0.72, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(620, t0); osc.frequency.linearRampToValueAtTime(1060, t0 + 0.34); osc.frequency.linearRampToValueAtTime(620, t0 + 0.68);
+    g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.065, t0 + 0.06); g.gain.setValueAtTime(0.055, t0 + 0.56); g.gain.linearRampToValueAtTime(0.0001, t0 + 0.71);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + 0.73);
+  }
+}
+function seJokerFinish() {
+  if (!soundOn || !audioCtx) return;
+  scheduleHatAt(audioCtx.currentTime, 0.05);
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.06, i * 0.065));
+}
 function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 function startBgm(mode) {
-  const switched = currentBgmMode !== mode; currentBgmMode = mode;
-  stopBgm();
+  const switched = currentBgmMode !== mode; currentBgmMode = mode; stopBgm();
   if (!soundOn || !audioCtx || mode === 'NONE') return;
-  const p = BGM_PATTERNS[mode] || BGM_PATTERNS.JOKER;
-  if (switched) bgmStep = 0;
-  nextNoteTime = audioCtx.currentTime + 0.04;
+  const p = BGM_PATTERNS[mode] || BGM_PATTERNS.JOKER; if (switched) bgmStep = 0; nextNoteTime = audioCtx.currentTime + 0.04;
   bgmTimer = setInterval(() => {
     if (!soundOn || !audioCtx) return;
     while (nextNoteTime < audioCtx.currentTime + 0.14) {
-      const i = bgmStep % p.bass.length;
-      const dur = p.stepSec * 0.85;
+      const i = bgmStep % p.bass.length, dur = p.stepSec * 0.85;
       scheduleToneAt(p.bass[i], nextNoteTime, dur, p.bassType, p.bassVol);
       if (p.lead[i] > 0) scheduleToneAt(p.lead[i], nextNoteTime, dur * 0.8, p.leadType, p.leadVol);
       if (p.hat && bgmStep % 2 === 1) scheduleHatAt(nextNoteTime, 0.008);
-      nextNoteTime += p.stepSec;
-      bgmStep++;
+      nextNoteTime += p.stepSec; bgmStep++;
     }
   }, 30);
 }
 
-let lobbyMode = 'VS', hostRole = 'JOKER', pearSocket = null;
+/* --- PeerJS 通信管理 --- */
+let lobbyMode = 'VS', hostRole = 'JOKER', peer = null, dataConn = null, peerConnected = false;
 let netSession = { roomId: '', playerId: '', mode: 'VS', role: 'JOKER', seq: 0 };
 
 function initSessionFromUrl() {
   const params = new URLSearchParams(location.search);
-  const saved = JSON.parse(localStorage.getItem(PEAR_CONFIG.storageKey) || 'null');
+  const saved = JSON.parse(localStorage.getItem(PEER_CONFIG.storageKey) || 'null');
   const room = params.get('room') || (saved && saved.roomId);
   if (room) {
     netSession = {
@@ -555,73 +559,146 @@ function initSessionFromUrl() {
       role: params.get('role') || (saved && saved.role) || 'JOKER',
       seq: (saved && saved.seq) || 0
     };
+    saveSession();
     document.getElementById('rejoinBanner').classList.remove('hidden');
     document.getElementById('rejoinText').textContent = `ルーム ${netSession.roomId}（${netSession.mode} / ${netSession.role}）に再接続可能`;
+    if (params.get('room')) {
+      lobbyMode = netSession.mode;
+      document.getElementById('manualRoomInput').value = room;
+    }
   }
 }
-function saveSession() { localStorage.setItem(PEAR_CONFIG.storageKey, JSON.stringify(netSession)); }
-function clearSavedRoom() { localStorage.removeItem(PEAR_CONFIG.storageKey); document.getElementById('rejoinBanner').classList.add('hidden'); }
+function saveSession() { localStorage.setItem(PEER_CONFIG.storageKey, JSON.stringify(netSession)); }
+function clearSavedRoom() { localStorage.removeItem(PEER_CONFIG.storageKey); document.getElementById('rejoinBanner').classList.add('hidden'); }
+window.addEventListener('beforeunload', () => { if (netSession.roomId) saveSession(); });
 
 async function pingPearServer() {
   const statusEl = document.getElementById('netStatus');
-  statusEl.textContent = 'Renderサーバー起動確認中（最大30〜60秒）…';
-  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    await fetch(PEAR_CONFIG.httpsUrl, { mode: 'no-cors', signal: ctrl.signal });
-    clearTimeout(timer); statusEl.textContent = `pearサーバー応答OK（${PEAR_CONFIG.httpsUrl}）`;
-  } catch (e) {
-    clearTimeout(timer); statusEl.textContent = 'スリープ復帰中または通信待ち（再接続IDは保持済み）';
-  }
+  statusEl.textContent = 'Renderサーバー起動確認中（最大50秒）…';
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 9000);
+  try { await fetch(PEER_CONFIG.httpsUrl, { mode: 'no-cors', signal: ctrl.signal }); clearTimeout(timer); statusEl.textContent = 'Peerサーバー応答OK（スリープ解除済み）'; }
+  catch (e) { clearTimeout(timer); statusEl.textContent = '起動待機中（ID保持済み・そのままルーム作成可）'; }
 }
-function openLobby(mode) {
-  ensureAudio(); seClick(); lobbyMode = mode;
-  document.getElementById('screenTitle').classList.add('hidden'); document.getElementById('screenLobby').classList.remove('hidden');
-  document.getElementById('lobbyTitle').textContent = mode === 'VS' ? '通信ロビー：VSルート' : '通信ロビー：協力捜査（2人）';
-  document.getElementById('hostRoleRow').classList.toggle('hidden', mode !== 'VS'); pingPearServer();
-}
+function openLobby(mode) { ensureAudio(); seClick(); lobbyMode = mode; document.getElementById('screenTitle').classList.add('hidden'); document.getElementById('screenLobby').classList.remove('hidden'); document.getElementById('lobbyTitle').textContent = mode === 'VS' ? '通信ロビー：VSルート' : '通信ロビー：協力捜査（2人）'; document.getElementById('hostRoleRow').classList.toggle('hidden', mode !== 'VS'); pingPearServer(); }
 function backToTitle() { document.getElementById('screenLobby').classList.add('hidden'); document.getElementById('screenTitle').classList.remove('hidden'); }
 function setHostRole(role) { hostRole = role; document.getElementById('btnRoleJoker').className = role === 'JOKER' ? 'danger' : ''; document.getElementById('btnRolePolice').className = role === 'POLICE' ? 'blue' : ''; }
-function buildInviteUrl() {
-  const guestRole = lobbyMode === 'COOP' ? 'BUDDY' : (hostRole === 'JOKER' ? 'POLICE' : 'JOKER');
-  const u = new URL(location.href); u.searchParams.set('room', netSession.roomId); u.searchParams.set('mode', lobbyMode); u.searchParams.set('role', guestRole); return u.toString();
-}
-function connectPearSocket(actionType) {
-  const statusEl = document.getElementById('netStatus'); statusEl.textContent = `pearサーバー接続試行中：${actionType} / ID=${netSession.roomId}`;
-  try {
-    if (pearSocket && pearSocket.readyState < 2) pearSocket.close();
-    pearSocket = new WebSocket(PEAR_CONFIG.wsUrl);
-    pearSocket.onopen = () => { statusEl.textContent = `pear接続完了：${netSession.roomId}`; pearSocket.send(JSON.stringify({ type: actionType, session: netSession })); };
-    pearSocket.onmessage = (ev) => { const msg = JSON.parse(ev.data || '{}'); if (msg.seq) { netSession.seq = msg.seq; saveSession(); } };
-    pearSocket.onerror = () => { statusEl.textContent = 'WS接続待機中（サーバー側エンドポイント要確認／ローカル進行可）'; };
-  } catch (e) { statusEl.textContent = 'WS初期化スキップ（ローカル進行可）'; }
-}
-function createRoom() {
-  seClick(); netSession = { roomId: 'R25-' + Math.random().toString(36).slice(2, 6).toUpperCase(), playerId: 'H-' + Math.random().toString(36).slice(2, 6).toUpperCase(), mode: lobbyMode, role: lobbyMode === 'COOP' ? 'HOST_SPADE' : hostRole, seq: 0 };
-  saveSession(); document.getElementById('inviteArea').classList.remove('hidden'); document.getElementById('inviteUrl').value = buildInviteUrl();
-  document.getElementById('roomMeta').textContent = `ID: ${netSession.roomId} ／ 席トークン保持済み（ゲスト入室待ち）`; connectPearSocket('CREATE_ROOM');
-}
-function copyInviteUrl() { const inp = document.getElementById('inviteUrl'); navigator.clipboard?.writeText(inp.value); seClick(); document.getElementById('roomMeta').textContent = '招待URLをコピーしました！友達に送信してください。'; }
-function joinRoomManual() { const rid = document.getElementById('manualRoomInput').value.trim().toUpperCase(); if (!rid) return; seClick(); netSession.roomId = rid; netSession.mode = lobbyMode; if (!netSession.playerId) netSession.playerId = 'G-' + Math.random().toString(36).slice(2, 6).toUpperCase(); saveSession(); connectPearSocket('REJOIN_ROOM'); }
-function rejoinSavedRoom() { ensureAudio(); seClick(); connectPearSocket('REJOIN_ROOM'); if (netSession.mode === 'COOP') startGame('COOP_POLICE'); else if (netSession.role === 'JOKER') startGame('CPU_JOKER'); else startGame('CPU_POLICE'); }
-function enterNetMatch() { if (!netSession.roomId) createRoom(); if (lobbyMode === 'COOP') startGame('COOP_POLICE'); else if (hostRole === 'JOKER') startGame('CPU_JOKER'); else startGame('CPU_POLICE'); }
+function buildInviteUrl() { const guestRole = lobbyMode === 'COOP' ? 'BUDDY' : (hostRole === 'JOKER' ? 'POLICE' : 'JOKER'); const u = new URL(location.href); u.searchParams.set('room', netSession.roomId); u.searchParams.set('mode', lobbyMode); u.searchParams.set('role', guestRole); return u.toString(); }
 
+function resetPeer() {
+  peerConnected = false;
+  if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+}
+function setupDataHandlers(conn) {
+  dataConn = conn;
+  conn.on('open', () => {
+    peerConnected = true;
+    document.getElementById('netStatus').textContent = `P2P接続完了！ルーム ${netSession.roomId}`;
+    conn.send({ type: 'HELLO', playerId: netSession.playerId, role: netSession.role, seq: netSession.seq });
+  });
+  conn.on('data', (msg) => {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.seq) { netSession.seq = Math.max(netSession.seq, msg.seq); saveSession(); }
+    if (msg.type === 'RADIO' && state) {
+      state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' });
+      renderRadioLog();
+      document.getElementById('msgSpeaker').textContent = `無線 ${msg.from || '相手'}`;
+      document.getElementById('msgText').textContent = msg.text || '';
+    } else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
+      const s = msg.snapshot;
+      state.turn = s.turn; state.phase = s.phase; state.jokerPos = s.jokerPos;
+      state.visited = new Set(s.visited || []); state.traces = s.traces || {};
+      state.revealedTraces = new Set(s.revealedTraces || []);
+      state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || [];
+      state.area = s.area; state.buddyArea = s.buddyArea;
+      syncBgmForTurn(); render();
+    }
+  });
+  conn.on('close', () => { peerConnected = false; document.getElementById('netStatus').textContent = 'P2P切断（ID保持済み・再接続可能）'; });
+}
+function sendPeerData(payload) {
+  if (!dataConn || !peerConnected) return;
+  netSession.seq += 1; saveSession();
+  try { dataConn.send({ ...payload, seq: netSession.seq }); } catch (e) {}
+}
+
+function createPeerHostRoom() {
+  seClick(); resetPeer();
+  const roomId = 'R25-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  netSession = { roomId, playerId: 'H-' + Math.random().toString(36).slice(2, 6).toUpperCase(), mode: lobbyMode, role: lobbyMode === 'COOP' ? 'HOST_SPADE' : hostRole, seq: 0 };
+  saveSession();
+  document.getElementById('inviteArea').classList.remove('hidden');
+  document.getElementById('inviteUrl').value = buildInviteUrl();
+  document.getElementById('roomMeta').textContent = `ID: ${roomId} ／ Peerサーバー登録中…`;
+
+  if (typeof Peer === 'undefined') { document.getElementById('netStatus').textContent = 'PeerJS読込失敗（ローカル進行可）'; return; }
+  peer = new Peer(roomId, PEER_CONFIG.peerOptions);
+  peer.on('open', (id) => { document.getElementById('roomMeta').textContent = `ID: ${id} ／ ゲスト入室待ち`; document.getElementById('netStatus').textContent = 'ホスト待機中（招待URLを送信してください）'; });
+  peer.on('connection', (conn) => setupDataHandlers(conn));
+  peer.on('error', (err) => { document.getElementById('netStatus').textContent = `Peer通知: ${err.type || '接続待機'}（ローカル進行可）`; });
+}
+function joinPeerGuestRoom() {
+  const rid = document.getElementById('manualRoomInput').value.trim().toUpperCase();
+  if (!rid) return;
+  seClick(); resetPeer();
+  netSession.roomId = rid; netSession.mode = lobbyMode;
+  if (!netSession.playerId) netSession.playerId = 'G-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  saveSession();
+  document.getElementById('netStatus').textContent = `ホスト ${rid} へ接続中…`;
+  if (typeof Peer === 'undefined') return;
+  peer = new Peer(PEER_CONFIG.peerOptions);
+  peer.on('open', () => { const conn = peer.connect(rid, { reliable: true }); setupDataHandlers(conn); });
+  peer.on('error', (err) => { document.getElementById('netStatus').textContent = `再接続待機: ${err.type || 'ID確認'}（ID保持済み）`; });
+}
+async function copyInviteUrl() {
+  const inp = document.getElementById('inviteUrl'); seClick();
+  try { await navigator.clipboard.writeText(inp.value); document.getElementById('roomMeta').textContent = '招待URLをコピーしました！友達に送信してください。'; }
+  catch (e) { inp.select(); document.getElementById('roomMeta').textContent = 'URLを選択しました。長押しまたはCtrl+Cでコピーしてください。'; }
+}
+function rejoinSavedRoom() {
+  ensureAudio(); seClick();
+  if (netSession.roomId) { document.getElementById('manualRoomInput').value = netSession.roomId; joinPeerGuestRoom(); }
+  if (netSession.mode === 'COOP') startGame('COOP_POLICE');
+  else if (netSession.role === 'JOKER') startGame('CPU_JOKER');
+  else startGame('CPU_POLICE');
+}
+function enterNetMatch() {
+  if (!netSession.roomId) createPeerHostRoom();
+  if (lobbyMode === 'COOP') startGame('COOP_POLICE');
+  else if (hostRole === 'JOKER') startGame('CPU_JOKER');
+  else startGame('CPU_POLICE');
+}
+
+/* --- ゲーム本体 --- */
 let state = null, viewRole = 'JOKER', queue = [], currentQueueItem = null, busy = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function areaCode(r, c) { return `${ROWS[r]}${c + 1}`; }
 function isAdj(a, b) { const [r1,c1]=a.split(',').map(Number), [r2,c2]=b.split(',').map(Number); return Math.abs(r1-r2)+Math.abs(c1-c2)===1; }
 function isAreaAdj(a, b) { return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1; }
 function areaRooms(a) { return a ? [`${a.r},${a.c}`,`${a.r},${a.c+1}`,`${a.r+1},${a.c}`,`${a.r+1},${a.c+1}`] : []; }
-function addLog(m) { state.logs.unshift(`T${state.turn} ${m}`); }
 function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function isCoop() { return state && state.mode === 'COOP_POLICE'; }
+
+function syncSnapshotToPeer() {
+  if (!state || !peerConnected) return;
+  sendPeerData({
+    type: 'SYNC_STATE',
+    snapshot: {
+      turn: state.turn, phase: state.phase, jokerPos: state.jokerPos,
+      visited: [...state.visited], traces: state.traces, revealedTraces: [...state.revealedTraces],
+      jokerCollected: state.jokerCollected, policeProtected: state.policeProtected,
+      area: state.area, buddyArea: state.buddyArea
+    }
+  });
+}
 
 function initRadioPresets() { const wrap = document.getElementById('radioPresets'); wrap.innerHTML = ''; RADIO_PRESETS.forEach(txt => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => sendRadioMessage(txt); wrap.appendChild(b); }); }
 function sendRadioMessage(text) {
   const clean = (text || '').trim().slice(0, 40); if (!clean || !state) return; seClick(); const from = state.activeBuddy === 'CLUB' ? '♣' : '♠';
   state.radioMessages.unshift({ from, turn: state.turn, text: clean }); renderRadioLog();
   document.getElementById('msgSpeaker').textContent = `無線 ${from}`; document.getElementById('msgText').textContent = clean;
-  if (pearSocket && pearSocket.readyState === 1) pearSocket.send(JSON.stringify({ type: 'RADIO', roomId: netSession.roomId, from, turn: state.turn, text: clean }));
+  sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean });
 }
 function sendRadioInput() { const inp = document.getElementById('radioInput'); sendRadioMessage(inp.value); inp.value = ''; }
 function renderRadioLog() { if (!state) return; document.getElementById('radioLog').innerHTML = state.radioMessages.map(m => `<div class="radio-msg"><strong>${m.from}</strong> (T${m.turn})：${m.text}</div>`).join(''); }
@@ -634,9 +711,13 @@ async function stepQueue() {
   if (it.type === 'CUTIN') { const el = document.getElementById('cutin'); document.getElementById('cutinKicker').textContent = it.kicker || 'SCENE'; document.getElementById('cutinTitle').textContent = it.title; document.getElementById('cutinSub').textContent = it.sub || ''; el.classList.add('show'); await sleep(3000); el.classList.remove('show'); busy = false; stepQueue(); return; }
   if (it.type === 'SILENCE_LAST') { stopBgm(); currentBgmMode = 'NONE'; const ov = document.getElementById('overlay'); ov.classList.add('silence', 'show'); document.getElementById('overlayKeepout').style.display = 'none'; document.getElementById('overlayIncident').textContent = '……'; document.getElementById('overlayTitle').textContent = '静寂のカウントダウン'; document.getElementById('overlaySub').textContent = '最終局面へ移行します…'; for (let s = 2; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1100); } ov.classList.remove('show', 'silence'); document.getElementById('overlayKeepout').style.display = ''; startBgm('LAST'); busy = false; stepQueue(); return; }
   if (it.type === 'KEEP_OUT') { startBgm(state.turn === 11 ? 'LAST' : 'JOKER'); seAlarm(); const ov = document.getElementById('overlay'); ov.classList.remove('silence'); document.getElementById('overlayKeepout').style.display = ''; document.getElementById('overlayIncident').textContent = it.incident || '警戒中'; document.getElementById('overlayTitle').textContent = it.title || 'JOKER思考中…'; document.getElementById('overlaySub').textContent = it.sub || 'JOKERテーマ再生中（5秒）'; ov.classList.add('show'); for (let s = 5; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1000); } ov.classList.remove('show'); if (it.onDone) it.onDone(); busy = false; stepQueue(); return; }
-  if (it.type === 'FLIP_REVEAL') { seFlip(); state.revealCell = { key: it.key, icon: it.icon || '×' }; if (it.se === 'treasure') seTreasure(); else if (it.se === 'trace') seTrace(); else seMiss(); render(); busy = false; updateNextButton(); return; }
+  if (it.type === 'FLIP_REVEAL') {
+    seFlip(); state.revealCell = { key: it.key, icon: it.icon || '×', patrol: !!it.patrol, smoke: !!it.smoke };
+    if (it.se === 'siren') seSirenFinish(); else if (it.se === 'treasure') seTreasure(); else if (it.se === 'trace') seTrace(); else seMiss();
+    render(); busy = false; updateNextButton(); return;
+  }
   if (it.type === 'FLIP_END') { state.revealCell = null; render(); busy = false; stepQueue(); return; }
-  if (it.type === 'RUN') { it.fn(); busy = false; stepQueue(); return; }
+  if (it.type === 'RUN') { it.fn(); syncSnapshotToPeer(); busy = false; stepQueue(); return; }
   if (it.type === 'MSG') { render(); busy = false; updateNextButton(); }
 }
 function onNextClick() { if (busy || !currentQueueItem) return; seClick(); currentQueueItem = null; stepQueue(); }
@@ -665,24 +746,27 @@ function onRoomClick(r, c) {
     if (!canJokerEnter(key)) return; seClick(); const isFirst = !state.jokerPos;
     if (isFirst) { state.jokerPos = key; state.visited.add(key); placeTreasuresRandomly(); } else { if (state.turn <= 10) state.traces[state.jokerPos] = state.turn === 1 ? 'ST' : String(state.turn); state.jokerPos = key; state.visited.add(key); }
     const t = state.treasures[key]; if (t) { state.jokerCollected.push(t); delete state.treasures[key]; }
-    const seq = [{ type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！` : '潜伏完了。' }, { type: 'FLIP_END', key }];
+    const seq = [{ type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！` : '潜伏完了。' }, { type: 'FLIP_END', key }];
     if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: '入った部屋にはダイヤのカードを置いて行くのがJOKERの流儀だ' });
     if (state.mode === 'CPU_JOKER') seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); cpuPoliceAct(); } });
+    syncSnapshotToPeer();
     enqueue(seq); return;
   }
   if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
     const pos = getActiveBuddyPos(); if (!pos || !areaRooms(pos).includes(key) || state.revealedTraces.has(key)) return; seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
-    if (key === state.jokerPos) { enqueue([{ type: 'FLIP_REVEAL', key, icon: '🚨', se: 'treasure', speaker: '捜査本部', text: 'JOKERを逮捕！' }, { type: 'RUN', fn: () => finishGame('POLICE') }]); return; }
+    if (key === state.jokerPos) { enqueue([{ type: 'FLIP_REVEAL', key, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査本部', text: 'JOKERを逮捕！パトカー連行サイレン！' }, { type: 'RUN', fn: () => finishGame('POLICE') }]); return; }
     const t = state.treasures[key];
     if (t) { state.policeProtected.push(t); delete state.treasures[key]; enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！` }, { type: 'FLIP_END', key }]); }
     else if (state.traces[key]) { state.revealedTraces.add(key); enqueue([{ type: 'FLIP_REVEAL', key, icon: `♦${state.traces[key]}`, se: 'trace', speaker: '捜査本部', text: `痕跡 ♦${state.traces[key]} を封印！` }, { type: 'FLIP_END', key }]); }
     else enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。' }, { type: 'FLIP_END', key }]);
+    syncSnapshotToPeer();
   }
 }
 function onAreaClick(r, c) {
   if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return;
   if (state.policeStep === 'PLACE_AREA') { seClick(); if (!state.area) { state.area = { r, c }; if (isCoop()) { state.activeBuddy = 'CLUB'; enqueue([{ type: 'MSG', speaker: '♣', text: `♠は${areaCode(r,c)}。♣の初期エリアを選ぼう。` }]); } else { state.policeStep = 'SEARCH'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}を照射！4部屋から1つ捜査しよう。` }]); } } else if (isCoop() && !state.buddyArea) { state.buddyArea = { r, c }; state.activeBuddy = 'SPADE'; state.policeStep = 'CHOOSE'; enqueue([{ type: 'MSG', speaker: '♠♣', text: '展開完了！2人で1行動だ。' }]); } }
   else if (state.policeStep === 'MOVE') { const cur = getActiveBuddyPos(); if (!cur || !isAreaAdj(cur, { r, c })) return; seClick(); setActiveBuddyPos({ r, c }); state.policeActionUsed = true; state.policeStep = 'DONE'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}へ移動完了。ターンエンドを押そう。` }]); }
+  syncSnapshotToPeer();
 }
 function setPoliceCmd(cmd) {
   if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return; seClick();
@@ -690,12 +774,41 @@ function setPoliceCmd(cmd) {
   state.policeStep = cmd; render();
 }
 function cpuJokerAct() { if (!state.jokerPos) { const s = `${Math.floor(Math.random()*5)},${Math.floor(Math.random()*5)}`; state.jokerPos = s; state.visited.add(s); placeTreasuresRandomly(); if (state.treasures[s]) { state.jokerCollected.push(state.treasures[s]); delete state.treasures[s]; } return; } const [r,c] = state.jokerPos.split(',').map(Number); const cand = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([nr,nc])=>nr>=0&&nr<5&&nc>=0&&nc<5).map(([nr,nc])=>`${nr},${nc}`).filter(canJokerEnter); if (!cand.length) { finishGame('POLICE'); return; } const next = cand[Math.floor(Math.random()*cand.length)]; if (state.turn <= 10) state.traces[state.jokerPos] = state.turn === 1 ? 'ST' : String(state.turn); state.jokerPos = next; state.visited.add(next); if (state.treasures[next]) { state.jokerCollected.push(state.treasures[next]); delete state.treasures[next]; } }
-function cpuPoliceAct() { const seq = []; if (!state.area) state.area = { r: Math.floor(Math.random()*4), c: Math.floor(Math.random()*4) }; const rooms = areaRooms(state.area).filter(k => !state.revealedTraces.has(k)); const target = rooms[Math.floor(Math.random()*rooms.length)] || areaRooms(state.area)[0]; if (target === state.jokerPos) { enqueue([{ type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'trace', speaker: '捜査無線', text: '逮捕完了！' }, { type: 'RUN', fn: () => finishGame('POLICE') }]); return; } const t = state.treasures[target]; if (t) { state.policeProtected.push(t); delete state.treasures[target]; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！` }, { type: 'FLIP_END', key: target }); } else if (state.traces[target]) { state.revealedTraces.add(target); seq.push({ type: 'FLIP_REVEAL', key: target, icon: `♦${state.traces[target]}`, se: 'trace', speaker: '捜査無線', text: `痕跡 ♦${state.traces[target]} を封印！` }, { type: 'FLIP_END', key: target }); } else seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。' }, { type: 'FLIP_END', key: target }); if (state.turn >= 11) { seq.push({ type: 'RUN', fn: () => finishGame('JOKER') }); enqueue(seq); return; } state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER'; if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn }); seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: '次のルートを選べ' }); enqueue(seq); }
-function finishGame(winner) { state.phase = 'ENDED'; const jDia = state.jokerCollected.filter(t => t.startsWith('♦')).length, pDia = state.policeProtected.filter(t => t.startsWith('♦')).length, mode = winner === 'POLICE' ? 'arrest' : 'escape'; const jTitle = JOKER_TITLES[mode][Math.min(4, jDia)] + (state.jokerCollected.includes('♥') ? '／♥泥棒' : ''); const pTitle = POLICE_TITLES[mode][Math.min(4, pDia)] + (state.policeProtected.includes('♥') ? '／♥警護' : ''); document.getElementById('winnerText').textContent = winner === 'POLICE' ? '警察勝利 — 逮捕完了' : 'JOKER勝利 — 逃げ切り達成'; document.getElementById('jokerTitle').textContent = jTitle; document.getElementById('policeTitle').textContent = pTitle; document.getElementById('jokerTreasures').textContent = `獲得：${state.jokerCollected.join(' ') || 'なし'}`; document.getElementById('policeTreasures').textContent = `保護：${state.policeProtected.join(' ') || 'なし'}`; const line = state.humanRole === 'JOKER' ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…『${jTitle}』も包囲網には抗えなかった。`) : (winner === 'POLICE' ? `逮捕完了！『${pTitle}』の連携がJOKERを裁いた。` : `取り逃し…『${pTitle}』として次なる夜へ備えよう。`); enqueue([{ type: 'MSG', speaker: '決着', text: line }, { type: 'RUN', fn: () => { startBgm('ENDING'); openModal('resultModal'); } }]); }
+function cpuPoliceAct() { const seq = []; if (!state.area) state.area = { r: Math.floor(Math.random()*4), c: Math.floor(Math.random()*4) }; const rooms = areaRooms(state.area).filter(k => !state.revealedTraces.has(k)); const target = rooms[Math.floor(Math.random()*rooms.length)] || areaRooms(state.area)[0]; if (target === state.jokerPos) { enqueue([{ type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査無線', text: '逮捕完了！パトカー連行サイレン！' }, { type: 'RUN', fn: () => finishGame('POLICE') }]); return; } const t = state.treasures[target]; if (t) { state.policeProtected.push(t); delete state.treasures[target]; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！` }, { type: 'FLIP_END', key: target }); } else if (state.traces[target]) { state.revealedTraces.add(target); seq.push({ type: 'FLIP_REVEAL', key: target, icon: `♦${state.traces[target]}`, se: 'trace', speaker: '捜査無線', text: `痕跡 ♦${state.traces[target]} を封印！` }, { type: 'FLIP_END', key: target }); } else seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。' }, { type: 'FLIP_END', key: target }); if (state.turn >= 11) { seq.push({ type: 'RUN', fn: () => finishGame('JOKER') }); enqueue(seq); return; } state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER'; if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn }); seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: '次のルートを選べ' }); enqueue(seq); }
+function finishGame(winner) {
+  state.phase = 'ENDED';
+  if (winner === 'POLICE') seSirenFinish(); else seJokerFinish();
+  const jDia = state.jokerCollected.filter(t => t.startsWith('♦')).length, pDia = state.policeProtected.filter(t => t.startsWith('♦')).length, mode = winner === 'POLICE' ? 'arrest' : 'escape';
+  const jTitle = JOKER_TITLES[mode][Math.min(4, jDia)] + (state.jokerCollected.includes('♥') ? '／♥泥棒' : '');
+  const pTitle = POLICE_TITLES[mode][Math.min(4, pDia)] + (state.policeProtected.includes('♥') ? '／♥警護' : '');
+  document.getElementById('winnerText').textContent = winner === 'POLICE' ? '警察勝利 — 逮捕＆連行完了' : 'JOKER勝利 — 逃げ切り達成';
+  document.getElementById('jokerTitle').textContent = jTitle; document.getElementById('policeTitle').textContent = pTitle;
+  document.getElementById('jokerTreasures').textContent = `獲得：${state.jokerCollected.join(' ') || 'なし'}`; document.getElementById('policeTreasures').textContent = `保護：${state.policeProtected.join(' ') || 'なし'}`;
+  const line = state.humanRole === 'JOKER' ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…『${jTitle}』も包囲網には抗えなかった。`) : (winner === 'POLICE' ? `逮捕完了！『${pTitle}』の連携がJOKERを裁いた。` : `取り逃し…『${pTitle}』として次なる夜へ備えよう。`);
+  enqueue([
+    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ' },
+    { type: 'MSG', speaker: '決着', text: line },
+    { type: 'RUN', fn: () => { startBgm('ENDING'); openModal('resultModal'); } }
+  ]);
+}
 function render() {
-  document.getElementById('turnNum').textContent = `${state.turn} / 11`; const rp = document.getElementById('reversePanel'); rp.className = `reverse-panel ${state.phase === 'JOKER' ? 'joker' : 'police'}`; document.getElementById('reverseSide').textContent = state.phase === 'JOKER' ? 'JOKERサイド' : (isCoop() ? '協力捜査♠♣' : '警察サイド');
+  document.getElementById('turnNum').textContent = `${state.turn} / 11`;
+  document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join(' ') || 'なし'}`;
+  document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join(' ') || 'なし'}`;
+  const rp = document.getElementById('reversePanel'); rp.className = `reverse-panel ${state.phase === 'JOKER' ? 'joker' : 'police'}`; document.getElementById('reverseSide').textContent = state.phase === 'JOKER' ? 'JOKERサイド' : (isCoop() ? '協力捜査♠♣' : '警察サイド');
   const activePos = getActiveBuddyPos(), enc = new Set([...areaRooms(state.area), ...(isCoop() ? areaRooms(state.buddyArea) : [])]); const grid = document.getElementById('gridRooms'); grid.innerHTML = '';
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const key = `${r},${c}`, div = document.createElement('div'); div.className = 'room'; const isLocked = state.revealedTraces.has(key), isVisited = state.visited.has(key); if (viewRole === 'JOKER' && isVisited) div.classList.add('visited'); if (enc.has(key)) div.classList.add('lit'); if (isLocked) div.classList.add('locked'); if (!busy && !currentQueueItem && state.phase === 'JOKER' && viewRole === 'JOKER' && canJokerEnter(key)) div.classList.add('selectable'); if (!busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key) && !isLocked) div.classList.add('explorable'); const inner = document.createElement('div'); inner.className = 'room-content'; if (state.revealCell && state.revealCell.key === key) inner.innerHTML = `<div class="reveal-icon">${state.revealCell.icon}</div>`; else if (viewRole === 'JOKER') { if (state.jokerPos === key) inner.innerHTML = `<div class="joker-icon">🃏</div>`; else if (state.traces[key]) inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape ${isLocked?'found':''}"><span class="diamond-num">${state.traces[key]}</span></div></div>${isLocked?'<span class="lock-tag">🔒</span>':''}`; } else if (isLocked) inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape"><span class="diamond-num">${state.traces[key]}</span></div></div><span class="lock-tag">🔒</span>`; div.appendChild(inner); div.onclick = () => onRoomClick(r, c); grid.appendChild(div); }
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const key = `${r},${c}`, div = document.createElement('div'); div.className = 'room'; const isLocked = state.revealedTraces.has(key), isVisited = state.visited.has(key);
+    if (viewRole === 'JOKER' && isVisited) div.classList.add('visited'); if (enc.has(key)) div.classList.add('lit'); if (isLocked) div.classList.add('locked');
+    if (state.revealCell && state.revealCell.key === key && state.revealCell.patrol) div.classList.add('patrol-flash');
+    if (state.revealCell && state.revealCell.key === key && state.revealCell.smoke) div.classList.add('smoke-flash');
+    if (!busy && !currentQueueItem && state.phase === 'JOKER' && viewRole === 'JOKER' && canJokerEnter(key)) div.classList.add('selectable');
+    if (!busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key) && !isLocked) div.classList.add('explorable');
+    const coord = document.createElement('span'); coord.className = 'coord-tag'; coord.textContent = `${ROWS_5[r]}${COLS_5[c]}`; div.appendChild(coord);
+    const inner = document.createElement('div'); inner.className = 'room-content';
+    if (state.revealCell && state.revealCell.key === key) inner.innerHTML = `<div class="reveal-icon">${state.revealCell.icon}</div>`; else if (viewRole === 'JOKER') { if (state.jokerPos === key) inner.innerHTML = `<div class="joker-icon">🃏</div>`; else if (state.traces[key]) inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape ${isLocked?'found':''}"><span class="diamond-num">${state.traces[key]}</span></div></div>${isLocked?'<span class="lock-tag">🔒</span>':''}`; } else if (isLocked) inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape"><span class="diamond-num">${state.traces[key]}</span></div></div><span class="lock-tag">🔒</span>`;
+    div.appendChild(inner); div.onclick = () => onRoomClick(r, c); grid.appendChild(div);
+  }
   const layer = document.getElementById('areaLayer'); layer.innerHTML = ''; const canPlace = !busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'PLACE_AREA'; const canMove = !busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'MOVE';
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const isSpade = state.area && state.area.r === r && state.area.c === c, isClub = isCoop() && state.buddyArea && state.buddyArea.r === r && state.buddyArea.c === c; const isMovable = canPlace || (canMove && activePos && isAreaAdj(activePos, { r, c })); const btn = document.createElement('button'); btn.className = 'area-node'; btn.style.left = `${(c+1)*20}%`; btn.style.top = `${(r+1)*20}%`; if (isSpade || isClub) { btn.classList.add('current'); if (isClub && !isSpade) btn.classList.add('club-node'); } else if (isMovable) btn.classList.add('movable'); else if (canMove) btn.classList.add('dim'); btn.innerHTML = `<span class="sym">${isClub && !isSpade ? '♣' : '♠'}</span><span class="code">${areaCode(r,c)}</span>${isSpade && isClub ? '<span class="club-mini">♣</span>' : ''}`; btn.disabled = !isMovable; btn.onclick = () => onAreaClick(r, c); layer.appendChild(btn); }
   const btns = document.getElementById('actionButtons'); btns.innerHTML = ''; if (state.phase === 'JOKER') { const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '移動先を選択'; btns.appendChild(w); } else if (state.policeStep === 'PLACE_AREA') { const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '初期エリア選択'; btns.appendChild(w); } else { if (isCoop()) { const bBuddy = document.createElement('button'); bBuddy.className = state.activeBuddy === 'CLUB' ? 'club' : 'blue'; bBuddy.textContent = `担当:${state.activeBuddy === 'CLUB' ? '♣' : '♠'}`; bBuddy.disabled = busy || !!currentQueueItem || state.policeActionUsed; bBuddy.onclick = () => { state.activeBuddy = state.activeBuddy === 'SPADE' ? 'CLUB' : 'SPADE'; render(); }; btns.appendChild(bBuddy); } const bMove = document.createElement('button'); bMove.textContent = '移動'; bMove.disabled = busy || !!currentQueueItem || state.policeActionUsed; bMove.onclick = () => setPoliceCmd('MOVE'); const bSearch = document.createElement('button'); bSearch.className = 'blue'; bSearch.textContent = '捜査'; bSearch.disabled = busy || !!currentQueueItem || state.policeActionUsed; bSearch.onclick = () => setPoliceCmd('SEARCH'); const bEnd = document.createElement('button'); bEnd.className = 'primary'; bEnd.textContent = 'ターンエンド'; bEnd.disabled = busy || !!currentQueueItem || !state.policeActionUsed; bEnd.onclick = () => setPoliceCmd('END'); btns.append(bMove, bSearch, bEnd); }
