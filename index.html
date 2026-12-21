@@ -54,7 +54,6 @@
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  /* 映画ポスター風タイトル */
   .title-screen {
     grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between;
     padding: 16px 14px; gap: 10px; overflow-y: auto; position: relative;
@@ -209,7 +208,7 @@
     padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
   }
   .msg-speaker { font-size: 11px; color: var(--accent); font-weight: 900; }
-  .msg-text { font-size: 13.5px; font-weight: 800; line-height: 1.42; color: #fff; margin-top: 4px; flex: 1; display: flex; align-items: center; }
+  .msg-text { font-size: 13px; font-weight: 800; line-height: 1.42; color: #fff; margin-top: 4px; flex: 1; display: flex; align-items: center; }
   .right-stack { display: flex; flex-direction: column; gap: 4px; justify-content: space-between; }
   .cmd-stack { display: flex; flex-direction: column; gap: 3px; flex: 1; justify-content: center; }
   .cmd-stack button { width: 100%; padding: 5px 6px; font-size: 10.5px; }
@@ -238,6 +237,7 @@
   .incident-banner { font-size: 32px; font-weight: 900; letter-spacing: 0.26em; color: #ffe39b; }
   .keepout-tag { border: 3px solid var(--crimson); color: #ffb4b4; background: rgba(217,67,67,0.28); padding: 5px 14px; font-weight: 900; letter-spacing: 0.28em; }
   .modal-box { width: 100%; max-width: 400px; max-height: 82dvh; overflow-y: auto; text-align: left; }
+  .tip-card { background: var(--panel-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 12px; line-height: 1.5; }
   .radio-log { display: flex; flex-direction: column; gap: 5px; max-height: 180px; overflow-y: auto; margin: 8px 0; }
   .radio-msg { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 11px; }
   .radio-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
@@ -285,7 +285,7 @@
     </div>
 
     <div style="text-align:center;font-size:11px;color:var(--muted);">
-      P2P同期・招待URL再接続・Renderスリープ復帰対応
+      P2P同期・招待URL再接続・ターン別アドバイス搭載
     </div>
   </div>
 
@@ -363,6 +363,7 @@
         <div class="between" style="gap:4px;">
           <div class="msg-speaker" id="msgSpeaker">SYSTEM</div>
           <div class="row" style="gap:3px;">
+            <button style="padding:2px 6px;font-size:10px;border-color:var(--accent);color:#ffe7a6;" onclick="openTipModal()">💡指南</button>
             <button id="btnRadio" class="hidden" style="padding:2px 6px;font-size:10px;border-color:var(--club);color:#9ff0cf;" onclick="openModal('radioModal')">無線</button>
             <button id="btnAudio" style="padding:2px 6px;font-size:10px;" onclick="toggleAudio()">音:ON</button>
             <button style="padding:2px 6px;font-size:10px;" onclick="openModal('logModal')">履歴</button>
@@ -391,6 +392,16 @@
   <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER思考中…</div>
   <div id="overlaySub" style="font-size:12px;color:#ffd0d0;max-width:300px;">JOKERテーマ再生中（5秒）</div>
   <div id="overlayTimer" class="pill" style="font-size:12px;border-color:var(--crimson);">5</div>
+</div>
+
+<div id="tipModal" class="modal" onclick="closeModal('tipModal')">
+  <div class="card modal-box" style="border-color:var(--accent);" onclick="event.stopPropagation()">
+    <div class="between" style="margin-bottom:6px;">
+      <strong style="color:#ffe7a6;">💡 作戦指南＆ストーリーメモ</strong>
+      <button style="padding:4px 8px;font-size:10px;" onclick="closeModal('tipModal')">閉じる</button>
+    </div>
+    <div id="tipList"></div>
+  </div>
 </div>
 
 <div id="radioModal" class="modal" onclick="closeModal('radioModal')">
@@ -439,12 +450,7 @@
 <script>
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
-  peerOptions: {
-    host: 'four51k1-peer-server.onrender.com',
-    port: 443,
-    path: '/',
-    secure: true
-  },
+  peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
   storageKey: 'route25_peer_session_v2'
 };
 
@@ -453,6 +459,37 @@ const COLS_5 = ['1', '2', '3', '4', '5'];
 const ROWS_5 = ['A', 'B', 'C', 'D', 'E'];
 const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
 const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、こっちで捜査する', '了解、任せた！', '封鎖ラインを狭めよう', 'ラスト1手、ヤマを張れ！'];
+
+/* --- ターン別ストーリー＆チュートリアル・アドバイス --- */
+const TURN_TIPS = {
+  JOKER: {
+    1: 'ルートは一筆書きの要領で行き止りに注意。初手はダイヤを散らすチャンスだ。',
+    2: '一度踏んだ部屋は二度と通れない。外周へ逃げるか、中央で攪乱するか。',
+    3: '痕跡は封印されると壁になる。警察の照射エリアの端をかすめよう。',
+    4: 'お宝を奪うほど称号は跳ね上がるが、欲張りすぎると袋小路にハマるぞ。',
+    5: '折り返し地点。警察が「移動」を選んだ隙を突いて一気に距離を稼げ。',
+    6: '中盤戦。足跡の数字から「何ターン前に通ったか」を逆算される前に動け。',
+    7: '封鎖ラインが形になり始める。角部屋に入るなら出口を必ず確保しておけ。',
+    8: 'ここから先は1手のミスが命取り。ダミーの匂いを残すように進路を折ろう。',
+    9: '残りはわずか。警察の捜査範囲を肌で覚え、最短の逃げ道を選べ。',
+    10: '前夜祭だ。追っ手の視界をすり抜け、最終ターンへ息を繋げ。',
+    11: 'ラストエスケープ！最後まで逃げ切れば、ルート25の伝説は君のものだ。'
+  },
+  POLICE: {
+    1: '１ターンに移動か捜査のどちらかしか選べないぞ、よく考えろ。まずは初期エリアを照射だ。',
+    2: '痕跡を探して足取りを見極めろ。封印したマスはJOKERの通行止めになる。',
+    3: '空振りも情報だ。4部屋のうち「どこにいなかったか」をメモするように追え。',
+    4: 'お宝が消えていたら、JOKERはその部屋を通過した証拠。進行方向を読め。',
+    5: '中盤戦。追い込むなら「移動で先回り」か「捜査で確定」か、決断の時だ。',
+    6: '協力捜査なら♠と♣で挟み撃ち。単独でも隣接エリアの重なりを意識しよう。',
+    7: '痕跡の数字は時間の矢印。古い番号を追いかけず、今の気配を刺せ。',
+    8: '包囲網を絞れ！JOKERの行き止まりを塞げば、捜査せずとも詰ませられる。',
+    9: '残り3ターン。ヤマを張る勇気が必要になる局面だ。',
+    10: '次が最終ターン。最後の1手まで諦めず、逃げ場を潰しきれ。',
+    11: '最終捜査！サイレンを鳴らすのはお前たちだ。最後の包囲を完成させろ！'
+  }
+};
+
 const JOKER_TITLES = {
   arrest: ['駆け出しスリ', '夜道のコソ泥', '指名手配犯', '神出鬼没の怪盗', '伝説のファントム'],
   escape: ['潜入ルーキー', '影渡りの泥棒', '月下の義賊', 'ルパンの系譜', 'ルート25の帝王']
@@ -463,26 +500,10 @@ const POLICE_TITLES = {
 };
 
 const BGM_PATTERNS = {
-  JOKER: {
-    stepSec: 0.24, hat: true, bassType: 'square', leadType: 'sine', bassVol: 0.024, leadVol: 0.026,
-    bass: [110,110,146.83,130.81,110,164.81,146.83,123.47, 110,110,146.83,130.81,164.81,146.83,130.81,98.0],
-    lead: [440,0,523.25,587.33,0,659.25,587.33,493.88, 440,523.25,0,587.33,659.25,0,523.25,440]
-  },
-  POLICE: {
-    stepSec: 0.21, hat: true, bassType: 'sawtooth', leadType: 'triangle', bassVol: 0.028, leadVol: 0.03,
-    bass: [82.41,82.41,164.81,82.41,98.0,98.0,196.0,146.83, 82.41,82.41,164.81,110.0,123.47,123.47,196.0,146.83],
-    lead: [659.25,0,783.99,880.0,0,783.99,659.25,587.33, 659.25,783.99,0,880.0,987.77,0,880.0,783.99]
-  },
-  LAST: {
-    stepSec: 0.22, hat: true, bassType: 'triangle', leadType: 'sine', bassVol: 0.052, leadVol: 0.035,
-    bass: [123.47,185.0,130.81,196.0,110.0, 123.47,185.0,146.83,220.0,164.81],
-    lead: [739.99,0,880.0,932.33,783.99, 739.99,880.0,987.77,1046.5,880.0]
-  },
-  ENDING: {
-    stepSec: 0.46, hat: false, bassType: 'sine', leadType: 'sine', bassVol: 0.04, leadVol: 0.036,
-    bass: [261.63,0,220.0,0,196.0,0,174.61,196.0, 220.0,0,196.0,0,164.81,0,174.61,130.81],
-    lead: [783.99,880.0,783.99,659.25,587.33,659.25,523.25,0, 659.25,783.99,659.25,587.33,523.25,493.88,523.25,0]
-  }
+  JOKER: { stepSec: 0.24, hat: true, bassType: 'square', leadType: 'sine', bassVol: 0.024, leadVol: 0.026, bass: [110,110,146.83,130.81,110,164.81,146.83,123.47, 110,110,146.83,130.81,164.81,146.83,130.81,98.0], lead: [440,0,523.25,587.33,0,659.25,587.33,493.88, 440,523.25,0,587.33,659.25,0,523.25,440] },
+  POLICE: { stepSec: 0.21, hat: true, bassType: 'sawtooth', leadType: 'triangle', bassVol: 0.028, leadVol: 0.03, bass: [82.41,82.41,164.81,82.41,98.0,98.0,196.0,146.83, 82.41,82.41,164.81,110.0,123.47,123.47,196.0,146.83], lead: [659.25,0,783.99,880.0,0,783.99,659.25,587.33, 659.25,783.99,0,880.0,987.77,0,880.0,783.99] },
+  LAST: { stepSec: 0.22, hat: true, bassType: 'triangle', leadType: 'sine', bassVol: 0.052, leadVol: 0.035, bass: [123.47,185.0,130.81,196.0,110.0, 123.47,185.0,146.83,220.0,164.81], lead: [739.99,0,880.0,932.33,783.99, 739.99,880.0,987.77,1046.5,880.0] },
+  ENDING: { stepSec: 0.46, hat: false, bassType: 'sine', leadType: 'sine', bassVol: 0.04, leadVol: 0.036, bass: [261.63,0,220.0,0,196.0,0,174.61,196.0, 220.0,0,196.0,0,164.81,0,174.61,130.81], lead: [783.99,880.0,783.99,659.25,587.33,659.25,523.25,0, 659.25,783.99,659.25,587.33,523.25,493.88,523.25,0] }
 };
 
 let audioCtx = null, soundOn = true, bgmTimer = null, bgmStep = 0, nextNoteTime = 0, currentBgmMode = 'NONE';
@@ -511,21 +532,15 @@ function seTrace() { playTone(130,0.24,'sawtooth',0.06); }
 function seMiss() { playTone(220,0.16,'sine',0.045); }
 function seAlarm() { playTone(185,0.2,'sawtooth',0.055,0); playTone(146,0.2,'sawtooth',0.055,0.25); }
 function seSirenFinish() {
-  if (!soundOn || !audioCtx) return;
-  const now = audioCtx.currentTime;
+  if (!soundOn || !audioCtx) return; const now = audioCtx.currentTime;
   for (let cycle = 0; cycle < 2; cycle++) {
     const t0 = now + cycle * 0.72, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(620, t0); osc.frequency.linearRampToValueAtTime(1060, t0 + 0.34); osc.frequency.linearRampToValueAtTime(620, t0 + 0.68);
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(620, t0); osc.frequency.linearRampToValueAtTime(1060, t0 + 0.34); osc.frequency.linearRampToValueAtTime(620, t0 + 0.68);
     g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.065, t0 + 0.06); g.gain.setValueAtTime(0.055, t0 + 0.56); g.gain.linearRampToValueAtTime(0.0001, t0 + 0.71);
     osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + 0.73);
   }
 }
-function seJokerFinish() {
-  if (!soundOn || !audioCtx) return;
-  scheduleHatAt(audioCtx.currentTime, 0.05);
-  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.06, i * 0.065));
-}
+function seJokerFinish() { if (!soundOn || !audioCtx) return; scheduleHatAt(audioCtx.currentTime, 0.05); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.06, i * 0.065)); }
 function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 function startBgm(mode) {
   const switched = currentBgmMode !== mode; currentBgmMode = mode; stopBgm();
@@ -543,29 +558,16 @@ function startBgm(mode) {
   }, 30);
 }
 
-/* --- PeerJS 通信管理 --- */
 let lobbyMode = 'VS', hostRole = 'JOKER', peer = null, dataConn = null, peerConnected = false;
 let netSession = { roomId: '', playerId: '', mode: 'VS', role: 'JOKER', seq: 0 };
 
 function initSessionFromUrl() {
-  const params = new URLSearchParams(location.search);
-  const saved = JSON.parse(localStorage.getItem(PEER_CONFIG.storageKey) || 'null');
+  const params = new URLSearchParams(location.search); const saved = JSON.parse(localStorage.getItem(PEER_CONFIG.storageKey) || 'null');
   const room = params.get('room') || (saved && saved.roomId);
   if (room) {
-    netSession = {
-      roomId: room,
-      playerId: (saved && saved.roomId === room && saved.playerId) ? saved.playerId : `P-${Math.random().toString(36).slice(2,7).toUpperCase()}`,
-      mode: params.get('mode') || (saved && saved.mode) || 'VS',
-      role: params.get('role') || (saved && saved.role) || 'JOKER',
-      seq: (saved && saved.seq) || 0
-    };
-    saveSession();
-    document.getElementById('rejoinBanner').classList.remove('hidden');
-    document.getElementById('rejoinText').textContent = `ルーム ${netSession.roomId}（${netSession.mode} / ${netSession.role}）に再接続可能`;
-    if (params.get('room')) {
-      lobbyMode = netSession.mode;
-      document.getElementById('manualRoomInput').value = room;
-    }
+    netSession = { roomId: room, playerId: (saved && saved.roomId === room && saved.playerId) ? saved.playerId : `P-${Math.random().toString(36).slice(2,7).toUpperCase()}`, mode: params.get('mode') || (saved && saved.mode) || 'VS', role: params.get('role') || (saved && saved.role) || 'JOKER', seq: (saved && saved.seq) || 0 };
+    saveSession(); document.getElementById('rejoinBanner').classList.remove('hidden'); document.getElementById('rejoinText').textContent = `ルーム ${netSession.roomId}（${netSession.mode} / ${netSession.role}）に再接続可能`;
+    if (params.get('room')) { lobbyMode = netSession.mode; document.getElementById('manualRoomInput').value = room; }
   }
 }
 function saveSession() { localStorage.setItem(PEER_CONFIG.storageKey, JSON.stringify(netSession)); }
@@ -573,8 +575,7 @@ function clearSavedRoom() { localStorage.removeItem(PEER_CONFIG.storageKey); doc
 window.addEventListener('beforeunload', () => { if (netSession.roomId) saveSession(); });
 
 async function pingPearServer() {
-  const statusEl = document.getElementById('netStatus');
-  statusEl.textContent = 'Renderサーバー起動確認中（最大50秒）…';
+  const statusEl = document.getElementById('netStatus'); statusEl.textContent = 'Renderサーバー起動確認中（最大50秒）…';
   const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 9000);
   try { await fetch(PEER_CONFIG.httpsUrl, { mode: 'no-cors', signal: ctrl.signal }); clearTimeout(timer); statusEl.textContent = 'Peerサーバー応答OK（スリープ解除済み）'; }
   catch (e) { clearTimeout(timer); statusEl.textContent = '起動待機中（ID保持済み・そのままルーム作成可）'; }
@@ -583,54 +584,22 @@ function openLobby(mode) { ensureAudio(); seClick(); lobbyMode = mode; document.
 function backToTitle() { document.getElementById('screenLobby').classList.add('hidden'); document.getElementById('screenTitle').classList.remove('hidden'); }
 function setHostRole(role) { hostRole = role; document.getElementById('btnRoleJoker').className = role === 'JOKER' ? 'danger' : ''; document.getElementById('btnRolePolice').className = role === 'POLICE' ? 'blue' : ''; }
 function buildInviteUrl() { const guestRole = lobbyMode === 'COOP' ? 'BUDDY' : (hostRole === 'JOKER' ? 'POLICE' : 'JOKER'); const u = new URL(location.href); u.searchParams.set('room', netSession.roomId); u.searchParams.set('mode', lobbyMode); u.searchParams.set('role', guestRole); return u.toString(); }
-
-function resetPeer() {
-  peerConnected = false;
-  if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
-  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-}
+function resetPeer() { peerConnected = false; if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; } if (peer) { try { peer.destroy(); } catch (e) {} peer = null; } }
 function setupDataHandlers(conn) {
   dataConn = conn;
-  conn.on('open', () => {
-    peerConnected = true;
-    document.getElementById('netStatus').textContent = `P2P接続完了！ルーム ${netSession.roomId}`;
-    conn.send({ type: 'HELLO', playerId: netSession.playerId, role: netSession.role, seq: netSession.seq });
-  });
+  conn.on('open', () => { peerConnected = true; document.getElementById('netStatus').textContent = `P2P接続完了！ルーム ${netSession.roomId}`; conn.send({ type: 'HELLO', playerId: netSession.playerId, role: netSession.role, seq: netSession.seq }); });
   conn.on('data', (msg) => {
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.seq) { netSession.seq = Math.max(netSession.seq, msg.seq); saveSession(); }
-    if (msg.type === 'RADIO' && state) {
-      state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' });
-      renderRadioLog();
-      document.getElementById('msgSpeaker').textContent = `無線 ${msg.from || '相手'}`;
-      document.getElementById('msgText').textContent = msg.text || '';
-    } else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
-      const s = msg.snapshot;
-      state.turn = s.turn; state.phase = s.phase; state.jokerPos = s.jokerPos;
-      state.visited = new Set(s.visited || []); state.traces = s.traces || {};
-      state.revealedTraces = new Set(s.revealedTraces || []);
-      state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || [];
-      state.area = s.area; state.buddyArea = s.buddyArea;
-      syncBgmForTurn(); render();
-    }
+    if (!msg || typeof msg !== 'object') return; if (msg.seq) { netSession.seq = Math.max(netSession.seq, msg.seq); saveSession(); }
+    if (msg.type === 'RADIO' && state) { state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' }); renderRadioLog(); document.getElementById('msgSpeaker').textContent = `無線 ${msg.from || '相手'}`; document.getElementById('msgText').textContent = msg.text || ''; }
+    else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) { const s = msg.snapshot; state.turn = s.turn; state.phase = s.phase; state.jokerPos = s.jokerPos; state.visited = new Set(s.visited || []); state.traces = s.traces || {}; state.revealedTraces = new Set(s.revealedTraces || []); state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || []; state.area = s.area; state.buddyArea = s.buddyArea; syncBgmForTurn(); render(); }
   });
   conn.on('close', () => { peerConnected = false; document.getElementById('netStatus').textContent = 'P2P切断（ID保持済み・再接続可能）'; });
 }
-function sendPeerData(payload) {
-  if (!dataConn || !peerConnected) return;
-  netSession.seq += 1; saveSession();
-  try { dataConn.send({ ...payload, seq: netSession.seq }); } catch (e) {}
-}
-
+function sendPeerData(payload) { if (!dataConn || !peerConnected) return; netSession.seq += 1; saveSession(); try { dataConn.send({ ...payload, seq: netSession.seq }); } catch (e) {} }
 function createPeerHostRoom() {
-  seClick(); resetPeer();
-  const roomId = 'R25-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  netSession = { roomId, playerId: 'H-' + Math.random().toString(36).slice(2, 6).toUpperCase(), mode: lobbyMode, role: lobbyMode === 'COOP' ? 'HOST_SPADE' : hostRole, seq: 0 };
-  saveSession();
-  document.getElementById('inviteArea').classList.remove('hidden');
-  document.getElementById('inviteUrl').value = buildInviteUrl();
-  document.getElementById('roomMeta').textContent = `ID: ${roomId} ／ Peerサーバー登録中…`;
-
+  seClick(); resetPeer(); const roomId = 'R25-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  netSession = { roomId, playerId: 'H-' + Math.random().toString(36).slice(2, 6).toUpperCase(), mode: lobbyMode, role: lobbyMode === 'COOP' ? 'HOST_SPADE' : hostRole, seq: 0 }; saveSession();
+  document.getElementById('inviteArea').classList.remove('hidden'); document.getElementById('inviteUrl').value = buildInviteUrl(); document.getElementById('roomMeta').textContent = `ID: ${roomId} ／ Peerサーバー登録中…`;
   if (typeof Peer === 'undefined') { document.getElementById('netStatus').textContent = 'PeerJS読込失敗（ローカル進行可）'; return; }
   peer = new Peer(roomId, PEER_CONFIG.peerOptions);
   peer.on('open', (id) => { document.getElementById('roomMeta').textContent = `ID: ${id} ／ ゲスト入室待ち`; document.getElementById('netStatus').textContent = 'ホスト待機中（招待URLを送信してください）'; });
@@ -638,38 +607,16 @@ function createPeerHostRoom() {
   peer.on('error', (err) => { document.getElementById('netStatus').textContent = `Peer通知: ${err.type || '接続待機'}（ローカル進行可）`; });
 }
 function joinPeerGuestRoom() {
-  const rid = document.getElementById('manualRoomInput').value.trim().toUpperCase();
-  if (!rid) return;
-  seClick(); resetPeer();
-  netSession.roomId = rid; netSession.mode = lobbyMode;
-  if (!netSession.playerId) netSession.playerId = 'G-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  saveSession();
-  document.getElementById('netStatus').textContent = `ホスト ${rid} へ接続中…`;
-  if (typeof Peer === 'undefined') return;
-  peer = new Peer(PEER_CONFIG.peerOptions);
-  peer.on('open', () => { const conn = peer.connect(rid, { reliable: true }); setupDataHandlers(conn); });
+  const rid = document.getElementById('manualRoomInput').value.trim().toUpperCase(); if (!rid) return; seClick(); resetPeer();
+  netSession.roomId = rid; netSession.mode = lobbyMode; if (!netSession.playerId) netSession.playerId = 'G-' + Math.random().toString(36).slice(2, 6).toUpperCase(); saveSession();
+  document.getElementById('netStatus').textContent = `ホスト ${rid} へ接続中…`; if (typeof Peer === 'undefined') return;
+  peer = new Peer(PEER_CONFIG.peerOptions); peer.on('open', () => { const conn = peer.connect(rid, { reliable: true }); setupDataHandlers(conn); });
   peer.on('error', (err) => { document.getElementById('netStatus').textContent = `再接続待機: ${err.type || 'ID確認'}（ID保持済み）`; });
 }
-async function copyInviteUrl() {
-  const inp = document.getElementById('inviteUrl'); seClick();
-  try { await navigator.clipboard.writeText(inp.value); document.getElementById('roomMeta').textContent = '招待URLをコピーしました！友達に送信してください。'; }
-  catch (e) { inp.select(); document.getElementById('roomMeta').textContent = 'URLを選択しました。長押しまたはCtrl+Cでコピーしてください。'; }
-}
-function rejoinSavedRoom() {
-  ensureAudio(); seClick();
-  if (netSession.roomId) { document.getElementById('manualRoomInput').value = netSession.roomId; joinPeerGuestRoom(); }
-  if (netSession.mode === 'COOP') startGame('COOP_POLICE');
-  else if (netSession.role === 'JOKER') startGame('CPU_JOKER');
-  else startGame('CPU_POLICE');
-}
-function enterNetMatch() {
-  if (!netSession.roomId) createPeerHostRoom();
-  if (lobbyMode === 'COOP') startGame('COOP_POLICE');
-  else if (hostRole === 'JOKER') startGame('CPU_JOKER');
-  else startGame('CPU_POLICE');
-}
+async function copyInviteUrl() { const inp = document.getElementById('inviteUrl'); seClick(); try { await navigator.clipboard.writeText(inp.value); document.getElementById('roomMeta').textContent = '招待URLをコピーしました！友達に送信してください。'; } catch (e) { inp.select(); document.getElementById('roomMeta').textContent = 'URLを選択しました。長押しまたはCtrl+Cでコピーしてください。'; } }
+function rejoinSavedRoom() { ensureAudio(); seClick(); if (netSession.roomId) { document.getElementById('manualRoomInput').value = netSession.roomId; joinPeerGuestRoom(); } if (netSession.mode === 'COOP') startGame('COOP_POLICE'); else if (netSession.role === 'JOKER') startGame('CPU_JOKER'); else startGame('CPU_POLICE'); }
+function enterNetMatch() { if (!netSession.roomId) createPeerHostRoom(); if (lobbyMode === 'COOP') startGame('COOP_POLICE'); else if (hostRole === 'JOKER') startGame('CPU_JOKER'); else startGame('CPU_POLICE'); }
 
-/* --- ゲーム本体 --- */
 let state = null, viewRole = 'JOKER', queue = [], currentQueueItem = null, busy = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function areaCode(r, c) { return `${ROWS[r]}${c + 1}`; }
@@ -680,29 +627,40 @@ function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function isCoop() { return state && state.mode === 'COOP_POLICE'; }
 
-function syncSnapshotToPeer() {
-  if (!state || !peerConnected) return;
-  sendPeerData({
-    type: 'SYNC_STATE',
-    snapshot: {
-      turn: state.turn, phase: state.phase, jokerPos: state.jokerPos,
-      visited: [...state.visited], traces: state.traces, revealedTraces: [...state.revealedTraces],
-      jokerCollected: state.jokerCollected, policeProtected: state.policeProtected,
-      area: state.area, buddyArea: state.buddyArea
-    }
-  });
+function openTipModal() {
+  if (!state) return; seClick();
+  const side = state.humanRole === 'JOKER' ? 'JOKER' : 'POLICE';
+  const rows = [];
+  for (let t = 1; t <= state.turn; t++) {
+    rows.push(`<div class="tip-card"><strong>T${t}</strong>：${TURN_TIPS[side][t]}</div>`);
+  }
+  document.getElementById('tipList').innerHTML = rows.join('');
+  openModal('tipModal');
+}
+function pushTurnTipQueue(seq, role) {
+  if (!state) return;
+  const key = `${role}-${state.turn}`;
+  if (state.shownTips.has(key)) return;
+  state.shownTips.add(key);
+  const tip = TURN_TIPS[role][state.turn];
+  if (!tip) return;
+  const speaker = role === 'JOKER' ? 'JOKER指南' : '捜査指南';
+  state.logs.unshift(`T${state.turn} [${speaker}] ${tip}`);
+  seq.push({ type: 'MSG', speaker, text: tip });
 }
 
+function syncSnapshotToPeer() {
+  if (!state || !peerConnected) return;
+  sendPeerData({ type: 'SYNC_STATE', snapshot: { turn: state.turn, phase: state.phase, jokerPos: state.jokerPos, visited: [...state.visited], traces: state.traces, revealedTraces: [...state.revealedTraces], jokerCollected: state.jokerCollected, policeProtected: state.policeProtected, area: state.area, buddyArea: state.buddyArea } });
+}
 function initRadioPresets() { const wrap = document.getElementById('radioPresets'); wrap.innerHTML = ''; RADIO_PRESETS.forEach(txt => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => sendRadioMessage(txt); wrap.appendChild(b); }); }
 function sendRadioMessage(text) {
   const clean = (text || '').trim().slice(0, 40); if (!clean || !state) return; seClick(); const from = state.activeBuddy === 'CLUB' ? '♣' : '♠';
   state.radioMessages.unshift({ from, turn: state.turn, text: clean }); renderRadioLog();
-  document.getElementById('msgSpeaker').textContent = `無線 ${from}`; document.getElementById('msgText').textContent = clean;
-  sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean });
+  document.getElementById('msgSpeaker').textContent = `無線 ${from}`; document.getElementById('msgText').textContent = clean; sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean });
 }
 function sendRadioInput() { const inp = document.getElementById('radioInput'); sendRadioMessage(inp.value); inp.value = ''; }
 function renderRadioLog() { if (!state) return; document.getElementById('radioLog').innerHTML = state.radioMessages.map(m => `<div class="radio-msg"><strong>${m.from}</strong> (T${m.turn})：${m.text}</div>`).join(''); }
-
 function buildRoads() { const svg = document.getElementById('roadLayer'); let h = ''; for (let i = 1; i <= 4; i++) { const p = i * 20; h += `<line x1="0" y1="${p}" x2="100" y2="${p}" stroke="var(--road)" stroke-width="1.8"/><line x1="${p}" y1="0" x2="${p}" y2="100" stroke="var(--road)" stroke-width="1.8"/>`; } svg.innerHTML = h; }
 function enqueue(items) { queue.push(...items); stepQueue(); }
 async function stepQueue() {
@@ -711,11 +669,7 @@ async function stepQueue() {
   if (it.type === 'CUTIN') { const el = document.getElementById('cutin'); document.getElementById('cutinKicker').textContent = it.kicker || 'SCENE'; document.getElementById('cutinTitle').textContent = it.title; document.getElementById('cutinSub').textContent = it.sub || ''; el.classList.add('show'); await sleep(3000); el.classList.remove('show'); busy = false; stepQueue(); return; }
   if (it.type === 'SILENCE_LAST') { stopBgm(); currentBgmMode = 'NONE'; const ov = document.getElementById('overlay'); ov.classList.add('silence', 'show'); document.getElementById('overlayKeepout').style.display = 'none'; document.getElementById('overlayIncident').textContent = '……'; document.getElementById('overlayTitle').textContent = '静寂のカウントダウン'; document.getElementById('overlaySub').textContent = '最終局面へ移行します…'; for (let s = 2; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1100); } ov.classList.remove('show', 'silence'); document.getElementById('overlayKeepout').style.display = ''; startBgm('LAST'); busy = false; stepQueue(); return; }
   if (it.type === 'KEEP_OUT') { startBgm(state.turn === 11 ? 'LAST' : 'JOKER'); seAlarm(); const ov = document.getElementById('overlay'); ov.classList.remove('silence'); document.getElementById('overlayKeepout').style.display = ''; document.getElementById('overlayIncident').textContent = it.incident || '警戒中'; document.getElementById('overlayTitle').textContent = it.title || 'JOKER思考中…'; document.getElementById('overlaySub').textContent = it.sub || 'JOKERテーマ再生中（5秒）'; ov.classList.add('show'); for (let s = 5; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1000); } ov.classList.remove('show'); if (it.onDone) it.onDone(); busy = false; stepQueue(); return; }
-  if (it.type === 'FLIP_REVEAL') {
-    seFlip(); state.revealCell = { key: it.key, icon: it.icon || '×', patrol: !!it.patrol, smoke: !!it.smoke };
-    if (it.se === 'siren') seSirenFinish(); else if (it.se === 'treasure') seTreasure(); else if (it.se === 'trace') seTrace(); else seMiss();
-    render(); busy = false; updateNextButton(); return;
-  }
+  if (it.type === 'FLIP_REVEAL') { seFlip(); state.revealCell = { key: it.key, icon: it.icon || '×', patrol: !!it.patrol, smoke: !!it.smoke }; if (it.se === 'siren') seSirenFinish(); else if (it.se === 'treasure') seTreasure(); else if (it.se === 'trace') seTrace(); else seMiss(); render(); busy = false; updateNextButton(); return; }
   if (it.type === 'FLIP_END') { state.revealCell = null; render(); busy = false; stepQueue(); return; }
   if (it.type === 'RUN') { it.fn(); syncSnapshotToPeer(); busy = false; stepQueue(); return; }
   if (it.type === 'MSG') { render(); busy = false; updateNextButton(); }
@@ -727,12 +681,24 @@ function syncBgmForTurn() { if (state.phase === 'ENDED') startBgm('ENDING'); els
 function startSingle(mode) { ensureAudio(); seClick(); startGame(mode); }
 function startGame(mode) {
   queue = []; currentQueueItem = null; busy = false; const humanRole = mode === 'CPU_JOKER' ? 'JOKER' : 'POLICE';
-  state = { mode, humanRole, turn: 1, phase: 'JOKER', jokerPos: null, visited: new Set(), traces: {}, revealedTraces: new Set(), treasures: {}, jokerCollected: [], policeProtected: [], area: null, buddyArea: null, activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false, revealCell: null, radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始'] };
+  state = { mode, humanRole, turn: 1, phase: 'JOKER', jokerPos: null, visited: new Set(), traces: {}, revealedTraces: new Set(), treasures: {}, jokerCollected: [], policeProtected: [], area: null, buddyArea: null, activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false, revealCell: null, shownTips: new Set(), radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始'] };
   viewRole = humanRole; initRadioPresets(); renderRadioLog(); buildRoads();
   document.getElementById('screenTitle').classList.add('hidden'); document.getElementById('screenLobby').classList.add('hidden'); document.getElementById('screenGame').classList.remove('hidden');
   document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE'); syncBgmForTurn();
-  if (mode === 'CPU_JOKER') enqueue([{ type: 'CUTIN', kicker: 'ACT 01', title: '始動', sub: '闇のルートが動き出す' }, { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう！一度入った部屋は通れないぞ' }]);
-  else enqueue([{ type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct }, { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } }, { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！初期エリアを選ぼう。' }]);
+  if (mode === 'CPU_JOKER') {
+    const seq = [{ type: 'CUTIN', kicker: 'ACT 01', title: '始動', sub: '闇のルートが動き出す' }, { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう！一度入った部屋は通れないぞ' }];
+    pushTurnTipQueue(seq, 'JOKER');
+    enqueue(seq);
+  } else {
+    const seq = [
+      { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
+      { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！' },
+      { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
+      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！初期エリアを選ぼう。' }
+    ];
+    pushTurnTipQueue(seq, 'POLICE');
+    enqueue(seq);
+  }
 }
 
 function placeTreasuresRandomly() { const cells = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (`${r},${c}` !== state.jokerPos) cells.push(`${r},${c}`); for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; } TREASURES_POOL.forEach((t, i) => state.treasures[cells[i]] = t); }
@@ -749,8 +715,7 @@ function onRoomClick(r, c) {
     const seq = [{ type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！` : '潜伏完了。' }, { type: 'FLIP_END', key }];
     if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: '入った部屋にはダイヤのカードを置いて行くのがJOKERの流儀だ' });
     if (state.mode === 'CPU_JOKER') seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); cpuPoliceAct(); } });
-    syncSnapshotToPeer();
-    enqueue(seq); return;
+    syncSnapshotToPeer(); enqueue(seq); return;
   }
   if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
     const pos = getActiveBuddyPos(); if (!pos || !areaRooms(pos).includes(key) || state.revealedTraces.has(key)) return; seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
@@ -770,14 +735,26 @@ function onAreaClick(r, c) {
 }
 function setPoliceCmd(cmd) {
   if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return; seClick();
-  if (cmd === 'END') { if (state.turn >= 11) { finishGame('JOKER'); return; } state.turn += 1; state.phase = 'JOKER'; const isLast = state.turn === 11; if (state.mode !== 'CPU_JOKER') { viewRole = 'POLICE'; const seq = [{ type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct }]; if (isLast) seq.push({ type: 'SILENCE_LAST' }); seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } }); enqueue(seq); } else { viewRole = 'JOKER'; const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn(); seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！' }); enqueue(seq); } return; }
+  if (cmd === 'END') {
+    if (state.turn >= 11) { finishGame('JOKER'); return; } state.turn += 1; state.phase = 'JOKER'; const isLast = state.turn === 11;
+    if (state.mode !== 'CPU_JOKER') {
+      viewRole = 'POLICE'; const seq = [{ type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct }];
+      if (isLast) seq.push({ type: 'SILENCE_LAST' });
+      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
+      pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
+    } else {
+      viewRole = 'JOKER'; const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn();
+      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！' });
+      pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
+    }
+    return;
+  }
   state.policeStep = cmd; render();
 }
 function cpuJokerAct() { if (!state.jokerPos) { const s = `${Math.floor(Math.random()*5)},${Math.floor(Math.random()*5)}`; state.jokerPos = s; state.visited.add(s); placeTreasuresRandomly(); if (state.treasures[s]) { state.jokerCollected.push(state.treasures[s]); delete state.treasures[s]; } return; } const [r,c] = state.jokerPos.split(',').map(Number); const cand = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([nr,nc])=>nr>=0&&nr<5&&nc>=0&&nc<5).map(([nr,nc])=>`${nr},${nc}`).filter(canJokerEnter); if (!cand.length) { finishGame('POLICE'); return; } const next = cand[Math.floor(Math.random()*cand.length)]; if (state.turn <= 10) state.traces[state.jokerPos] = state.turn === 1 ? 'ST' : String(state.turn); state.jokerPos = next; state.visited.add(next); if (state.treasures[next]) { state.jokerCollected.push(state.treasures[next]); delete state.treasures[next]; } }
-function cpuPoliceAct() { const seq = []; if (!state.area) state.area = { r: Math.floor(Math.random()*4), c: Math.floor(Math.random()*4) }; const rooms = areaRooms(state.area).filter(k => !state.revealedTraces.has(k)); const target = rooms[Math.floor(Math.random()*rooms.length)] || areaRooms(state.area)[0]; if (target === state.jokerPos) { enqueue([{ type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査無線', text: '逮捕完了！パトカー連行サイレン！' }, { type: 'RUN', fn: () => finishGame('POLICE') }]); return; } const t = state.treasures[target]; if (t) { state.policeProtected.push(t); delete state.treasures[target]; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！` }, { type: 'FLIP_END', key: target }); } else if (state.traces[target]) { state.revealedTraces.add(target); seq.push({ type: 'FLIP_REVEAL', key: target, icon: `♦${state.traces[target]}`, se: 'trace', speaker: '捜査無線', text: `痕跡 ♦${state.traces[target]} を封印！` }, { type: 'FLIP_END', key: target }); } else seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。' }, { type: 'FLIP_END', key: target }); if (state.turn >= 11) { seq.push({ type: 'RUN', fn: () => finishGame('JOKER') }); enqueue(seq); return; } state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER'; if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn }); seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: '次のルートを選べ' }); enqueue(seq); }
+function cpuPoliceAct() { const seq = []; if (!state.area) state.area = { r: Math.floor(Math.random()*4), c: Math.floor(Math.random()*4) }; const rooms = areaRooms(state.area).filter(k => !state.revealedTraces.has(k)); const target = rooms[Math.floor(Math.random()*rooms.length)] || areaRooms(state.area)[0]; if (target === state.jokerPos) { enqueue([{ type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査無線', text: '逮捕完了！パトカー連行サイレン！' }, { type: 'RUN', fn: () => finishGame('POLICE') }]); return; } const t = state.treasures[target]; if (t) { state.policeProtected.push(t); delete state.treasures[target]; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！` }, { type: 'FLIP_END', key: target }); } else if (state.traces[target]) { state.revealedTraces.add(target); seq.push({ type: 'FLIP_REVEAL', key: target, icon: `♦${state.traces[target]}`, se: 'trace', speaker: '捜査無線', text: `痕跡 ♦${state.traces[target]} を封印！` }, { type: 'FLIP_END', key: target }); } else seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。' }, { type: 'FLIP_END', key: target }); if (state.turn >= 11) { seq.push({ type: 'RUN', fn: () => finishGame('JOKER') }); enqueue(seq); return; } state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER'; if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn }); seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: '次のルートを選べ' }); pushTurnTipQueue(seq, 'JOKER'); enqueue(seq); }
 function finishGame(winner) {
-  state.phase = 'ENDED';
-  if (winner === 'POLICE') seSirenFinish(); else seJokerFinish();
+  state.phase = 'ENDED'; if (winner === 'POLICE') seSirenFinish(); else seJokerFinish();
   const jDia = state.jokerCollected.filter(t => t.startsWith('♦')).length, pDia = state.policeProtected.filter(t => t.startsWith('♦')).length, mode = winner === 'POLICE' ? 'arrest' : 'escape';
   const jTitle = JOKER_TITLES[mode][Math.min(4, jDia)] + (state.jokerCollected.includes('♥') ? '／♥泥棒' : '');
   const pTitle = POLICE_TITLES[mode][Math.min(4, pDia)] + (state.policeProtected.includes('♥') ? '／♥警護' : '');
@@ -785,16 +762,10 @@ function finishGame(winner) {
   document.getElementById('jokerTitle').textContent = jTitle; document.getElementById('policeTitle').textContent = pTitle;
   document.getElementById('jokerTreasures').textContent = `獲得：${state.jokerCollected.join(' ') || 'なし'}`; document.getElementById('policeTreasures').textContent = `保護：${state.policeProtected.join(' ') || 'なし'}`;
   const line = state.humanRole === 'JOKER' ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…『${jTitle}』も包囲網には抗えなかった。`) : (winner === 'POLICE' ? `逮捕完了！『${pTitle}』の連携がJOKERを裁いた。` : `取り逃し…『${pTitle}』として次なる夜へ備えよう。`);
-  enqueue([
-    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ' },
-    { type: 'MSG', speaker: '決着', text: line },
-    { type: 'RUN', fn: () => { startBgm('ENDING'); openModal('resultModal'); } }
-  ]);
+  enqueue([{ type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ' }, { type: 'MSG', speaker: '決着', text: line }, { type: 'RUN', fn: () => { startBgm('ENDING'); openModal('resultModal'); } }]);
 }
 function render() {
-  document.getElementById('turnNum').textContent = `${state.turn} / 11`;
-  document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join(' ') || 'なし'}`;
-  document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join(' ') || 'なし'}`;
+  document.getElementById('turnNum').textContent = `${state.turn} / 11`; document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join(' ') || 'なし'}`; document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join(' ') || 'なし'}`;
   const rp = document.getElementById('reversePanel'); rp.className = `reverse-panel ${state.phase === 'JOKER' ? 'joker' : 'police'}`; document.getElementById('reverseSide').textContent = state.phase === 'JOKER' ? 'JOKERサイド' : (isCoop() ? '協力捜査♠♣' : '警察サイド');
   const activePos = getActiveBuddyPos(), enc = new Set([...areaRooms(state.area), ...(isCoop() ? areaRooms(state.buddyArea) : [])]); const grid = document.getElementById('gridRooms'); grid.innerHTML = '';
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
