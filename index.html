@@ -124,7 +124,7 @@
     border-radius: 8px; padding: 7px 8px; font-size: 12px;
   }
 
-  /* 上段HUD：デカ文字・視認性重視 */
+  /* 上段HUD */
   .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
   .hud-title {
     display: flex; flex-direction: column; justify-content: center;
@@ -156,26 +156,33 @@
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
-  /* 盤面（ベース構造を維持＋カクつき・はみ出し対策） */
-  .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; contain: layout size; }
+  /* 盤面（JOKER/警察ともにグリッド崩れ・クリップ防止） */
+  .board-slot {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; min-height: 0; contain: layout size;
+  }
   .board-wrap {
-    position: relative; width: min(100%, calc(100dvh - 294px)); aspect-ratio: 1 / 1;
+    position: relative;
+    width: min(100%, calc(100dvh - 294px));
+    height: auto;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
     background: #0c1018; border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
-    contain: layout style; transform: translateZ(0);
+    contain: strict; transform: translateZ(0);
   }
   .grid-rooms {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
     width: 100%; height: 100%; padding: 2%; gap: 3px; position: relative; z-index: 1;
   }
   .room {
-    min-width: 0; min-height: 0; overflow: hidden;
+    min-width: 0; min-height: 0; height: 100%; overflow: hidden;
     background: linear-gradient(145deg, #1b2230, #121722); border: 1px solid #2b354a;
     border-radius: 7px; position: relative; display: flex; align-items: center; justify-content: center;
     user-select: none;
   }
   .coord-tag {
     position: absolute; left: 3px; top: 2px; font-size: 9px; font-weight: 900;
-    color: #e2ecff; background: rgba(6, 8, 13, 0.72); border-radius: 3px; padding: 0 2px;
+    color: #e2ecff; background: rgba(6, 8, 13, 0.76); border-radius: 3px; padding: 0 2px;
     pointer-events: none; line-height: 1.2; z-index: 2;
   }
   .room.visited { background: #0a0d13; border-color: #1e2432; }
@@ -199,17 +206,40 @@
     0% { background: #fff7d6; box-shadow: inset 0 0 24px #ffe39b; }
     100% { background: #1f2a3d; box-shadow: none; }
   }
-  .room-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; padding-top: 8px; }
-  .joker-icon { font-size: clamp(20px, 5.8vw, 30px); line-height: 1; }
-  .reveal-icon { font-size: clamp(16px, 4.8vw, 24px); font-weight: 900; color: #fff7d6; line-height: 1; }
-  .diamond-wrap { width: 76%; height: 76%; display: flex; align-items: center; justify-content: center; }
-  .diamond-shape {
-    width: 68%; height: 68%; transform: rotate(45deg);
-    background: linear-gradient(135deg, #ff5b6e, #b91c1c 65%, #7f1d1d);
-    border: 2px solid #ffe4e6; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  .room-content {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 10px 2px 2px;
   }
-  .diamond-shape.found { background: #3b0d14; border-style: dashed; }
-  .diamond-num { transform: rotate(-45deg); color: #fff; font-size: clamp(10px, 3vw, 15px); font-weight: 900; }
+  .joker-icon {
+    font-size: clamp(20px, 5.6vw, 29px); line-height: 1;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85));
+  }
+  .reveal-icon {
+    font-size: clamp(13px, 3.6vw, 19px); font-weight: 900; color: #fff7d6; line-height: 1;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .diamond-wrap { width: 74%; height: 74%; display: flex; align-items: center; justify-content: center; }
+  .diamond-shape {
+    width: 66%; height: 66%; transform: rotate(45deg);
+    background: linear-gradient(135deg, #ff5b6e, #b91c1c 65%, #7f1d1d);
+    border: 2px solid #ffe4e6; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+  }
+  .diamond-shape.found { background: #3b0d14; border-style: dashed; opacity: 0.75; }
+  .diamond-num {
+    transform: rotate(-45deg); color: #fff;
+    font-size: clamp(10.5px, 3.1vw, 15px); font-weight: 900; letter-spacing: -0.04em;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  }
+  .st-badge {
+    padding: 2px 6px; border-radius: 6px;
+    background: linear-gradient(135deg, #ff6b74, #9f1239);
+    border: 1.5px solid #ffe4e6; color: #fff;
+    font-size: clamp(11px, 3.2vw, 14px); font-weight: 900; line-height: 1.1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.65);
+  }
   .lock-tag {
     position: absolute; right: 2px; bottom: 1px; font-size: 11px;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));
@@ -219,11 +249,12 @@
   .area-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
   .area-node {
     position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
-    width: clamp(38px, 11vw, 48px); height: clamp(38px, 11vw, 48px);
-    border-radius: 999px; border: 2.5px solid #94a3b8; background: rgba(20, 26, 38, 0.92); color: #e2e8f0;
+    width: clamp(36px, 10vw, 44px); height: clamp(36px, 10vw, 44px);
+    border-radius: 999px; border: 2px solid #94a3b8; background: rgba(20, 26, 38, 0.92); color: #e2e8f0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
   }
-  .area-node .sym { font-size: 16px; font-weight: 900; line-height: 1; }
+  .area-node.idle-hide { opacity: 0; pointer-events: none; }
+  .area-node .sym { font-size: 15px; font-weight: 900; line-height: 1; }
   .area-node .code { font-size: 8.5px; font-weight: 800; line-height: 1; margin-top: 1px; }
   .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.96); cursor: pointer; }
   .area-node.current { background: var(--spade); border-color: #fff; color: #061221; }
@@ -235,7 +266,7 @@
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* 下段メッセージウィンドウ＆コマンド：デカ文字重視 */
+  /* 下段メッセージウィンドウ＆コマンド */
   .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
   .msg-panel {
     background: #0d111a; border: 2px solid #5a6d94; border-radius: 13px;
@@ -1228,6 +1259,12 @@ function finishGame(winner) {
     { type: 'RUN', fn: () => { if (winner === 'JOKER') seJokerFinish(); startBgm('ENDING'); openModal('resultModal'); } }
   ]);
 }
+function renderTraceBadge(traceVal, isLocked) {
+  if (traceVal === 'ST') {
+    return `<span class="st-badge">ST</span>${isLocked ? '<span class="lock-tag">🚧</span>' : ''}`;
+  }
+  return `<div class="diamond-wrap"><div class="diamond-shape ${isLocked ? 'found' : ''}"><span class="diamond-num">${traceVal || '×'}</span></div></div>${isLocked ? '<span class="lock-tag">🚧</span>' : ''}`;
+}
 function render() {
   if (!state) return;
   document.getElementById('turnNum').textContent = `${state.turn} / 11`; document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join(' ') || 'なし'}`; document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join(' ') || 'なし'}`;
@@ -1242,12 +1279,17 @@ function render() {
     if (!busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key) && !isLocked) div.classList.add('explorable');
     const coord = document.createElement('span'); coord.className = 'coord-tag'; coord.textContent = `${ROWS_5[r]}${COLS_5[c]}`; div.appendChild(coord);
     const inner = document.createElement('div'); inner.className = 'room-content';
-    if (state.revealCell && state.revealCell.key === key) inner.innerHTML = `<div class="reveal-icon">${state.revealCell.icon}</div>`;
-    else if (viewRole === 'JOKER') {
+    if (state.revealCell && state.revealCell.key === key) {
+      inner.innerHTML = state.revealCell.icon === 'ST'
+        ? `<span class="st-badge">ST</span>`
+        : `<div class="reveal-icon">${state.revealCell.icon}</div>`;
+    } else if (viewRole === 'JOKER') {
       if (state.jokerPos === key) inner.innerHTML = `<div class="joker-icon">🃏</div>`;
-      else if (state.traces[key]) inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape ${isLocked?'found':''}"><span class="diamond-num">${state.traces[key]}</span></div></div>${isLocked?'<span class="lock-tag">🚧</span>':''}`;
+      else if (state.traces[key]) inner.innerHTML = renderTraceBadge(state.traces[key], isLocked);
       else if (isLocked) inner.innerHTML = `<div class="reveal-icon">🚧</div>`;
-    } else if (isLocked) inner.innerHTML = `<div class="diamond-wrap"><div class="diamond-shape"><span class="diamond-num">${state.traces[key] || '×'}</span></div></div><span class="lock-tag">🚧</span>`;
+    } else if (isLocked) {
+      inner.innerHTML = renderTraceBadge(state.traces[key], true);
+    }
     div.appendChild(inner); div.onclick = () => onRoomClick(r, c); grid.appendChild(div);
   }
   const layer = document.getElementById('areaLayer');
@@ -1260,13 +1302,13 @@ function render() {
       const isSpade = state.area && state.area.r === r && state.area.c === c;
       const isClub = isCoop() && state.buddyArea && state.buddyArea.r === r && state.buddyArea.c === c;
       const isMovable = canPlace || (canMove && activePos && isAreaAdj(activePos, { r, c }));
+      const showNode = isSpade || isClub || isMovable;
       const btn = document.createElement('button');
-      btn.className = 'area-node';
+      btn.className = 'area-node' + (showNode ? '' : ' idle-hide');
       btn.style.left = `${(c+1)*20}%`;
       btn.style.top = `${(r+1)*20}%`;
       if (isSpade || isClub) { btn.classList.add('current'); if (isClub && !isSpade) btn.classList.add('club-node'); }
       else if (isMovable) btn.classList.add('movable');
-      else if (canMove) btn.classList.add('dim');
       btn.innerHTML = `<span class="sym">${isClub && !isSpade ? '♣' : '♠'}</span><span class="code">${areaCode(r,c)}</span>${isSpade && isClub ? '<span class="club-mini">♣</span>' : ''}`;
       btn.disabled = !isMovable;
       btn.onclick = () => onAreaClick(r, c);
