@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25 Ver.2.5</title>
+<title>奪還と逃走！ルート25 Ver.3.0</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -299,7 +299,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2.5）</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.3.0）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -509,7 +509,7 @@
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
   peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
-  storageKey: 'route25_peer_session_v2_5'
+  storageKey: 'route25_peer_session_v3_0'
 };
 const JOKER_TAUNT = 'ふっ…見つけたか、だがそこにはもういないぜ？';
 
@@ -911,6 +911,49 @@ function pushTurnTipQueue(seq, role) {
   seq.push({ type: 'MSG', speaker, text: tip });
 }
 
+/* Ver.3.0: フェーズ遷移の重複整理 */
+function queueJokerPhase(seq, { playSilenceIfLast = false, includeTip = true } = {}) {
+  const isLast = state.turn === 11;
+  if (playSilenceIfLast && isLast) seq.push({ type: 'SILENCE_LAST' });
+  seq.push({
+    type: 'RUN',
+    fn: () => {
+      state.phase = 'JOKER';
+      viewRole = 'JOKER';
+      if (!(playSilenceIfLast && isLast)) syncBgmForTurn();
+    }
+  });
+  seq.push({
+    type: 'CUTIN',
+    kicker: isLast ? 'FINAL' : `TURN ${state.turn}`,
+    title: isLast ? 'ラストエスケープ' : 'JOKERサイド',
+    sub: isLast ? '逃げ切れ！' : 'ルートを決めよう…',
+    duration: 3000
+  });
+  if (includeTip) pushTurnTipQueue(seq, 'JOKER');
+}
+function queuePolicePhase(seq, { isInitial = false, includeTip = true } = {}) {
+  const isLast = state.turn === 11;
+  seq.push({
+    type: 'RUN',
+    fn: () => {
+      state.phase = 'POLICE';
+      viewRole = 'POLICE';
+      state.policeActionUsed = false;
+      state.policeStep = isInitial ? 'PLACE_AREA' : 'CHOOSE';
+      syncBgmForTurn();
+    }
+  });
+  seq.push({
+    type: 'CUTIN',
+    kicker: isInitial ? '捜査本部' : (isLast ? 'FINAL' : `TURN ${state.turn}`),
+    title: isInitial ? '始動' : (isLast ? '最終捜査' : '警察サイド'),
+    sub: isInitial ? '犯人はダイヤのカードを残して逃走…JOKERだ！' : '包囲網を展開せよ',
+    duration: isInitial ? 3500 : 3000
+  });
+  if (includeTip) pushTurnTipQueue(seq, 'POLICE');
+}
+
 function syncSnapshotToPeer() {
   if (!state) return;
   sendPeerData({
@@ -1032,7 +1075,7 @@ async function stepQueue() {
     render(); busy = false; updateNextButton(); return;
   }
   if (it.type === 'FLIP_END') { state.revealCell = null; render(); busy = false; stepQueue(); return; }
-  if (it.type === 'RUN') { it.fn(); syncSnapshotToPeer(); busy = false; stepQueue(); return; }
+  if (it.type === 'RUN') { it.fn(); busy = false; stepQueue(); return; }
   if (it.type === 'MSG') { render(); busy = false; updateNextButton(); }
 }
 function onNextClick() {
@@ -1096,12 +1139,11 @@ function startGame(mode) {
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
-      { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
-      { type: 'CUTIN', kicker: '捜査本部', title: '始動', sub: '犯人はダイヤのカードを残して逃走…JOKERだ！', duration: 3500 },
-      { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
-      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。' }
+      { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct }
     ];
-    pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
+    queuePolicePhase(seq, { isInitial: true, includeTip: true });
+    seq.push({ type: 'MSG', speaker: '捜査本部', text: '縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。' });
+    enqueue(seq);
   }
 }
 
@@ -1135,11 +1177,10 @@ function triggerJokerHidingOrWait() {
   seClick(); state.jokerHiding = true;
   const seq = [{ type: 'MSG', speaker: 'JOKER', text: 'これ以上行き場がない…ちっ！かくれんぼかよ…（時効まで潜伏する）' }];
   if (state.mode === 'CPU_JOKER') {
-    seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
-    seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
+    queuePolicePhase(seq, { isInitial: false, includeTip: true });
     seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
   }
-  syncSnapshotToPeer(); enqueue(seq);
+  enqueue(seq); syncSnapshotToPeer();
 }
 
 function onRoomClick(r, c) {
@@ -1188,11 +1229,10 @@ function onRoomClick(r, c) {
       { type: 'FLIP_END', key }
     ];
     if (state.mode === 'CPU_JOKER') {
-      seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); } });
-      seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
+      queuePolicePhase(seq, { isInitial: state.turn === 1, includeTip: true });
       seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
     }
-    syncSnapshotToPeer(); enqueue(seq); return;
+    enqueue(seq); syncSnapshotToPeer(); return;
   }
 
   if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
@@ -1256,22 +1296,16 @@ function setPoliceCmd(cmd) {
       ]);
       return;
     }
-    state.turn += 1; state.phase = 'JOKER'; const isLast = state.turn === 11;
+    state.turn += 1;
+    const seq = [];
     if (state.mode !== 'CPU_JOKER') {
-      viewRole = 'POLICE';
-      const seq = [{ type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct }];
-      if (isLast) seq.push({ type: 'SILENCE_LAST' });
-      seq.push(
-        { type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ', duration: 3000 },
-        { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } }
-      );
-      pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
+      seq.push({ type: 'KEEP_OUT', incident: state.turn === 11 ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct });
+      if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' });
+      queuePolicePhase(seq, { isInitial: false, includeTip: true });
     } else {
-      viewRole = 'JOKER';
-      const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn();
-      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！', duration: 3000 });
-      pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
+      queueJokerPhase(seq, { playSilenceIfLast: true, includeTip: true });
     }
+    enqueue(seq); syncSnapshotToPeer();
     return;
   }
   state.policeStep = cmd; render();
@@ -1370,10 +1404,9 @@ function cpuPoliceAct() {
     );
     enqueue(seq); return;
   }
-  state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER';
-  if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn });
-  seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: 'ルートを決めよう…', duration: 3000 });
-  pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
+  state.turn += 1;
+  queueJokerPhase(seq, { playSilenceIfLast: true, includeTip: true });
+  enqueue(seq);
 }
 
 function renderTreasureCardGrid(containerId, items) {
