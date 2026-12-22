@@ -168,7 +168,7 @@
     transform: translateZ(0);
   }
   .grid-rooms {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
     width: 100%; height: 100%; padding: 0; gap: 2px; position: relative; z-index: 1;
   }
   .room {
@@ -178,8 +178,9 @@
     user-select: none;
   }
   .coord-tag {
-    position: absolute; left: 3px; top: 2px; font-size: 9.5px; font-weight: 800;
-    color: rgba(226, 236, 255, 0.65); pointer-events: none; line-height: 1;
+    position: absolute; left: 3px; top: 2px; font-size: 9px; font-weight: 900;
+    color: #e2ecff; background: rgba(6, 8, 13, 0.72); border-radius: 3px; padding: 0 2px;
+    pointer-events: none; line-height: 1.25; z-index: 2;
   }
   .room.visited { background: #0a0d13; border-color: #1e2432; }
   .room.lit {
@@ -202,19 +203,19 @@
     0% { background: #fff7d6; box-shadow: inset 0 0 24px #ffe39b; }
     100% { background: #1f2a3d; box-shadow: none; }
   }
-  .room-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
-  .joker-icon { font-size: clamp(24px, 7.5vw, 38px); }
-  .reveal-icon { font-size: clamp(22px, 6.8vw, 34px); font-weight: 900; color: #fff7d6; }
-  .diamond-wrap { width: 80%; height: 80%; display: flex; align-items: center; justify-content: center; }
+  .room-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; padding-top: 8px; }
+  .joker-icon { font-size: clamp(20px, 5.8vw, 30px); line-height: 1; }
+  .reveal-icon { font-size: clamp(16px, 4.8vw, 24px); font-weight: 900; color: #fff7d6; line-height: 1; }
+  .diamond-wrap { width: 76%; height: 76%; display: flex; align-items: center; justify-content: center; }
   .diamond-shape {
-    width: 72%; height: 72%; transform: rotate(45deg);
+    width: 68%; height: 68%; transform: rotate(45deg);
     background: linear-gradient(135deg, #ff5b6e, #b91c1c 65%, #7f1d1d);
     border: 2px solid #ffe4e6; border-radius: 5px; display: flex; align-items: center; justify-content: center;
   }
   .diamond-shape.found { background: #3b0d14; border-style: dashed; }
-  .diamond-num { transform: rotate(-45deg); color: #fff; font-size: clamp(11px, 3.8vw, 17px); font-weight: 900; }
+  .diamond-num { transform: rotate(-45deg); color: #fff; font-size: clamp(10px, 3vw, 15px); font-weight: 900; }
   .lock-tag {
-    position: absolute; right: 2px; bottom: 1px; font-size: 12px;
+    position: absolute; right: 2px; bottom: 1px; font-size: 11px;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));
   }
 
@@ -903,7 +904,7 @@ async function stepQueue() {
     document.getElementById('cutinTitle').textContent = it.title;
     document.getElementById('cutinSub').textContent = it.sub || '';
     el.classList.add('show');
-    await sleep(1400);
+    await sleep(Math.max(5000, it.duration || 5000));
     el.classList.remove('show');
     busy = false;
     stepQueue();
@@ -997,14 +998,14 @@ function startGame(mode) {
   document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE'); syncBgmForTurn();
   if (mode === 'CPU_JOKER') {
     const seq = [
-      { type: 'CUTIN', kicker: 'ACT 01', title: 'ルート25', sub: '雨の夜、ダイヤの予告状が舞う' },
+      { type: 'CUTIN', kicker: 'ACT 01', title: 'ルート25', sub: '雨の夜、ダイヤの予告状が舞う', duration: 5000 },
       { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう…一度入った部屋は通れない。ダイヤカードを置いて行くのがJOKERの流儀だ。' }
     ];
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
       { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER先行犯行中…', sub: 'ダイヤのカードが置かれた（5秒）', onDone: cpuJokerAct },
-      { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！' },
+      { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！', duration: 5000 },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
       { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。初期エリアを配置せよ。' }
     ];
@@ -1042,7 +1043,7 @@ function onRoomClick(r, c) {
     if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: 'ST（♦1扱い）を置いた。次の移動先から♦2を刻み、ルートを紡ぐ。' });
     if (state.mode === 'CPU_JOKER') {
       seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); } });
-      seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ' });
+      seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 5000 });
       seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
     }
     syncSnapshotToPeer(); enqueue(seq); return;
@@ -1090,7 +1091,7 @@ function setPoliceCmd(cmd) {
     if (state.turn >= 11) {
       enqueue([
         { type: 'MSG', speaker: '捜査本部', text: 'くそっ…最後まで追い込めなかったか。赤色灯の向こうへJOKERが消えていく…！' },
-        { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった' },
+        { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 5000 },
         { type: 'RUN', fn: () => finishGame('JOKER') }
       ]);
       return;
@@ -1099,11 +1100,11 @@ function setPoliceCmd(cmd) {
     if (state.mode !== 'CPU_JOKER') {
       viewRole = 'POLICE'; const seq = [{ type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct }];
       if (isLast) seq.push({ type: 'SILENCE_LAST' });
-      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
+      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ', duration: 5000 }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
       pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
     } else {
       viewRole = 'JOKER'; const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn();
-      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！' });
+      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！', duration: 5000 });
       pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
     }
     return;
@@ -1176,14 +1177,14 @@ function cpuPoliceAct() {
   if (state.turn >= 11) {
     seq.push(
       { type: 'MSG', speaker: '捜査無線', text: '時間切れだ…！JOKERを追い込めず、闇のルートへ逃げ切られた！' },
-      { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった' },
+      { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 5000 },
       { type: 'RUN', fn: () => finishGame('JOKER') }
     );
     enqueue(seq); return;
   }
   state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER';
   if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn });
-  seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: 'ルートを決めよう…' });
+  seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: 'ルートを決めよう…', duration: 5000 });
   pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
 }
 
@@ -1224,7 +1225,7 @@ function finishGame(winner) {
   document.getElementById('resultEpilogue').textContent = line;
   enqueue([
     { type: 'MSG', speaker: '決着', text: line },
-    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ' },
+    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ', duration: 5000 },
     { type: 'RUN', fn: () => { if (winner === 'JOKER') seJokerFinish(); startBgm('ENDING'); openModal('resultModal'); } }
   ]);
 }
