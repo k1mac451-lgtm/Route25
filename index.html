@@ -28,7 +28,7 @@
   }
   .app {
     width: 100%; max-width: 440px; height: 100dvh; padding: 7px;
-    display: grid; grid-template-rows: auto auto 1fr auto; gap: 5px; overflow: hidden;
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; overflow: hidden;
   }
   .card {
     background: rgba(16, 22, 34, 0.96); border: 1px solid var(--line);
@@ -42,14 +42,14 @@
   }
   .net-badge {
     display: inline-flex; align-items: center; gap: 5px;
-    padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
     border: 1px solid var(--line); background: #0c121e; color: var(--muted);
   }
   .net-badge.live { border-color: var(--club); color: #9ff0cf; }
   .net-badge.wait { border-color: var(--accent); color: #ffe7a6; }
   button {
     background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 9px; padding: 7px 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+    border-radius: 9px; padding: 7px 9px; font-size: 12.5px; font-weight: 800; cursor: pointer;
   }
   button.primary { background: linear-gradient(180deg, #f5d37a, #c7962c); color: #111; border-color: #ffe8a3; }
   button.blue { background: var(--spade); color: #061221; border-color: #8cc8ff; }
@@ -57,7 +57,7 @@
   button.danger { background: var(--crimson); color: #fff; border-color: #ff9aa0; }
   button.next-btn {
     background: linear-gradient(180deg, #f3d078, #c99b37);
-    color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 12px; height: 38px; white-space: nowrap;
+    color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 13px; height: 42px; white-space: nowrap; font-size: 13px;
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -114,40 +114,41 @@
     border-radius: 8px; padding: 7px 8px; font-size: 11px;
   }
 
+  /* 上段HUD：視認性アップ */
   .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
   .hud-title {
     display: flex; flex-direction: column; justify-content: center;
-    padding: 4px 8px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line);
+    padding: 5px 9px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line);
   }
-  .hud-title .sub { font-size: 8px; color: #ff7b82; letter-spacing: 0.08em; white-space: nowrap; font-weight: 900; }
-  .hud-title .main { font-size: 14px; font-weight: 900; white-space: nowrap; line-height: 1.1; }
+  .hud-title .sub { font-size: 9.5px; color: #ff7b82; letter-spacing: 0.06em; white-space: nowrap; font-weight: 900; }
+  .hud-title .main { font-size: 16px; font-weight: 900; white-space: nowrap; line-height: 1.15; }
   .hud-turn {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 3px 8px; border-radius: 11px; background: #0d121c; border: 1.5px solid var(--accent);
+    padding: 4px 10px; border-radius: 11px; background: #0d121c; border: 1.5px solid var(--accent);
   }
-  .hud-turn .kana { font-size: 9.5px; font-weight: 900; letter-spacing: 0.2em; color: var(--accent); }
-  .hud-turn .num { font-size: 18px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
+  .hud-turn .kana { font-size: 11px; font-weight: 900; letter-spacing: 0.16em; color: var(--accent); white-space: nowrap; }
+  .hud-turn .num { font-size: 21px; font-weight: 900; line-height: 1.08; white-space: nowrap; }
   .reverse-panel {
-    width: 110px; border-radius: 11px; padding: 4px 7px;
+    min-width: 118px; border-radius: 11px; padding: 5px 9px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     border: 2px solid #fff;
   }
   .reverse-panel.joker { background: linear-gradient(145deg, #4b131c, #22080d); border-color: #ff7582; color: #ffe3e6; }
   .reverse-panel.police { background: linear-gradient(145deg, #11345c, #091a30); border-color: #7cc0ff; color: #dceeff; }
-  .reverse-panel .tag { font-size: 8.5px; letter-spacing: 0.12em; opacity: 0.85; }
-  .reverse-panel .side { font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+  .reverse-panel .tag { font-size: 10px; letter-spacing: 0.1em; opacity: 0.9; white-space: nowrap; }
+  .reverse-panel .side { font-size: 13.5px; font-weight: 900; white-space: nowrap; }
 
   .loot-strip {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 4px 8px; border-radius: 9px; background: rgba(13, 18, 28, 0.92);
-    border: 1px solid var(--line); font-size: 10.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; border-radius: 9px; background: rgba(13, 18, 28, 0.94);
+    border: 1px solid var(--line); font-size: 12px; font-weight: 900;
   }
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
   .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
   .board-wrap {
-    position: relative; width: min(100%, calc(100dvh - 238px)); aspect-ratio: 1 / 1;
+    position: relative; width: min(100%, calc(100dvh - 266px)); aspect-ratio: 1 / 1;
     background: #0c1018; border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
   }
   .grid-rooms {
@@ -161,8 +162,8 @@
     user-select: none;
   }
   .coord-tag {
-    position: absolute; left: 3px; top: 2px; font-size: 8.5px; font-weight: 800;
-    color: rgba(226, 236, 255, 0.56); pointer-events: none; line-height: 1;
+    position: absolute; left: 3px; top: 2px; font-size: 9px; font-weight: 800;
+    color: rgba(226, 236, 255, 0.62); pointer-events: none; line-height: 1;
   }
   .room.visited { background: #0a0d13; border-color: #1e2432; }
   .room.lit {
@@ -221,18 +222,20 @@
     display: flex; align-items: center; justify-content: center;
   }
 
-  .bottom-dock { display: flex; flex-direction: column; gap: 5px; }
+  /* 下段メッセージウィンドウ：視認性アップ */
+  .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
   .msg-panel {
-    background: #0d111a; border: 1.5px solid #3b4761; border-radius: 12px;
-    padding: 7px 10px; display: flex; flex-direction: column; gap: 3px; min-height: 68px;
+    background: #0d111a; border: 1.5px solid #485675; border-radius: 12px;
+    padding: 8px 11px; display: flex; flex-direction: column; gap: 4px; min-height: 82px;
   }
-  .msg-speaker { font-size: 11px; color: var(--accent); font-weight: 900; }
-  .msg-text { font-size: 12.5px; font-weight: 800; line-height: 1.38; color: #fff; min-height: 34px; display: flex; align-items: center; }
-  .cmd-bar { display: flex; align-items: center; gap: 5px; }
-  .cmd-slots { display: flex; flex: 1; gap: 5px; align-items: center; }
-  .cmd-slots button { flex: 1; height: 38px; padding: 0 6px; font-size: 11.5px; white-space: nowrap; }
+  .msg-speaker { font-size: 13px; color: var(--accent); font-weight: 900; letter-spacing: 0.04em; }
+  .msg-text { font-size: 14.5px; font-weight: 800; line-height: 1.44; color: #fff; min-height: 42px; display: flex; align-items: center; }
+  .msg-panel button { padding: 4px 8px; font-size: 11.5px; }
+  .cmd-bar { display: flex; align-items: center; gap: 6px; }
+  .cmd-slots { display: flex; flex: 1; gap: 6px; align-items: center; }
+  .cmd-slots button { flex: 1; height: 42px; padding: 0 7px; font-size: 13px; white-space: nowrap; }
   .cmd-wait {
-    flex: 1; height: 38px; font-size: 11px; font-weight: 800; color: var(--muted);
+    flex: 1; height: 42px; font-size: 13px; font-weight: 900; color: var(--muted);
     display: flex; align-items: center; justify-content: center;
     border: 1px dashed var(--line); border-radius: 9px; background: rgba(13, 18, 28, 0.7);
   }
@@ -260,11 +263,11 @@
   .incident-banner { font-size: 32px; font-weight: 900; letter-spacing: 0.26em; color: #ffe39b; }
   .keepout-tag { border: 3px solid var(--crimson); color: #ffb4b4; background: rgba(217,67,67,0.28); padding: 5px 14px; font-weight: 900; letter-spacing: 0.28em; }
   .modal-box { width: 100%; max-width: 424px; max-height: 88dvh; overflow-y: auto; text-align: left; }
-  .tip-card { background: var(--panel-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 12px; line-height: 1.5; }
+  .tip-card { background: var(--panel-2); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.5; }
   .radio-log { display: flex; flex-direction: column; gap: 5px; max-height: 180px; overflow-y: auto; margin: 8px 0; }
-  .radio-msg { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 11px; }
+  .radio-msg { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
   .radio-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-  .radio-presets button { font-size: 10px; padding: 5px 7px; }
+  .radio-presets button { font-size: 11px; padding: 5px 7px; }
   .hidden { display: none !important; }
 
   /* エンディングリザルト：ドラマチック＆カード化 */
@@ -313,27 +316,15 @@
     background: linear-gradient(165deg, #5d1428, #240712);
     border-color: #ff9ec4; box-shadow: 0 4px 12px rgba(255,105,155,0.34);
   }
-  .t-bg-shape {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    pointer-events: none;
-  }
+  .t-bg-shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
   .t-bg-diamond {
     width: 68%; aspect-ratio: 1 / 1; transform: rotate(45deg);
     border: 3px solid rgba(255, 138, 150, 0.55); border-radius: 5px;
     background: rgba(220, 63, 70, 0.16);
   }
-  .t-bg-heart {
-    font-size: 46px; line-height: 1; color: rgba(255, 135, 180, 0.36);
-    transform: translateY(1px);
-  }
-  .t-rank {
-    position: relative; z-index: 2; font-size: 20px; font-weight: 900;
-    color: #fff8e7; text-shadow: 0 2px 6px rgba(0,0,0,0.95);
-  }
-  .t-corner {
-    position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900;
-    color: rgba(255,235,238,0.85); z-index: 2; line-height: 1;
-  }
+  .t-bg-heart { font-size: 46px; line-height: 1; color: rgba(255, 135, 180, 0.36); transform: translateY(1px); }
+  .t-rank { position: relative; z-index: 2; font-size: 20px; font-weight: 900; color: #fff8e7; text-shadow: 0 2px 6px rgba(0,0,0,0.95); }
+  .t-corner { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900; color: rgba(255,235,238,0.85); z-index: 2; line-height: 1; }
   .result-epilogue {
     font-size: 13.5px; font-weight: 800; line-height: 1.5; color: #e8eef9;
     text-align: center; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.04);
@@ -461,11 +452,11 @@
       <div class="msg-panel">
         <div class="between" style="gap:4px;">
           <div class="msg-speaker" id="msgSpeaker">SYSTEM</div>
-          <div class="row" style="gap:3px;">
-            <button style="padding:2px 6px;font-size:10px;border-color:var(--accent);color:#ffe7a6;" onclick="openTipModal()">💡指南</button>
-            <button id="btnRadio" class="hidden" style="padding:2px 6px;font-size:10px;border-color:var(--club);color:#9ff0cf;" onclick="openModal('radioModal')">無線</button>
-            <button id="btnAudio" style="padding:2px 6px;font-size:10px;" onclick="toggleAudio()">音:ON</button>
-            <button style="padding:2px 6px;font-size:10px;" onclick="openModal('logModal')">履歴</button>
+          <div class="row" style="gap:4px;">
+            <button style="border-color:var(--accent);color:#ffe7a6;" onclick="openTipModal()">💡指南</button>
+            <button id="btnRadio" class="hidden" style="border-color:var(--club);color:#9ff0cf;" onclick="openModal('radioModal')">無線</button>
+            <button id="btnAudio" onclick="toggleAudio()">音:ON</button>
+            <button onclick="openModal('logModal')">履歴</button>
           </div>
         </div>
         <div class="msg-text" id="msgText">待機中…</div>
@@ -497,7 +488,7 @@
   <div class="card modal-box" style="border-color:var(--accent);" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
       <strong style="color:#ffe7a6;">💡 作戦指南＆ストーリーメモ</strong>
-      <button style="padding:4px 8px;font-size:10px;" onclick="closeModal('tipModal')">閉じる</button>
+      <button style="padding:4px 8px;font-size:11px;" onclick="closeModal('tipModal')">閉じる</button>
     </div>
     <div id="tipList"></div>
   </div>
@@ -507,7 +498,7 @@
   <div class="card modal-box" style="border-color:var(--club);" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
       <strong style="color:#9ff0cf;">♠♣ 無線連絡（作戦会議）</strong>
-      <button style="padding:4px 8px;font-size:10px;" onclick="closeModal('radioModal')">閉じる</button>
+      <button style="padding:4px 8px;font-size:11px;" onclick="closeModal('radioModal')">閉じる</button>
     </div>
     <div class="radio-presets" id="radioPresets"></div>
     <div class="invite-row">
@@ -522,9 +513,9 @@
   <div class="card modal-box" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
       <strong>進行ログ</strong>
-      <button style="padding:4px 8px;font-size:10px;" onclick="closeModal('logModal')">閉じる</button>
+      <button style="padding:4px 8px;font-size:11px;" onclick="closeModal('logModal')">閉じる</button>
     </div>
-    <div id="logList" style="font-size:11px;line-height:1.6;color:var(--muted);"></div>
+    <div id="logList" style="font-size:12px;line-height:1.6;color:var(--muted);"></div>
   </div>
 </div>
 
@@ -571,8 +562,8 @@ const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、�
 
 const TURN_TIPS = {
   JOKER: {
-    1: '始動はST（1扱い）。スタート地点を決めてお宝を散らし、次は♦2へ繋げ。',
-    2: '一度踏んだ部屋は二度と通れない。外周へ逃げるか、中央で攪乱するか。',
+    1: 'ルートを決めよう…一度入った部屋は通れない。STからダイヤの挑戦状を刻め。',
+    2: '通過した部屋にはJOKER参上の♦2が残る。警察が追うルートを読み切れ。',
     3: '痕跡は封鎖（🚧）されると壁になる。警察の照射エリアの端をかすめよう。',
     4: 'お宝を奪うほど称号は跳ね上がるが、欲張りすぎると袋小路にハマるぞ。',
     5: '折り返し地点。警察が「移動」を選んだ隙を突いて一気に距離を稼げ。',
@@ -584,7 +575,7 @@ const TURN_TIPS = {
     11: 'ラストエスケープ！最後まで逃げ切れば、ルート25の伝説は君のものだ。'
   },
   POLICE: {
-    1: '１ターンに移動か捜査のどちらかしか選べないぞ、よく考えろ。まずは初期エリアを照射だ。',
+    1: '犯人はダイヤのカードを置いて逃走…JOKERだ！残されたルートをたどり、包囲網を敷け。',
     2: '痕跡を探して足取りを見極めろ。封鎖（🚧）したマスはJOKERの通行止めになる。',
     3: '空振りも情報だ。4部屋のうち「どこにいなかったか」をメモするように追え。',
     4: 'お宝が消えていたら、JOKERはその部屋を通過した証拠。進行方向を読め。',
@@ -859,14 +850,17 @@ function startGame(mode) {
   document.getElementById('screenTitle').classList.add('hidden'); document.getElementById('screenLobby').classList.add('hidden'); document.getElementById('screenGame').classList.remove('hidden');
   document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE'); syncBgmForTurn();
   if (mode === 'CPU_JOKER') {
-    const seq = [{ type: 'CUTIN', kicker: 'ACT 01', title: '始動', sub: 'ST地点を決めて闇のルートへ' }, { type: 'MSG', speaker: 'JOKER', text: 'スタート地点（ST）を決めよう！移動先から♦2の挑戦状が始まる。' }];
+    const seq = [
+      { type: 'CUTIN', kicker: 'ACT 01', title: '始動', sub: 'ルート25の幕が上がる' },
+      { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう…一度入った部屋は通れない。ダイヤのカードはJOKER参上の証だ。' }
+    ];
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
       { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
       { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！' },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
-      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！初期エリアを選ぼう。' }
+      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！残されたルートをたどり、初期エリアを配置せよ。' }
     ];
     pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
   }
@@ -899,7 +893,7 @@ function onRoomClick(r, c) {
       { type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${traceNum}）` : `潜伏完了（${traceNum}）。` },
       { type: 'FLIP_END', key }
     ];
-    if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: 'STから始まる挑戦状だ。次の移動先から♦2を刻む！' });
+    if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: 'JOKER参上！このダイヤのカードは警察への挑戦状だ。次の移動先から♦2を刻む。' });
     if (state.mode === 'CPU_JOKER') seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ' }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); cpuPoliceAct(); } });
     syncSnapshotToPeer(); enqueue(seq); return;
   }
