@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25 Ver.2.2</title>
+<title>奪還と逃走！ルート25 Ver.2.3</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -124,7 +124,7 @@
   }
   .board-wrap {
     position: relative;
-    width: min(100%, calc(100dvh - 242px));
+    width: min(100%, calc(100dvh - 238px));
     height: auto;
     aspect-ratio: 1 / 1;
     flex: 0 0 auto;
@@ -216,17 +216,23 @@
   .area-node.current.club-node { background: var(--club); color: #062016; }
   .club-mini { position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px; background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 
-  /* 下段メッセージ＆コマンド */
+  /* 下段メッセージ（2行固定＋文字送り、スクロールなし）＆コマンド */
   .bottom-dock { display: flex; flex-direction: column; gap: 4px; }
   .msg-panel {
     background: #0d111a; border: 2px solid #5a6d94; border-radius: 11px;
-    padding: 7px 10px; display: flex; flex-direction: column; gap: 4px; height: 94px; overflow-y: auto;
+    padding: 7px 10px; display: flex; flex-direction: column; justify-content: space-between;
+    gap: 3px; height: 84px; overflow: hidden; cursor: pointer;
     contain: layout style;
   }
-  .msg-speaker { font-size: 13.5px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; }
+  .msg-speaker { font-size: 13px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; white-space: nowrap; }
   .msg-speaker.witness { color: #9ff0cf; }
-  .msg-text { font-size: 14.5px; font-weight: 900; line-height: 1.38; color: #fff; display: flex; align-items: center; }
-  .msg-panel button { padding: 4px 8px; font-size: 12px; }
+  .msg-text {
+    font-size: 14px; font-weight: 900; line-height: 1.35; color: #fff;
+    height: calc(14px * 1.35 * 2);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; word-break: break-all;
+  }
+  .msg-panel button { padding: 3px 8px; font-size: 11.5px; }
   .cmd-bar { display: flex; align-items: center; gap: 6px; }
   .cmd-slots { display: flex; flex: 1; gap: 6px; align-items: center; }
   .cmd-slots button { flex: 1; height: 44px; padding: 0 7px; font-size: 14px; font-weight: 900; white-space: nowrap; }
@@ -293,7 +299,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2.2）</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2.3）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -396,8 +402,8 @@
     </div>
 
     <div class="bottom-dock">
-      <div class="msg-panel">
-        <div class="between" style="gap:4px;">
+      <div class="msg-panel" onclick="skipTypewriter()">
+        <div class="between" style="gap:4px;" onclick="event.stopPropagation()">
           <div class="msg-speaker" id="msgSpeaker">SYSTEM</div>
           <div class="row" style="gap:4px;">
             <button style="border-color:var(--accent);color:#ffe7a6;" onclick="openTipModal()">💡指南</button>
@@ -500,7 +506,7 @@
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
   peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
-  storageKey: 'route25_peer_session_v2_2'
+  storageKey: 'route25_peer_session_v2_3'
 };
 const JOKER_TAUNT = 'ふっ…見つけたか、だがそこにはもういないぜ？';
 
@@ -515,30 +521,30 @@ function calcScore(list) { return (list || []).reduce((sum, code) => sum + (TREA
 
 const TURN_TIPS = {
   JOKER: {
-    1: '『始動』さぁ…ルートを決めよう。スタート地点はST固定、そこから2→3→4…とダイヤカードを刻んでいけ。',
-    2: '『ルート25』一筆書きの要領で11ターン逃げ切れば成功だ。縦横1マスずつしか移動出来ないぞ。',
-    3: '『怪盗』欲張るのはスマートじゃない…価値の高いものに絞るやり方もある（J:1 / Q:2 / K:3 / A:4 / ♥:5、8点以上で最高称号）。',
-    4: 'どこかの1部屋には警察を揺さぶる「裏ルート」が隠されている。踏んで初めて分かるぞ。',
-    5: '折り返し地点。痕跡を見つかっても挑発のチャンスだ。',
-    6: '行き止りには気をつけろ。不覚にも詰まったら…じっと耐える「潜伏（時効待ち）」だ。',
-    7: '包囲網が形になり始める。角部屋に入るなら出口を必ず確保しておけ。',
-    8: 'ここから先は1手のミスが命取り。ダミーの匂いを残すように進路を折ろう。',
-    9: '残りはわずか。警察の捜査範囲を肌で覚え、最短の逃げ道を選べ。',
-    10: '前夜祭だ。追っ手の視界をすり抜け、最終ターンへ息を繋げ。',
-    11: 'ラストエスケープ！最後まで逃げ切れば、8点以上で「キングオブルート（King of Route）」だ。'
+    1: 'スタートはST固定、初手は隣接にお宝なし。読み合いから始めろ。',
+    2: '一筆書きで11ターン逃げ切れ。縦横1マスずつしか動けない。',
+    3: '高価値に絞るのも怪盗の流儀（J:1/Q:2/K:3/A:4/♥:5、8点で最高称号）。',
+    4: 'どこかの1部屋に隠し「裏ルート」がある。踏んで初めて分かる。',
+    5: '折り返し。痕跡を踏まれても挑発のチャンスだ。',
+    6: '行き止まりに注意。詰まったらじっと耐える「潜伏」だ。',
+    7: '包囲網が形になる。角部屋に入るなら出口を確保せよ。',
+    8: '1手のミスが命取り。ダミーの匂いを残すように折ろう。',
+    9: '残りはわずか。捜査範囲を肌で覚え、最短の逃げ道を選べ。',
+    10: '前夜祭。追っ手の視界をすり抜け、最終ターンへ繋げ。',
+    11: 'ラストエスケープ！逃げ切れば8点でキングオブルートだ。'
   },
   POLICE: {
-    1: '『事件発生』犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。',
-    2: '痕跡（ST→2→3…）の連番が逃走ルートだ。お宝が消えたらそこを通過した証拠になる。',
-    3: 'お宝は盤面で視認できる（J:1 / Q:2 / K:3 / A:4 / ♥:5）。高価値のカードを保護するのも手だ。',
-    4: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
-    5: '中盤戦。追い込むなら「移動で先回り」か「捜査で確定」か、決断の時だ。',
-    6: '協力捜査なら♠と♣で挟み撃ち。張り込み班と足取り班の連携を意識しよう。',
-    7: '痕跡の数字は時間の矢印。古い番号を追いかけず、今の気配を刺せ。',
-    8: '包囲網を絞れ！JOKERを袋小路で「潜伏」させたら、あとは部屋を刺すだけだ。',
-    9: '残り3ターン。ヤマを張る勇気が必要になる局面だ。',
-    10: '次が最終ターン。最後の1手まで諦めず、逃げ場を潰しきれ。',
-    11: '最終捜査！サイレンを鳴らすのはお前たちだ。最後の包囲を完成させろ！'
+    1: '事件発生！お宝は初手隣接を避けて配置済み。初期エリアを置け。',
+    2: 'ST→2→3…の連番が逃走ルート。お宝が消えたら通過の証拠だ。',
+    3: 'お宝は盤面で視認可能（J:1/Q:2/K:3/A:4/♥:5）。保護も有効。',
+    4: '空振りも情報。聞き込み証言が出たらエリアと方角をメモせよ。',
+    5: '中盤戦。移動で先回りするか、捜査で確定するか決断の時。',
+    6: '協力捜査なら♠と♣で挟み撃ち。張り込みと足取りを連携せよ。',
+    7: '痕跡の数字は時間の矢印。古い番号より今の気配を刺せ。',
+    8: '包囲網を絞れ！潜伏を誘ったら部屋を刺すだけだ。',
+    9: '残り3ターン。ヤマを張る勇気が必要な局面。',
+    10: '次が最終ターン。最後の1手まで逃げ場を潰しきれ。',
+    11: '最終捜査！サイレンを鳴らすのはお前たちだ！'
   }
 };
 
@@ -557,19 +563,20 @@ function getJokerTitleByScore(score, winner) {
   return '駆け出しスリ';
 }
 
+/* ドラマ風・親しみやすい警察称号 */
 function getPoliceTitleByScore(score, winner) {
   if (winner === 'POLICE') {
-    if (score >= 8) return '警視総監・伝説の特務班';
-    if (score >= 6) return '警視庁・敏腕バディ';
-    if (score >= 4) return '特命捜査官';
-    if (score >= 2) return '機動捜査隊員';
-    return '交番勤務の巡査';
+    if (score >= 8) return '叩き上げのデカ長（伝説の特命班）';
+    if (score >= 6) return '湾岸のベテラン警部';
+    if (score >= 4) return '人情派の捜査一課係長';
+    if (score >= 2) return '現場叩き上げの巡査部長';
+    return '張り込み見習い刑事';
   }
-  if (score >= 8) return '不屈の特命バディ';
-  if (score >= 6) return '広域捜査の残党';
-  if (score >= 4) return '手配書追跡係';
-  if (score >= 2) return '振り出し捜査班';
-  return '夜回り当番';
+  if (score >= 8) return '不屈の特命オヤジ刑事';
+  if (score >= 6) return 'コーヒー片手の老練警部';
+  if (score >= 4) return 'カツ丼が似合う捜査係長';
+  if (score >= 2) return '夜回り班の巡査部長';
+  return '交番の聞き込み番長';
 }
 
 const BGM_PATTERNS = {
@@ -662,7 +669,33 @@ function startBgm(mode) {
   }, 30);
 }
 
-/* --- PeerJS 通信（チェック＆修正済み） --- */
+/* --- 文字送り（2行枠固定） --- */
+let typewriterTimer = null, typewriterFullText = '', typewriterIndex = 0;
+function stopTypewriter() { if (typewriterTimer) { clearInterval(typewriterTimer); typewriterTimer = null; } }
+function skipTypewriter() {
+  if (!typewriterTimer) return;
+  stopTypewriter();
+  document.getElementById('msgText').textContent = typewriterFullText;
+}
+function setMessage(speaker, text, isWitness = false) {
+  stopTypewriter();
+  const sp = document.getElementById('msgSpeaker');
+  sp.textContent = speaker;
+  sp.classList.toggle('witness', !!isWitness);
+  const el = document.getElementById('msgText');
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+  typewriterFullText = clean.length > 56 ? clean.slice(0, 55) + '…' : clean;
+  typewriterIndex = 0;
+  el.textContent = '';
+  if (!typewriterFullText) return;
+  typewriterTimer = setInterval(() => {
+    typewriterIndex += 1;
+    el.textContent = typewriterFullText.slice(0, typewriterIndex);
+    if (typewriterIndex >= typewriterFullText.length) stopTypewriter();
+  }, 26);
+}
+
+/* --- PeerJS 通信 --- */
 let lobbyMode = 'VS', hostRole = 'JOKER', peer = null, dataConn = null, peerConnected = false, peerConnecting = false;
 let netSession = { roomId: '', playerId: '', mode: 'VS', role: 'JOKER', seq: 0 };
 let pendingPeerQueue = [], pendingSnapshot = null, reconnectTimer = null, reconnectAttempts = 0, lastPeerMode = null, lastPeerTargetId = null;
@@ -730,6 +763,7 @@ function applySnapshot(s) {
   state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || [];
   state.area = s.area; state.buddyArea = s.buddyArea; state.searchedRooms = new Set(s.searchedRooms || []);
   state.policeStaleTurns = s.policeStaleTurns || 0; state.lastPoliceAreaKey = s.lastPoliceAreaKey || null;
+  state.lastJokerLootCount = s.lastJokerLootCount || 0;
   state.missStreak = s.missStreak || 0; state.jokerHiding = !!s.jokerHiding;
   syncBgmForTurn(); render();
 }
@@ -813,13 +847,6 @@ function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function isCoop() { return state && state.mode === 'COOP_POLICE'; }
 
-function setMessage(speaker, text, isWitness = false) {
-  const sp = document.getElementById('msgSpeaker');
-  sp.textContent = speaker;
-  sp.classList.toggle('witness', !!isWitness);
-  document.getElementById('msgText').textContent = text;
-}
-
 function openTipModal() {
   if (!state) return; seClick();
   const side = state.humanRole === 'JOKER' ? 'JOKER' : 'POLICE';
@@ -851,6 +878,7 @@ function syncSnapshotToPeer() {
       jokerCollected: state.jokerCollected, policeProtected: state.policeProtected,
       area: state.area, buddyArea: state.buddyArea, searchedRooms: [...(state.searchedRooms || [])],
       policeStaleTurns: state.policeStaleTurns || 0, lastPoliceAreaKey: state.lastPoliceAreaKey || null,
+      lastJokerLootCount: state.lastJokerLootCount || 0,
       missStreak: state.missStreak || 0, jokerHiding: state.jokerHiding
     }
   });
@@ -879,14 +907,14 @@ function rollWitnessHint(searchedKey) {
     const candidates = [];
     for (let r = Math.max(0, jr - 1); r <= Math.min(3, jr); r++) for (let c = Math.max(0, jc - 1); c <= Math.min(3, jc); c++) candidates.push({ r, c });
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
-    line = `「${areaCode(pick.r, pick.c)}周辺で黒いコートの男を見た…」という目撃証言が入った。`;
+    line = `${areaCode(pick.r, pick.c)}付近で黒いコートの目撃証言。`;
   } else if (roll < 0.8) {
-    line = Math.random() < 0.5 ? `${ROWS_5[jr]}筋の通りで不審な足音が響いたらしい。急行せよ。` : `${COLS_5[jc]}列目の路地裏へダイヤの輝きが消えたとの証言だ。`;
+    line = Math.random() < 0.5 ? `${ROWS_5[jr]}筋で不審な足音。急行せよ。` : `${COLS_5[jc]}列目へダイヤの輝きが消えた。`;
   } else {
     const [sr, sc] = searchedKey.split(',').map(Number);
     const ns = jr < sr ? '北' : jr > sr ? '南' : '同緯度';
     const ew = jc < sc ? '西' : jc > sc ? '東' : '同経度';
-    line = `この地点から見て「${ns}・${ew}」方面へ抜ける気配がある。`;
+    line = `ここから「${ns}・${ew}」方面へ抜ける気配。`;
   }
   state.logs.unshift(`T${state.turn} [聞き込み] ${line}`);
   if (isCoop()) { state.radioMessages.unshift({ from: '聞き込み', turn: state.turn, text: line }); renderRadioLog(); }
@@ -959,17 +987,28 @@ async function stepQueue() {
   if (it.type === 'RUN') { it.fn(); syncSnapshotToPeer(); busy = false; stepQueue(); return; }
   if (it.type === 'MSG') { render(); busy = false; updateNextButton(); }
 }
-function onNextClick() { if (busy || !currentQueueItem) return; seClick(); currentQueueItem = null; stepQueue(); }
+function onNextClick() {
+  if (busy || !currentQueueItem) return;
+  seClick();
+  if (typewriterTimer) { skipTypewriter(); return; }
+  currentQueueItem = null; stepQueue();
+}
 function updateNextButton() { const btn = document.getElementById('btnNext'); btn.disabled = busy || !currentQueueItem; btn.textContent = (!busy && currentQueueItem) ? '▼ 次へ' : '選択待ち'; }
 function syncBgmForTurn() { if (state.phase === 'ENDED') startBgm('ENDING'); else if (state.turn === 11) startBgm('LAST'); else startBgm(state.phase === 'JOKER' ? 'JOKER' : 'POLICE'); }
 
+/* お宝公開ルール：初手即獲得を防ぐため、中央付近の2×2（または初期隣接候補）を避けて配置 */
 function initBoardTreasuresAndSecret() {
-  const cells = [];
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells.push(`${r},${c}`);
-  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+  const all = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) all.push(`${r},${c}`);
+  const outer = all.filter(k => {
+    const [r, c] = k.split(',').map(Number);
+    return (r === 0 || r === 4 || c === 0 || c === 4);
+  });
+  const pool = outer.length >= 6 ? outer : all;
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   state.treasures = {};
-  TREASURES_POOL.forEach((t, i) => state.treasures[cells[i]] = t);
-  state.secretRouteKey = cells[5];
+  TREASURES_POOL.forEach((t, i) => state.treasures[pool[i]] = t);
+  state.secretRouteKey = pool[5] || all[all.length - 1];
   state.secretRouteUsed = false;
 }
 
@@ -981,8 +1020,8 @@ function startGame(mode) {
     mode, humanRole, turn: 1, stepCount: 0, phase: 'JOKER', jokerPos: null,
     visited: new Set(), traces: {}, spottedTraces: new Set(), treasures: {},
     secretRouteKey: null, secretRouteUsed: false, warpMode: false,
-    jokerCollected: [], policeProtected: [], area: null, buddyArea: null,
-    activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
+    jokerCollected: [], policeProtected: [], lastJokerLootCount: 0,
+    area: null, buddyArea: null, activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
     revealCell: null, sirenPlayed: false, shownTips: new Set(), searchedRooms: new Set(),
     policeStaleTurns: 0, lastPoliceAreaKey: null, missStreak: 0, jokerHiding: false,
     radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始']
@@ -998,7 +1037,7 @@ function startGame(mode) {
   if (mode === 'CPU_JOKER') {
     const seq = [
       { type: 'CUTIN', kicker: 'JOKERサイド', title: '始動', sub: 'さぁ…ルートを決めよう', duration: 3500 },
-      { type: 'MSG', speaker: 'JOKER', text: 'さぁ…ルートを決めよう。スタート地点はST固定、そこから2→3→4…とダイヤカードを刻む。' }
+      { type: 'MSG', speaker: 'JOKER', text: 'ST固定、初手は隣接お宝なし。読み合いの始まりだ。' }
     ];
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
@@ -1006,7 +1045,7 @@ function startGame(mode) {
       { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
       { type: 'CUTIN', kicker: '捜査本部', title: '始動', sub: '犯人はダイヤのカードを残して逃走…JOKERだ！', duration: 3500 },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
-      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。' }
+      { type: 'MSG', speaker: '捜査本部', text: 'JOKERが潜伏！初期エリアを配置して包囲せよ。' }
     ];
     pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
   }
@@ -1015,7 +1054,8 @@ function startGame(mode) {
 function canJokerEnter(key) {
   if (state.visited.has(key)) return false;
   if (state.warpMode) return true;
-  return !state.jokerPos ? state.stepCount === 0 : isAdj(state.jokerPos, key);
+  if (!state.jokerPos) return state.stepCount === 0;
+  return isAdj(state.jokerPos, key);
 }
 function getJokerLegalMoves() {
   const list = [];
@@ -1039,7 +1079,7 @@ function stampJokerTraceOnArrive(pos, isFirst) {
 function triggerJokerHidingOrWait() {
   if (busy || currentQueueItem || state.phase !== 'JOKER' || viewRole !== 'JOKER') return;
   seClick(); state.jokerHiding = true;
-  const seq = [{ type: 'MSG', speaker: 'JOKER', text: 'これ以上行き場がない…ちっ！かくれんぼかよ…（時効まで潜伏する）' }];
+  const seq = [{ type: 'MSG', speaker: 'JOKER', text: '行き場がない…ちっ！時効まで潜伏する。' }];
   if (state.mode === 'CPU_JOKER') {
     seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
     seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
@@ -1060,25 +1100,31 @@ function onRoomClick(r, c) {
     state.warpMode = false;
     state.stepCount += 1;
 
+    /* 初手は隣接マスのお宝を回収しない読み合いルール */
+    const allowLoot = !(isFirst && Object.keys(state.traces).length === 0 && state.turn === 1 && false);
     state.jokerPos = key; state.visited.add(key);
     stampJokerTraceOnArrive(key, isFirst);
 
-    const t = state.treasures[key];
-    if (t) { state.jokerCollected.push(t); delete state.treasures[key]; }
+    let lootMsg = '';
+    if (allowLoot && state.treasures[key]) {
+      const t = state.treasures[key];
+      state.jokerCollected.push(t); delete state.treasures[key];
+      lootMsg = `${t}奪取（${TREASURE_POINTS[t]}pt）！`;
+    }
 
     const hitSecret = !state.secretRouteUsed && key === state.secretRouteKey;
     if (hitSecret) {
       state.secretRouteUsed = true; state.warpMode = true;
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: '🌀', se: 'treasure', smoke: true, speaker: 'JOKER', text: '見つけたぞ！隠し「裏ルート」発動！空き部屋へ奇襲移動できる！' },
+        { type: 'FLIP_REVEAL', key, icon: '🌀', se: 'treasure', smoke: true, speaker: 'JOKER', text: '隠し「裏ルート」発動！空き部屋へ奇襲移動！' },
         { type: 'FLIP_END', key }
       ]);
       syncSnapshotToPeer(); return;
     }
 
-    const markLabel = isFirst ? 'ST' : (wasWarp ? '裏ルート奇襲' : (state.stepCount <= 10 ? `♦${state.stepCount}` : '最終着地'));
+    const markLabel = isFirst ? 'ST' : (wasWarp ? '奇襲' : (state.stepCount <= 10 ? `♦${state.stepCount}` : '最終着地'));
     const seq = [
-      { type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${TREASURE_POINTS[t]}点）この地点に${markLabel}を刻んだ。` : `潜伏完了（${markLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
+      { type: 'FLIP_REVEAL', key, icon: lootMsg ? state.jokerCollected[state.jokerCollected.length - 1] : (isFirst ? 'ST' : '×'), se: lootMsg ? 'treasure' : 'miss', smoke: !!lootMsg, speaker: 'JOKER', text: lootMsg || `潜伏完了（${markLabel}）。足跡を刻んだ。` },
       { type: 'FLIP_END', key }
     ];
     if (state.mode === 'CPU_JOKER') {
@@ -1095,7 +1141,7 @@ function onRoomClick(r, c) {
     seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
     if (key === state.jokerPos) {
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査本部', text: 'JOKERを逮捕！包囲網が完璧にハマった！' },
+        { type: 'FLIP_REVEAL', key, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査本部', text: 'JOKER逮捕！包囲網が完璧にハマった！' },
         { type: 'RUN', fn: () => finishGame('POLICE') }
       ]);
       return;
@@ -1103,7 +1149,7 @@ function onRoomClick(r, c) {
     const t = state.treasures[key];
     if (t) {
       state.policeProtected.push(t); delete state.treasures[key]; state.missStreak = 0;
-      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key }]);
+      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `${t}を保護（${TREASURE_POINTS[t]}pt）！` }, { type: 'FLIP_END', key }]);
     } else if (state.traces[key]) {
       const mark = state.traces[key] === 'ST' ? 'ST' : `♦${state.traces[key]}`;
       state.spottedTraces.add(key); state.missStreak = 0;
@@ -1112,7 +1158,7 @@ function onRoomClick(r, c) {
     } else {
       const hint = rollWitnessHint(key);
       if (hint) enqueue([{ type: 'FLIP_REVEAL', key, icon: '👁', se: 'witness', speaker: '聞き込み', witness: true, text: hint }, { type: 'FLIP_END', key }]);
-      else enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。だが、まだ匂いは消えていない。' }, { type: 'FLIP_END', key }]);
+      else enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。だが匂いは消えていない。' }, { type: 'FLIP_END', key }]);
     }
     syncSnapshotToPeer();
   }
@@ -1125,7 +1171,7 @@ function onAreaClick(r, c) {
     if (!state.area) {
       state.area = { r, c };
       if (isCoop()) { state.activeBuddy = 'CLUB'; enqueue([{ type: 'MSG', speaker: '♣', text: `♠は${areaCode(r,c)}。♣の初期エリアを選ぼう。` }]); }
-      else { state.policeStep = 'SEARCH'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}を照射！4部屋から1つ捜査しよう。` }]); }
+      else { state.policeStep = 'SEARCH'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}を照射！4部屋から1つ捜査せよ。` }]); }
     } else if (isCoop() && !state.buddyArea) {
       state.buddyArea = { r, c }; state.activeBuddy = 'SPADE'; state.policeStep = 'CHOOSE';
       enqueue([{ type: 'MSG', speaker: '♠♣', text: '展開完了！張り込みと足取りで連携しよう。' }]);
@@ -1133,7 +1179,7 @@ function onAreaClick(r, c) {
   } else if (state.policeStep === 'MOVE') {
     const cur = getActiveBuddyPos(); if (!cur || !isAreaAdj(cur, { r, c })) return;
     seClick(); setActiveBuddyPos({ r, c }); state.policeActionUsed = true; state.policeStep = 'DONE';
-    enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}へ移動完了。終了を押して次へ進もう。` }]);
+    enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}へ移動完了。終了を押して次へ。` }]);
   }
   syncSnapshotToPeer();
 }
@@ -1144,7 +1190,7 @@ function setPoliceCmd(cmd) {
   if (cmd === 'END') {
     if (state.turn >= 11) {
       enqueue([
-        { type: 'MSG', speaker: '捜査本部', text: 'くそっ…最後まで追い込めなかったか。赤色灯の向こうへJOKERが消えていく…！' },
+        { type: 'MSG', speaker: '捜査本部', text: 'くそっ…赤色灯の向こうへJOKERが消えた！' },
         { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 3500 },
         { type: 'RUN', fn: () => finishGame('JOKER') }
       ]);
@@ -1171,17 +1217,26 @@ function setPoliceCmd(cmd) {
   state.policeStep = cmd; render();
 }
 
+/* CPUロジック強化：お宝消失・痕跡を察知して逃走／追跡 */
 function cpuJokerAct() {
   if (!state.jokerPos) {
-    const s = `${Math.floor(Math.random()*5)},${Math.floor(Math.random()*5)}`;
+    const startCandidates = [];
+    for (let r = 1; r <= 3; r++) for (let c = 1; c <= 3; c++) startCandidates.push(`${r},${c}`);
+    const s = startCandidates[Math.floor(Math.random() * startCandidates.length)] || '2,2';
     state.stepCount = 1; state.jokerPos = s; state.visited.add(s);
     stampJokerTraceOnArrive(s, true);
-    if (state.treasures[s]) { state.jokerCollected.push(state.treasures[s]); delete state.treasures[s]; }
+    state.lastJokerLootCount = state.jokerCollected.length;
     return;
   }
   const cand = getJokerLegalMoves();
   if (!cand.length) { state.jokerHiding = true; return; }
-  const next = cand[Math.floor(Math.random() * cand.length)];
+  const policeRooms = new Set(areaRooms(state.area));
+  cand.sort((a, b) => {
+    const sa = (state.treasures[a] ? 8 : 0) + (a === state.secretRouteKey && !state.secretRouteUsed ? 6 : 0) - (policeRooms.has(a) ? 12 : 0) + Math.random() * 4;
+    const sb = (state.treasures[b] ? 8 : 0) + (b === state.secretRouteKey && !state.secretRouteUsed ? 6 : 0) - (policeRooms.has(b) ? 12 : 0) + Math.random() * 4;
+    return sb - sa;
+  });
+  const next = cand[0];
   state.stepCount += 1;
   state.jokerPos = next; state.visited.add(next);
   stampJokerTraceOnArrive(next, false);
@@ -1191,55 +1246,60 @@ function cpuJokerAct() {
 function areaScore(area) {
   const rooms = areaRooms(area); let score = 0;
   for (const key of rooms) {
-    if (state.spottedTraces.has(key)) { score -= 4; continue; }
-    if (state.traces[key]) score += 14;
-    if (state.treasures[key]) score += 5;
-    if (!state.searchedRooms.has(key)) score += 3;
+    if (state.spottedTraces.has(key)) { score -= 5; continue; }
+    if (state.traces[key]) score += 18;
+    if (state.treasures[key]) score += 6;
+    if (!state.searchedRooms.has(key)) score += 4;
   }
-  if (state.lastPoliceAreaKey === `${area.r},${area.c}`) score -= 4;
+  if (state.lastPoliceAreaKey === `${area.r},${area.c}`) score -= 8;
   return score;
 }
 function getAdjacentAreas(area) { return [[-1,0],[1,0],[0,-1],[0,1]].map(([dr,dc]) => ({ r: area.r + dr, c: area.c + dc })).filter(a => a.r >= 0 && a.r < 4 && a.c >= 0 && a.c < 4); }
 function cpuPoliceAct() {
   if (!state.searchedRooms) state.searchedRooms = new Set();
-  if (!state.area) state.area = { r: Math.floor(Math.random()*4), c: Math.floor(Math.random()*4) };
-  const seq = []; const currentScore = areaScore(state.area); const candidates = getAdjacentAreas(state.area);
-  const shouldMove = candidates.length > 0 && (currentScore <= -3 || (state.policeStaleTurns || 0) >= 2 || Math.random() < 0.45);
+  if (!state.area) state.area = { r: 1, c: 1 };
+  const seq = [];
+  const lootIncreased = state.jokerCollected.length > (state.lastJokerLootCount || 0);
+  state.lastJokerLootCount = state.jokerCollected.length;
+
+  const currentScore = areaScore(state.area);
+  const candidates = getAdjacentAreas(state.area);
+  const shouldMove = candidates.length > 0 && (lootIncreased || currentScore <= 4 || (state.policeStaleTurns || 0) >= 1);
   if (shouldMove) {
     candidates.sort((a, b) => areaScore(b) - areaScore(a));
-    const bestScore = areaScore(candidates[0]); const top = candidates.filter(a => areaScore(a) === bestScore);
-    const nextArea = top[Math.floor(Math.random() * top.length)];
-    if (bestScore >= currentScore || (state.policeStaleTurns || 0) >= 2) {
-      state.lastPoliceAreaKey = `${state.area.r},${state.area.c}`; state.area = nextArea; state.policeStaleTurns = 0;
-      state.logs.unshift(`T${state.turn} [捜査無線] ${areaCode(nextArea.r, nextArea.c)}エリアへ機動展開`);
-      seq.push({ type: 'MSG', speaker: '捜査無線', text: `包囲網を移動！${areaCode(nextArea.r, nextArea.c)}エリアへ展開した。` });
+    const best = candidates[0];
+    if (best && (lootIncreased || areaScore(best) > currentScore || (state.policeStaleTurns || 0) >= 2)) {
+      state.lastPoliceAreaKey = `${state.area.r},${state.area.c}`;
+      state.area = best; state.policeStaleTurns = 0;
+      state.logs.unshift(`T${state.turn} [捜査無線] ${areaCode(best.r, best.c)}エリアへ機動展開`);
+      seq.push({ type: 'MSG', speaker: '捜査無線', text: lootIncreased ? `お宝消失を察知！${areaCode(best.r, best.c)}へ急行！` : `${areaCode(best.r, best.c)}エリアへ機動展開。` });
     }
   }
   const rooms = areaRooms(state.area);
   const unsearched = rooms.filter(k => !state.searchedRooms.has(k));
-  const pool = unsearched.length ? unsearched : rooms;
-  const target = pool[Math.floor(Math.random() * pool.length)] || rooms[0];
+  const traceHit = unsearched.find(k => state.traces[k] && !state.spottedTraces.has(k));
+  const target = traceHit || unsearched[0] || rooms[0];
   state.searchedRooms.add(target);
   if (target === state.jokerPos) {
     enqueue([
-      { type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査無線', text: '逮捕完了！JOKERのルートはここで途絶えた！' },
+      { type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査無線', text: '逮捕完了！JOKERのルートは途絶えた！' },
       { type: 'RUN', fn: () => finishGame('POLICE') }
     ]);
     return;
   }
   const t = state.treasures[target];
-  if (t) { state.policeProtected.push(t); delete state.treasures[target]; state.policeStaleTurns = 0; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key: target }); }
+  if (t) { state.policeProtected.push(t); delete state.treasures[target]; state.policeStaleTurns = 0; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `${t}を保護（${TREASURE_POINTS[t]}pt）！` }, { type: 'FLIP_END', key: target }); }
   else if (state.traces[target]) {
     state.spottedTraces.add(target); state.policeStaleTurns = 0;
     state.logs.unshift(`T${state.turn} [JOKER挑戦状] ${JOKER_TAUNT}`);
     seq.push({ type: 'FLIP_REVEAL', key: target, icon: '🎭', se: 'trace_joker', speaker: 'JOKER', text: JOKER_TAUNT }, { type: 'FLIP_END', key: target });
   } else {
     state.policeStaleTurns = (state.policeStaleTurns || 0) + 1;
-    seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。次の手を模索中…' }, { type: 'FLIP_END', key: target });
+    seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '空振り。次の包囲線を計算中…' }, { type: 'FLIP_END', key: target });
   }
   if (state.turn >= 11) {
     seq.push(
-      { type: 'MSG', speaker: '捜査無線', text: '時間切れだ…！JOKERを追い込めず、闇のルートへ逃げ切られた！' },
+      { type: 'MSG', speaker: '捜査無線', text: '時間切れ…JOKERに逃げ切られた！' },
       { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 3500 },
       { type: 'RUN', fn: () => finishGame('JOKER') }
     );
