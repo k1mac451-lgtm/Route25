@@ -29,7 +29,7 @@
   }
   .app {
     width: 100%; max-width: 440px; height: 100dvh; padding: 7px;
-    display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; overflow: hidden;
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; overflow: hidden;
   }
   .card {
     background: rgba(16, 22, 34, 0.96); border: 1px solid var(--line);
@@ -61,13 +61,17 @@
     color: #fff; border-color: #ffb3b8;
     box-shadow: 0 0 10px rgba(255, 59, 71, 0.35);
   }
-  button.active-cmd { outline: 3px solid #ffe7a6; transform: translateY(-1px); }
+  button.active-cmd {
+    outline: 3px solid #ffe7a6;
+    transform: translateY(-1px);
+  }
   button.next-btn {
     background: linear-gradient(180deg, #f3d078, #c99b37);
     color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 14px; height: 48px; white-space: nowrap; font-size: 14.5px;
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 
+  /* 映画ポスター風タイトル画面 */
   .title-screen {
     grid-row: 1 / -1; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
     padding: 16px 14px; gap: 10px; overflow: hidden; position: relative;
@@ -120,6 +124,7 @@
     border-radius: 8px; padding: 7px 8px; font-size: 12px;
   }
 
+  /* 上段HUD：デカ文字・視認性重視 */
   .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
   .hud-title {
     display: flex; flex-direction: column; justify-content: center;
@@ -151,36 +156,27 @@
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
-  /* 盤面の正方形（1:1）固定＆カクつき防止 */
-  .board-slot {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 0; width: 100%; height: 100%; overflow: hidden;
-    contain: layout size;
-  }
+  /* 盤面（ベース構造を維持＋カクつき・はみ出し対策） */
+  .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; contain: layout size; }
   .board-wrap {
-    position: relative;
-    width: min(100%, 426px);
-    aspect-ratio: 1 / 1;
-    max-width: 100%;
-    max-height: 100%;
+    position: relative; width: min(100%, calc(100dvh - 294px)); aspect-ratio: 1 / 1;
     background: #0c1018; border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
-    contain: layout style;
-    transform: translateZ(0);
+    contain: layout style; transform: translateZ(0);
   }
   .grid-rooms {
-    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
-    width: 100%; height: 100%; padding: 0; gap: 2px; position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
+    width: 100%; height: 100%; padding: 2%; gap: 3px; position: relative; z-index: 1;
   }
   .room {
     min-width: 0; min-height: 0; overflow: hidden;
     background: linear-gradient(145deg, #1b2230, #121722); border: 1px solid #2b354a;
-    border-radius: 6px; position: relative; display: flex; align-items: center; justify-content: center;
+    border-radius: 7px; position: relative; display: flex; align-items: center; justify-content: center;
     user-select: none;
   }
   .coord-tag {
     position: absolute; left: 3px; top: 2px; font-size: 9px; font-weight: 900;
     color: #e2ecff; background: rgba(6, 8, 13, 0.72); border-radius: 3px; padding: 0 2px;
-    pointer-events: none; line-height: 1.25; z-index: 2;
+    pointer-events: none; line-height: 1.2; z-index: 2;
   }
   .room.visited { background: #0a0d13; border-color: #1e2432; }
   .room.lit {
@@ -224,26 +220,27 @@
   .area-node {
     position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
     width: clamp(38px, 11vw, 48px); height: clamp(38px, 11vw, 48px);
-    border-radius: 999px; border: 2px solid rgba(148, 163, 184, 0.72); background: rgba(12, 18, 30, 0.68); color: #e2e8f0;
+    border-radius: 999px; border: 2.5px solid #94a3b8; background: rgba(20, 26, 38, 0.92); color: #e2e8f0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
   }
   .area-node .sym { font-size: 16px; font-weight: 900; line-height: 1; }
   .area-node .code { font-size: 8.5px; font-weight: 800; line-height: 1; margin-top: 1px; }
-  .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.86); cursor: pointer; }
+  .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.96); cursor: pointer; }
   .area-node.current { background: var(--spade); border-color: #fff; color: #061221; }
   .area-node.current.club-node { background: var(--club); color: #062016; }
-  .area-node.dim { opacity: 0.34; }
+  .area-node.dim { opacity: 0.38; }
   .club-mini {
     position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px;
     background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
   }
 
-  .bottom-dock { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  /* 下段メッセージウィンドウ＆コマンド：デカ文字重視 */
+  .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
   .msg-panel {
     background: #0d111a; border: 2px solid #5a6d94; border-radius: 13px;
-    padding: 9px 12px; display: flex; flex-direction: column; gap: 5px;
-    height: 122px; overflow-y: auto; contain: layout style;
+    padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; height: 112px; overflow-y: auto;
+    contain: layout style;
   }
   .msg-speaker { font-size: 14.5px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; }
   .msg-speaker.witness { color: #9ff0cf; }
@@ -288,6 +285,7 @@
   .radio-presets button { font-size: 11.5px; padding: 5px 7px; }
   .hidden { display: none !important; }
 
+  /* エンディングリザルト */
   .result-box {
     background: linear-gradient(180deg, rgba(232,190,90,0.12) 0%, rgba(12,17,28,0.98) 26%, #070a11 100%);
     border: 2px solid var(--accent); border-radius: 16px; padding: 14px 12px;
@@ -479,9 +477,9 @@
 </div>
 
 <div id="overlay" class="overlay">
-  <div id="overlayIncident" class="incident-banner">事件発生</div>
+  <div id="overlayIncident" class="incident-banner">警戒中</div>
   <div id="overlayKeepout" class="keepout-tag">KEEP OUT!</div>
-  <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER先行犯行中…</div>
+  <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER思考中…</div>
   <div id="overlaySub" style="font-size:13px;color:#ffd0d0;max-width:300px;">JOKERテーマ再生中（5秒）</div>
   <div id="overlayTimer" class="pill" style="font-size:13px;border-color:var(--crimson);">5</div>
 </div>
@@ -577,7 +575,7 @@ const TURN_TIPS = {
     11: 'ラストエスケープ！最後まで逃げ切れば、ルート25の伝説は君のものだ。'
   },
   POLICE: {
-    1: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。残されたルートをたどって包囲網を敷け。',
+    1: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。残されたルートをたどれ。',
     2: '痕跡を探して足取りを見極めろ。ST（♦1扱い）から続く番号が逃走ルートだ。',
     3: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
     4: 'お宝が消えていたら、JOKERはその部屋を通過した証拠。進行方向を読め。',
@@ -743,7 +741,7 @@ function setupDataHandlers(conn) {
   conn.on('data', (msg) => {
     if (!msg || typeof msg !== 'object') return;
     if (msg.seq) { netSession.seq = Math.max(netSession.seq, msg.seq); saveSession(); }
-    if (msg.type === 'RADIO' && state) { state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' }); renderRadioLog(); setMessage('無線', msg.text || '', false); }
+    if (msg.type === 'RADIO' && state) { state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' }); renderRadioLog(); setMessage(`無線 ${msg.from || '相手'}`, msg.text || '', false); }
     else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
       if (busy || currentQueueItem || queue.length) { pendingSnapshot = msg.snapshot; return; }
       applySnapshot(msg.snapshot);
@@ -885,6 +883,7 @@ function rollWitnessHint(searchedKey) {
   return line;
 }
 
+/* すべての結果・メッセージは「▼ 次へ」を押すまで進行しない（フライング防止） */
 async function stepQueue() {
   if (busy) return;
   if (!queue.length) {
@@ -931,8 +930,8 @@ async function stepQueue() {
     const ov = document.getElementById('overlay');
     ov.classList.remove('silence');
     document.getElementById('overlayKeepout').style.display = '';
-    document.getElementById('overlayIncident').textContent = it.incident || '事件発生';
-    document.getElementById('overlayTitle').textContent = it.title || 'JOKER先行犯行中…';
+    document.getElementById('overlayIncident').textContent = it.incident || '警戒中';
+    document.getElementById('overlayTitle').textContent = it.title || 'JOKER思考中…';
     document.getElementById('overlaySub').textContent = it.sub || 'JOKERテーマ再生中（5秒）';
     ov.classList.add('show');
     for (let s = 5; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1000); }
@@ -998,14 +997,14 @@ function startGame(mode) {
   document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE'); syncBgmForTurn();
   if (mode === 'CPU_JOKER') {
     const seq = [
-      { type: 'CUTIN', kicker: 'ACT 01', title: 'ルート25', sub: '雨の夜、ダイヤの予告状が舞う', duration: 5000 },
+      { type: 'CUTIN', kicker: 'ACT 01', title: 'ルート25', sub: 'ルートを決めよう…', duration: 5000 },
       { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう…一度入った部屋は通れない。ダイヤカードを置いて行くのがJOKERの流儀だ。' }
     ];
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
-      { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER先行犯行中…', sub: 'ダイヤのカードが置かれた（5秒）', onDone: cpuJokerAct },
-      { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！', duration: 5000 },
+      { type: 'KEEP_OUT', incident: 'CASE 01', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
+      { type: 'CUTIN', kicker: 'CASE 01', title: 'ルート追跡', sub: 'ダイヤカードを置いて行くのがJOKERの流儀だ', duration: 5000 },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
       { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。初期エリアを配置せよ。' }
     ];
