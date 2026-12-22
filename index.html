@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25</title>
+<title>奪還と逃走！ルート25 Ver.2</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -61,17 +61,14 @@
     color: #fff; border-color: #ffb3b8;
     box-shadow: 0 0 10px rgba(255, 59, 71, 0.35);
   }
-  button.active-cmd {
-    outline: 3px solid #ffe7a6;
-    transform: translateY(-1px);
-  }
+  button.active-cmd { outline: 3px solid #ffe7a6; transform: translateY(-1px); }
   button.next-btn {
     background: linear-gradient(180deg, #f3d078, #c99b37);
     color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 14px; height: 48px; white-space: nowrap; font-size: 14.5px;
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 
-  /* 映画ポスター風タイトル画面 */
+  /* タイトル画面 */
   .title-screen {
     grid-row: 1 / -1; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
     padding: 16px 14px; gap: 10px; overflow: hidden; position: relative;
@@ -149,14 +146,14 @@
   .reverse-panel .side { font-size: 14.5px; font-weight: 900; white-space: nowrap; }
 
   .loot-strip {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 7px 10px; border-radius: 9px; background: rgba(13, 18, 28, 0.94);
-    border: 1px solid var(--line); font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 9px; background: rgba(13, 18, 28, 0.94);
+    border: 1px solid var(--line); font-size: 12px; font-weight: 900;
   }
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
-  /* 盤面（JOKER/警察ともにグリッド崩れ・クリップ防止） */
+  /* 盤面 */
   .board-slot {
     display: flex; align-items: center; justify-content: center;
     height: 100%; min-height: 0; contain: layout size;
@@ -195,6 +192,7 @@
     border-color: #ef4444;
   }
   .room.selectable { border: 2.5px solid var(--accent); cursor: pointer; box-shadow: inset 0 0 10px rgba(232,190,90,0.24); }
+  .room.warpable { border: 2.5px solid #c084fc; cursor: pointer; box-shadow: inset 0 0 12px rgba(192,132,252,0.45); }
   .room.explorable { border: 2.5px solid #fff2b2; cursor: pointer; box-shadow: inset 0 0 10px rgba(255,242,178,0.26); }
   .room.patrol-flash { animation: patrolFlash 0.35s infinite alternate; z-index: 6; }
   @keyframes patrolFlash {
@@ -218,6 +216,14 @@
   .reveal-icon {
     font-size: clamp(13px, 3.6vw, 19px); font-weight: 900; color: #fff7d6; line-height: 1;
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .treasure-pill {
+    padding: 2px 5px; border-radius: 6px; font-size: clamp(11px, 3vw, 14px); font-weight: 900;
+    border: 1.5px solid #ffd2d8; background: rgba(127, 29, 29, 0.88); color: #fff5f7;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.65); line-height: 1.1; white-space: nowrap;
+  }
+  .treasure-pill.heart {
+    border-color: #ffb3d1; background: rgba(131, 24, 67, 0.92); color: #fff0f6;
   }
   .diamond-wrap { width: 76%; height: 76%; display: flex; align-items: center; justify-content: center; }
   .diamond-shape {
@@ -252,14 +258,13 @@
   .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.96); cursor: pointer; }
   .area-node.current { background: var(--spade); border-color: #fff; color: #061221; }
   .area-node.current.club-node { background: var(--club); color: #062016; }
-  .area-node.dim { opacity: 0.38; }
   .club-mini {
     position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px;
     background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* 下段メッセージウィンドウ＆コマンド */
+  /* 下段メッセージ＆コマンド */
   .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
   .msg-panel {
     background: #0d111a; border: 2px solid #5a6d94; border-radius: 13px;
@@ -268,11 +273,11 @@
   }
   .msg-speaker { font-size: 14.5px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; }
   .msg-speaker.witness { color: #9ff0cf; }
-  .msg-text { font-size: 16px; font-weight: 900; line-height: 1.44; color: #fff; display: flex; align-items: center; }
+  .msg-text { font-size: 15.5px; font-weight: 900; line-height: 1.42; color: #fff; display: flex; align-items: center; }
   .msg-panel button { padding: 5px 9px; font-size: 12.5px; }
   .cmd-bar { display: flex; align-items: center; gap: 7px; }
   .cmd-slots { display: flex; flex: 1; gap: 7px; align-items: center; }
-  .cmd-slots button { flex: 1; height: 48px; padding: 0 8px; font-size: 15px; font-weight: 900; white-space: nowrap; }
+  .cmd-slots button { flex: 1; height: 48px; padding: 0 8px; font-size: 14.5px; font-weight: 900; white-space: nowrap; }
   .cmd-wait {
     flex: 1; height: 48px; font-size: 14.5px; font-weight: 900; color: var(--muted);
     display: flex; align-items: center; justify-content: center;
@@ -309,7 +314,7 @@
   .radio-presets button { font-size: 11.5px; padding: 5px 7px; }
   .hidden { display: none !important; }
 
-  /* エンディングリザルト */
+  /* リザルト */
   .result-box {
     background: linear-gradient(180deg, rgba(232,190,90,0.12) 0%, rgba(12,17,28,0.98) 26%, #070a11 100%);
     border: 2px solid var(--accent); border-radius: 16px; padding: 14px 12px;
@@ -318,25 +323,23 @@
   }
   .result-kicker { font-size: 13px; letter-spacing: 0.3em; color: var(--accent); text-align: center; font-weight: 900; }
   .result-winner {
-    font-size: clamp(20px, 6vw, 25px); font-weight: 900; text-align: center;
+    font-size: clamp(19px, 5.8vw, 24px); font-weight: 900; text-align: center;
     padding: 8px 10px; border-radius: 11px;
     background: rgba(255,255,255,0.05); border: 1px solid rgba(232,190,90,0.45);
-    color: #fff6d1; text-shadow: 0 2px 12px rgba(232,190,90,0.35);
+    color: #fff6d1;
   }
   .side-result {
     border-radius: 13px; padding: 10px 11px; border: 1.5px solid var(--line);
-    background: rgba(18, 25, 40, 0.94); display: flex; flex-direction: column; gap: 7px;
+    background: rgba(18, 25, 40, 0.94); display: flex; flex-direction: column; gap: 6px;
   }
   .side-result.joker { border-color: rgba(255,117,130,0.55); background: linear-gradient(160deg, rgba(75,19,28,0.55), rgba(14,17,26,0.96)); }
   .side-result.police { border-color: rgba(124,192,255,0.55); background: linear-gradient(160deg, rgba(17,52,92,0.55), rgba(14,17,26,0.96)); }
   .side-result.win { border-color: var(--accent); box-shadow: 0 0 18px rgba(232,190,90,0.28); }
   .side-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .side-name { font-size: 16px; font-weight: 900; letter-spacing: 0.06em; }
-  .win-chip {
-    font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px;
-    background: linear-gradient(180deg, #f5d37a, #c7962c); color: #111;
-  }
-  .side-title { font-size: 18px; font-weight: 900; color: #ffe7a6; line-height: 1.25; }
+  .side-name { font-size: 15px; font-weight: 900; }
+  .win-chip { font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: linear-gradient(180deg, #f5d37a, #c7962c); color: #111; }
+  .side-title { font-size: 17px; font-weight: 900; color: #ffe7a6; line-height: 1.25; }
+  .side-score { font-size: 12.5px; font-weight: 800; color: var(--muted); }
   .side-result.police .side-title { color: #a9d6ff; }
   .treasure-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .t-card {
@@ -345,12 +348,12 @@
     background: #0d121d; border: 1.5px solid rgba(255,255,255,0.18);
   }
   .t-card.empty { opacity: 0.28; border-style: dashed; }
-  .t-card.diamond { background: linear-gradient(165deg, #4b1019, #1d070c); border-color: #ff8a96; box-shadow: 0 4px 12px rgba(220,63,70,0.28); }
-  .t-card.heart { background: linear-gradient(165deg, #5d1428, #240712); border-color: #ff9ec4; box-shadow: 0 4px 12px rgba(255,105,155,0.34); }
+  .t-card.diamond { background: linear-gradient(165deg, #4b1019, #1d070c); border-color: #ff8a96; }
+  .t-card.heart { background: linear-gradient(165deg, #5d1428, #240712); border-color: #ff9ec4; }
   .t-bg-shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
   .t-bg-diamond { width: 68%; aspect-ratio: 1 / 1; transform: rotate(45deg); border: 3px solid rgba(255, 138, 150, 0.55); border-radius: 5px; background: rgba(220, 63, 70, 0.16); }
   .t-bg-heart { font-size: 46px; line-height: 1; color: rgba(255, 135, 180, 0.36); transform: translateY(1px); }
-  .t-rank { position: relative; z-index: 2; font-size: 20px; font-weight: 900; color: #fff8e7; text-shadow: 0 2px 6px rgba(0,0,0,0.95); }
+  .t-rank { position: relative; z-index: 2; font-size: 20px; font-weight: 900; color: #fff8e7; }
   .t-corner { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900; color: rgba(255,235,238,0.85); z-index: 2; line-height: 1; }
   .result-epilogue { font-size: 13.5px; font-weight: 800; line-height: 1.5; color: #e8eef9; text-align: center; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.04); }
   .result-btn { padding: 13px 10px; font-size: 15px; font-weight: 900; border-radius: 12px; }
@@ -368,7 +371,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -396,7 +399,7 @@
     </div>
 
     <div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">
-      P2P同期・自動再接続・聞き込み証言・🚧封鎖UI搭載
+      お宝公開・裏ルート・潜伏時効・聞き込み証言搭載
     </div>
   </div>
 
@@ -460,8 +463,8 @@
     </div>
 
     <div class="loot-strip">
-      <div class="loot-badge" id="lootJoker">🃏奪取: なし</div>
-      <div class="loot-badge police" id="lootPolice">♠保護: なし</div>
+      <div class="loot-badge" id="lootJoker">🃏奪取: なし (0pt)</div>
+      <div class="loot-badge police" id="lootPolice">♠保護: なし (0pt)</div>
     </div>
 
     <div class="board-slot">
@@ -495,7 +498,7 @@
 </div>
 
 <div id="cutin" class="cutin">
-  <div id="cutinKicker" class="cutin-kicker">事件発生！</div>
+  <div id="cutinKicker" class="cutin-kicker"></div>
   <div id="cutinTitle" class="cutin-title"></div>
   <div id="cutinSub" class="cutin-sub"></div>
 </div>
@@ -503,7 +506,7 @@
 <div id="overlay" class="overlay">
   <div id="overlayIncident" class="incident-banner">事件発生！</div>
   <div id="overlayKeepout" class="keepout-tag">KEEP OUT!</div>
-  <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER思考中…</div>
+  <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER潜伏中…</div>
   <div id="overlaySub" style="font-size:13px;color:#ffd0d0;max-width:300px;">JOKERテーマ再生中（5秒）</div>
   <div id="overlayTimer" class="pill" style="font-size:13px;border-color:var(--crimson);">5</div>
 </div>
@@ -511,7 +514,7 @@
 <div id="tipModal" class="modal" onclick="closeModal('tipModal')">
   <div class="card modal-box" style="border-color:var(--accent);" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
-      <strong style="color:#ffe7a6;font-size:15px;">💡 作戦指南＆ストーリーメモ</strong>
+      <strong style="color:#ffe7a6;font-size:15px;">💡 作戦指南＆ルールメモ</strong>
       <button style="padding:4px 8px;font-size:12px;" onclick="closeModal('tipModal')">閉じる</button>
     </div>
     <div id="tipList"></div>
@@ -554,6 +557,7 @@
         <span id="jokerWinChip" class="win-chip hidden">WIN</span>
       </div>
       <div id="jokerTitle" class="side-title"></div>
+      <div id="jokerScore" class="side-score"></div>
       <div id="jokerCards" class="treasure-cards"></div>
     </div>
 
@@ -563,6 +567,7 @@
         <span id="policeWinChip" class="win-chip hidden">WIN</span>
       </div>
       <div id="policeTitle" class="side-title"></div>
+      <div id="policeScore" class="side-score"></div>
       <div id="policeCards" class="treasure-cards"></div>
     </div>
 
@@ -582,45 +587,71 @@ const ROWS = ['A', 'B', 'C', 'D'];
 const COLS_5 = ['1', '2', '3', '4', '5'];
 const ROWS_5 = ['A', 'B', 'C', 'D', 'E'];
 const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
+const TREASURE_POINTS = { '♦J': 1, '♦Q': 2, '♦K': 3, '♦A': 4, '♥': 5 };
 const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、こっちで捜査する', '了解、任せた！', '封鎖ラインを狭めよう', 'ラスト1手、ヤマを張れ！'];
+
+function calcScore(list) {
+  return (list || []).reduce((sum, code) => sum + (TREASURE_POINTS[code] || 0), 0);
+}
 
 const TURN_TIPS = {
   JOKER: {
-    1: 'ルートを決めよう…一度入った部屋は通れない。ダイヤカードを置いて行くのがJOKERの流儀だ。ST（♦1扱い）から刻め。',
-    2: '通過した部屋にはJOKER参上の♦2が残る。ダイヤカードを置いて行くのがJOKERの流儀だ。',
-    3: '痕跡は封鎖（🚧）されると壁になる。警察の照射エリアの端をかすめよう。',
-    4: 'お宝を奪うほど称号は跳ね上がるが、欲張りすぎると袋小路にハマるぞ。',
-    5: '折り返し地点。警察が「移動」を選んだ隙を突いて一気に距離を稼げ。',
-    6: '中盤戦。足跡の数字（ST＝♦1扱い）から逆算される前に動け。',
+    1: '『始動』さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ（ST＝♦1扱い）。',
+    2: '『ルート25』一筆書きの要領で11ターン逃げ切れば成功だ。縦横1マスずつしか移動出来ないぞ。',
+    3: '『怪盗』欲張るのはスマートじゃない…価値の高いものに絞るやり方もある（J:1 / Q:2 / K:3 / A:4 / ♥:5、8点以上で最高称号）。',
+    4: 'どこかの1部屋には警察を揺さぶる「裏ルート」が隠されている。踏んで初めて分かるぞ。',
+    5: '折り返し地点。お宝が消えれば警察も気づく。敢えて安いカードで誘う手もある。',
+    6: '行き止りには気をつけろ。不覚にも詰まったら…じっと耐える「潜伏（時効待ち）」だ。',
     7: '封鎖ラインが形になり始める。角部屋に入るなら出口を必ず確保しておけ。',
     8: 'ここから先は1手のミスが命取り。ダミーの匂いを残すように進路を折ろう。',
     9: '残りはわずか。警察の捜査範囲を肌で覚え、最短の逃げ道を選べ。',
     10: '前夜祭だ。追っ手の視界をすり抜け、最終ターンへ息を繋げ。',
-    11: 'ラストエスケープ！最後まで逃げ切れば、ルート25の伝説は君のものだ。'
+    11: 'ラストエスケープ！最後まで逃げ切れば、8点以上で「キングオブルート（King of Route）」だ。'
   },
   POLICE: {
-    1: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。残されたルートをたどれ。',
-    2: '痕跡を探して足取りを見極めろ。ST（♦1扱い）から続く番号が逃走ルートだ。',
-    3: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
-    4: 'お宝が消えていたら、JOKERはその部屋を通過した証拠。進行方向を読め。',
+    1: '『事件発生』犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。',
+    2: '痕跡（ST＝♦1扱い）から続く番号が逃走ルートだ。お宝が消えたらそこを通過した証拠になる。',
+    3: 'お宝は盤面で視認できる（J:1 / Q:2 / K:3 / A:4 / ♥:5）。高価値のカードを保護するのも手だ。',
+    4: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
     5: '中盤戦。追い込むなら「移動で先回り」か「捜査で確定」か、決断の時だ。',
     6: '協力捜査なら♠と♣で挟み撃ち。張り込み班と足取り班の連携を意識しよう。',
     7: '痕跡の数字は時間の矢印。古い番号を追いかけず、今の気配を刺せ。',
-    8: '包囲網を絞れ！JOKERの行き止まりを塞げば、捜査せずとも詰ませられる。',
+    8: '包囲網を絞れ！JOKERを袋小路で「潜伏」させたら、あとは部屋を刺すだけだ。',
     9: '残り3ターン。ヤマを張る勇気が必要になる局面だ。',
     10: '次が最終ターン。最後の1手まで諦めず、逃げ場を潰しきれ。',
     11: '最終捜査！サイレンを鳴らすのはお前たちだ。最後の包囲を完成させろ！'
   }
 };
 
-const JOKER_TITLES = {
-  arrest: ['駆け出しスリ', '夜道のコソ泥', '指名手配犯', '神出鬼没の怪盗', '伝説のファントム'],
-  escape: ['潜入ルーキー', '影渡りの泥棒', '月下の義賊', 'ルパンの系譜', 'ルート25の帝王']
-};
-const POLICE_TITLES = {
-  arrest: ['交番勤務の巡査', '機動捜査隊員', '特命捜査官', '警視庁・敏腕バディ', '警視総監・伝説の特務班'],
-  escape: ['夜回り当番', '振り出し捜査班', '手配書追跡係', '広域捜査の残党', '不屈の特命バディ']
-};
+function getJokerTitleByScore(score, winner) {
+  if (winner === 'JOKER') {
+    if (score >= 8) return 'キングオブルート (King of Route)';
+    if (score >= 6) return 'ルパンの系譜';
+    if (score >= 4) return '月下の義賊';
+    if (score >= 2) return '影渡りの泥棒';
+    return '潜入ルーキー';
+  }
+  if (score >= 8) return '御用・大怪盗（記録は不滅）';
+  if (score >= 6) return '神出鬼没の怪盗';
+  if (score >= 4) return '指名手配犯';
+  if (score >= 2) return '夜道のコソ泥';
+  return '駆け出しスリ';
+}
+
+function getPoliceTitleByScore(score, winner) {
+  if (winner === 'POLICE') {
+    if (score >= 8) return '警視総監・伝説の特務班';
+    if (score >= 6) return '警視庁・敏腕バディ';
+    if (score >= 4) return '特命捜査官';
+    if (score >= 2) return '機動捜査隊員';
+    return '交番勤務の巡査';
+  }
+  if (score >= 8) return '不屈の特命バディ';
+  if (score >= 6) return '広域捜査の残党';
+  if (score >= 4) return '手配書追跡係';
+  if (score >= 2) return '振り出し捜査班';
+  return '夜回り当番';
+}
 
 const BGM_PATTERNS = {
   JOKER: { stepSec: 0.24, hat: true, bassType: 'square', leadType: 'sine', bassVol: 0.024, leadVol: 0.026, cutoff: 1900, bass: [110,110,146.83,130.81,110,164.81,146.83,123.47, 110,110,146.83,130.81,164.81,146.83,130.81,98.0], lead: [440,0,523.25,587.33,0,659.25,587.33,493.88, 440,523.25,0,587.33,659.25,0,523.25,440] },
@@ -752,12 +783,12 @@ function applySnapshot(s) {
   if (!state || !s) return;
   state.turn = s.turn; state.phase = s.phase; state.jokerPos = s.jokerPos;
   state.visited = new Set(s.visited || []); state.traces = s.traces || {}; state.revealedTraces = new Set(s.revealedTraces || []);
+  state.treasures = s.treasures || {}; state.secretRouteKey = s.secretRouteKey || null; state.secretRouteUsed = !!s.secretRouteUsed;
   state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || [];
   state.area = s.area; state.buddyArea = s.buddyArea; state.searchedRooms = new Set(s.searchedRooms || []);
   state.policeStaleTurns = s.policeStaleTurns || 0; state.lastPoliceAreaKey = s.lastPoliceAreaKey || null;
-  state.missStreak = s.missStreak || 0;
-  syncBgmForTurn();
-  render();
+  state.missStreak = s.missStreak || 0; state.jokerHiding = !!s.jokerHiding;
+  syncBgmForTurn(); render();
 }
 function setupDataHandlers(conn) {
   dataConn = conn;
@@ -853,10 +884,11 @@ function syncSnapshotToPeer() {
     snapshot: {
       turn: state.turn, phase: state.phase, jokerPos: state.jokerPos,
       visited: [...state.visited], traces: state.traces, revealedTraces: [...state.revealedTraces],
+      treasures: state.treasures, secretRouteKey: state.secretRouteKey, secretRouteUsed: state.secretRouteUsed,
       jokerCollected: state.jokerCollected, policeProtected: state.policeProtected,
       area: state.area, buddyArea: state.buddyArea, searchedRooms: [...(state.searchedRooms || [])],
       policeStaleTurns: state.policeStaleTurns || 0, lastPoliceAreaKey: state.lastPoliceAreaKey || null,
-      missStreak: state.missStreak || 0
+      missStreak: state.missStreak || 0, jokerHiding: state.jokerHiding
     }
   });
 }
@@ -871,7 +903,6 @@ function renderRadioLog() { if (!state) return; document.getElementById('radioLo
 function buildRoads() { const svg = document.getElementById('roadLayer'); let h = ''; for (let i = 1; i <= 4; i++) { const p = i * 20; h += `<line x1="0" y1="${p}" x2="100" y2="${p}" stroke="var(--road)" stroke-width="1.8"/><line x1="${p}" y1="0" x2="${p}" y2="100" stroke="var(--road)" stroke-width="1.8"/>`; } svg.innerHTML = h; }
 function enqueue(items) { queue.push(...items); stepQueue(); }
 
-/* 捜査空振り時の「聞き込み情報（証言）」救済抽選 */
 function rollWitnessHint(searchedKey) {
   if (!state || !state.jokerPos) return null;
   state.missStreak = (state.missStreak || 0) + 1;
@@ -907,7 +938,6 @@ function rollWitnessHint(searchedKey) {
   return line;
 }
 
-/* すべての結果・メッセージは「▼ 次へ」を押すまで進行しない（フライング防止） */
 async function stepQueue() {
   if (busy) return;
   if (!queue.length) {
@@ -923,11 +953,11 @@ async function stepQueue() {
 
   if (it.type === 'CUTIN') {
     const el = document.getElementById('cutin');
-    document.getElementById('cutinKicker').textContent = it.kicker || '事件発生！';
+    document.getElementById('cutinKicker').textContent = it.kicker || '';
     document.getElementById('cutinTitle').textContent = it.title;
     document.getElementById('cutinSub').textContent = it.sub || '';
     el.classList.add('show');
-    await sleep(Math.max(5000, it.duration || 5000));
+    await sleep(Math.max(3000, it.duration || 4000));
     el.classList.remove('show');
     busy = false;
     stepQueue();
@@ -955,7 +985,7 @@ async function stepQueue() {
     ov.classList.remove('silence');
     document.getElementById('overlayKeepout').style.display = '';
     document.getElementById('overlayIncident').textContent = it.incident || '事件発生！';
-    document.getElementById('overlayTitle').textContent = it.title || 'JOKER思考中…';
+    document.getElementById('overlayTitle').textContent = it.title || 'JOKER潜伏中…';
     document.getElementById('overlaySub').textContent = it.sub || 'JOKERテーマ再生中（5秒）';
     ov.classList.add('show');
     for (let s = 5; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1000); }
@@ -1003,6 +1033,19 @@ function onNextClick() { if (busy || !currentQueueItem) return; seClick(); curre
 function updateNextButton() { const btn = document.getElementById('btnNext'); btn.disabled = busy || !currentQueueItem; btn.textContent = (!busy && currentQueueItem) ? '▼ 次へ' : '選択待ち'; }
 function syncBgmForTurn() { if (state.phase === 'ENDED') startBgm('ENDING'); else if (state.turn === 11) startBgm('LAST'); else startBgm(state.phase === 'JOKER' ? 'JOKER' : 'POLICE'); }
 
+function initBoardTreasuresAndSecret() {
+  const cells = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells.push(`${r},${c}`);
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+  state.treasures = {};
+  TREASURES_POOL.forEach((t, i) => state.treasures[cells[i]] = t);
+  state.secretRouteKey = cells[5]; // お宝とは別の空き1部屋に隠し「裏ルート」を配置
+  state.secretRouteUsed = false;
+}
+
 function startSingle(mode) { ensureAudio(); seClick(); startGame(mode); }
 function startGame(mode) {
   queue = []; currentQueueItem = null; pendingSnapshot = null; busy = false;
@@ -1010,34 +1053,53 @@ function startGame(mode) {
   state = {
     mode, humanRole, turn: 1, phase: 'JOKER', jokerPos: null,
     visited: new Set(), traces: {}, revealedTraces: new Set(), treasures: {},
+    secretRouteKey: null, secretRouteUsed: false, warpMode: false,
     jokerCollected: [], policeProtected: [], area: null, buddyArea: null,
     activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
     revealCell: null, sirenPlayed: false, shownTips: new Set(), searchedRooms: new Set(),
-    policeStaleTurns: 0, lastPoliceAreaKey: null, missStreak: 0,
+    policeStaleTurns: 0, lastPoliceAreaKey: null, missStreak: 0, jokerHiding: false,
     radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始']
   };
+  initBoardTreasuresAndSecret();
   viewRole = humanRole; initRadioPresets(); renderRadioLog(); buildRoads();
-  document.getElementById('screenTitle').classList.add('hidden'); document.getElementById('screenLobby').classList.add('hidden'); document.getElementById('screenGame').classList.remove('hidden');
-  document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE'); syncBgmForTurn();
+  document.getElementById('screenTitle').classList.add('hidden');
+  document.getElementById('screenLobby').classList.add('hidden');
+  document.getElementById('screenGame').classList.remove('hidden');
+  document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE');
+  syncBgmForTurn();
+
   if (mode === 'CPU_JOKER') {
     const seq = [
-      { type: 'CUTIN', kicker: '事件発生！', title: '始動', sub: 'ルートを決めよう…', duration: 5000 },
-      { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう…一度入った部屋は通れない。ダイヤカードを置いて行くのがJOKERの流儀だ。' }
+      { type: 'CUTIN', kicker: 'JOKERサイド', title: '始動', sub: 'さぁ…ルートを決めよう', duration: 3500 },
+      { type: 'MSG', speaker: 'JOKER', text: 'さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ。' }
     ];
-    pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
+    pushTurnTipQueue(seq, 'JOKER');
+    enqueue(seq);
   } else {
     const seq = [
       { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
-      { type: 'CUTIN', kicker: '事件発生！', title: '始動', sub: 'ダイヤカードを置いて行くのがJOKERの流儀だ', duration: 5000 },
+      { type: 'CUTIN', kicker: '捜査本部', title: '始動', sub: '犯人はダイヤのカードを残して逃走…JOKERだ！', duration: 3500 },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
-      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。初期エリアを配置せよ。' }
+      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。' }
     ];
-    pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
+    pushTurnTipQueue(seq, 'POLICE');
+    enqueue(seq);
   }
 }
 
-function placeTreasuresRandomly() { const cells = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (`${r},${c}` !== state.jokerPos) cells.push(`${r},${c}`); for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; } TREASURES_POOL.forEach((t, i) => state.treasures[cells[i]] = t); }
-function canJokerEnter(key) { if (state.revealedTraces.has(key) || state.visited.has(key)) return false; return !state.jokerPos ? state.turn === 1 : isAdj(state.jokerPos, key); }
+function canJokerEnter(key) {
+  if (state.revealedTraces.has(key) || state.visited.has(key)) return false;
+  if (state.warpMode) return true;
+  return !state.jokerPos ? state.turn === 1 : isAdj(state.jokerPos, key);
+}
+function getJokerLegalMoves() {
+  const list = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const k = `${r},${c}`;
+    if (canJokerEnter(k)) list.push(k);
+  }
+  return list;
+}
 function getActiveBuddyPos() { return (isCoop() && state.activeBuddy === 'CLUB') ? state.buddyArea : state.area; }
 function setActiveBuddyPos(pos) { if (isCoop() && state.activeBuddy === 'CLUB') state.buddyArea = pos; else state.area = pos; }
 
@@ -1046,33 +1108,76 @@ function recordJokerTraceOnMove(prevPos) {
   if (!state.traces[prevPos]) state.traces[prevPos] = String(state.turn);
 }
 
+function triggerJokerHidingOrWait() {
+  if (busy || currentQueueItem || state.phase !== 'JOKER' || viewRole !== 'JOKER') return;
+  seClick();
+  state.jokerHiding = true;
+  const seq = [
+    { type: 'MSG', speaker: 'JOKER', text: 'これ以上行き場がない…ちっ！かくれんぼかよ…（時効まで潜伏する）' }
+  ];
+  if (state.mode === 'CPU_JOKER') {
+    seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
+    seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
+    seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
+  }
+  syncSnapshotToPeer();
+  enqueue(seq);
+}
+
 function onRoomClick(r, c) {
-  if (busy || currentQueueItem || state.phase === 'ENDED') return; const key = `${r},${c}`;
+  if (busy || currentQueueItem || state.phase === 'ENDED') return;
+  const key = `${r},${c}`;
+
   if (state.phase === 'JOKER' && viewRole === 'JOKER') {
-    if (!canJokerEnter(key)) return; seClick(); const isFirst = !state.jokerPos;
+    if (!canJokerEnter(key)) return;
+    seClick();
+    const isFirst = !state.jokerPos;
     const prevPos = state.jokerPos;
+    const wasWarp = state.warpMode;
+    state.warpMode = false;
+
     if (isFirst) {
-      state.jokerPos = key; state.visited.add(key); state.traces[key] = 'ST'; placeTreasuresRandomly();
+      state.jokerPos = key; state.visited.add(key); state.traces[key] = 'ST';
     } else {
       recordJokerTraceOnMove(prevPos);
       state.jokerPos = key; state.visited.add(key);
     }
-    const t = state.treasures[key]; if (t) { state.jokerCollected.push(t); delete state.treasures[key]; }
-    const traceLabel = isFirst ? 'ST（♦1扱い）' : (state.turn <= 10 ? `♦${state.turn}` : '最終');
+
+    const t = state.treasures[key];
+    if (t) { state.jokerCollected.push(t); delete state.treasures[key]; }
+
+    // 隠し「裏ルート」踏破チェック
+    const hitSecret = !state.secretRouteUsed && key === state.secretRouteKey;
+    if (hitSecret) {
+      state.secretRouteUsed = true;
+      state.warpMode = true;
+      enqueue([
+        { type: 'FLIP_REVEAL', key, icon: '🌀', se: 'treasure', smoke: true, speaker: 'JOKER', text: '見つけたぞ！隠し「裏ルート」発動！封鎖されていない空き部屋へ奇襲移動できる！' },
+        { type: 'FLIP_END', key }
+      ]);
+      syncSnapshotToPeer();
+      return;
+    }
+
+    const traceLabel = isFirst ? 'ST（♦1扱い）' : (wasWarp ? '裏ルート奇襲' : (state.turn <= 10 ? `♦${state.turn}` : '最終'));
     const seq = [
-      { type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！${traceLabel}を刻んだ。` : `潜伏完了（${traceLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
+      { type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${TREASURE_POINTS[t]}点）${traceLabel}を刻んだ。` : `潜伏完了（${traceLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
       { type: 'FLIP_END', key }
     ];
-    if (isFirst) seq.push({ type: 'MSG', speaker: 'JOKER', text: 'ST（♦1扱い）を置いた。次の移動先から♦2を刻み、ルートを紡ぐ。' });
     if (state.mode === 'CPU_JOKER') {
       seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = state.turn === 1 ? 'PLACE_AREA' : 'CHOOSE'; syncBgmForTurn(); } });
-      seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 5000 });
+      seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
       seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
     }
-    syncSnapshotToPeer(); enqueue(seq); return;
+    syncSnapshotToPeer();
+    enqueue(seq);
+    return;
   }
+
   if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
-    const pos = getActiveBuddyPos(); if (!pos || !areaRooms(pos).includes(key) || state.revealedTraces.has(key)) return; seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
+    const pos = getActiveBuddyPos();
+    if (!pos || !areaRooms(pos).includes(key) || state.revealedTraces.has(key)) return;
+    seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
     if (key === state.jokerPos) {
       enqueue([
         { type: 'FLIP_REVEAL', key, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査本部', text: 'JOKERを逮捕！包囲網が完璧にハマった！' },
@@ -1083,7 +1188,7 @@ function onRoomClick(r, c) {
     const t = state.treasures[key];
     if (t) {
       state.policeProtected.push(t); delete state.treasures[key]; state.missStreak = 0;
-      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！` }, { type: 'FLIP_END', key }]);
+      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key }]);
     } else if (state.traces[key]) {
       const mark = state.traces[key] === 'ST' ? 'ST（♦1扱い）' : `♦${state.traces[key]}`;
       state.revealedTraces.add(key); state.missStreak = 0;
@@ -1091,10 +1196,7 @@ function onRoomClick(r, c) {
     } else {
       const hint = rollWitnessHint(key);
       if (hint) {
-        enqueue([
-          { type: 'FLIP_REVEAL', key, icon: '👁', se: 'witness', speaker: '聞き込み', witness: true, text: hint },
-          { type: 'FLIP_END', key }
-        ]);
+        enqueue([{ type: 'FLIP_REVEAL', key, icon: '👁', se: 'witness', speaker: '聞き込み', witness: true, text: hint }, { type: 'FLIP_END', key }]);
       } else {
         enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。だが、まだ匂いは消えていない。' }, { type: 'FLIP_END', key }]);
       }
@@ -1102,49 +1204,76 @@ function onRoomClick(r, c) {
     syncSnapshotToPeer();
   }
 }
+
 function onAreaClick(r, c) {
   if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return;
-  if (state.policeStep === 'PLACE_AREA') { seClick(); if (!state.area) { state.area = { r, c }; if (isCoop()) { state.activeBuddy = 'CLUB'; enqueue([{ type: 'MSG', speaker: '♣', text: `♠は${areaCode(r,c)}。♣の初期エリアを選ぼう。` }]); } else { state.policeStep = 'SEARCH'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}を照射！4部屋から1つ捜査しよう。` }]); } } else if (isCoop() && !state.buddyArea) { state.buddyArea = { r, c }; state.activeBuddy = 'SPADE'; state.policeStep = 'CHOOSE'; enqueue([{ type: 'MSG', speaker: '♠♣', text: '展開完了！張り込みと足取りで連携しよう。' }]); } }
-  else if (state.policeStep === 'MOVE') { const cur = getActiveBuddyPos(); if (!cur || !isAreaAdj(cur, { r, c })) return; seClick(); setActiveBuddyPos({ r, c }); state.policeActionUsed = true; state.policeStep = 'DONE'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}へ移動完了。終了を押して次へ進もう。` }]); }
+  if (state.policeStep === 'PLACE_AREA') {
+    seClick();
+    if (!state.area) {
+      state.area = { r, c };
+      if (isCoop()) { state.activeBuddy = 'CLUB'; enqueue([{ type: 'MSG', speaker: '♣', text: `♠は${areaCode(r,c)}。♣の初期エリアを選ぼう。` }]); }
+      else { state.policeStep = 'SEARCH'; enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}を照射！4部屋から1つ捜査しよう。` }]); }
+    } else if (isCoop() && !state.buddyArea) {
+      state.buddyArea = { r, c }; state.activeBuddy = 'SPADE'; state.policeStep = 'CHOOSE';
+      enqueue([{ type: 'MSG', speaker: '♠♣', text: '展開完了！張り込みと足取りで連携しよう。' }]);
+    }
+  } else if (state.policeStep === 'MOVE') {
+    const cur = getActiveBuddyPos(); if (!cur || !isAreaAdj(cur, { r, c })) return;
+    seClick(); setActiveBuddyPos({ r, c }); state.policeActionUsed = true; state.policeStep = 'DONE';
+    enqueue([{ type: 'MSG', speaker: '捜査本部', text: `${areaCode(r,c)}へ移動完了。終了を押して次へ進もう。` }]);
+  }
   syncSnapshotToPeer();
 }
+
 function setPoliceCmd(cmd) {
-  if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return; seClick();
+  if (busy || currentQueueItem || state.phase !== 'POLICE' || viewRole !== 'POLICE') return;
+  seClick();
   if (cmd === 'END') {
     if (state.turn >= 11) {
       enqueue([
         { type: 'MSG', speaker: '捜査本部', text: 'くそっ…最後まで追い込めなかったか。赤色灯の向こうへJOKERが消えていく…！' },
-        { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 5000 },
+        { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 3500 },
         { type: 'RUN', fn: () => finishGame('JOKER') }
       ]);
       return;
     }
     state.turn += 1; state.phase = 'JOKER'; const isLast = state.turn === 11;
     if (state.mode !== 'CPU_JOKER') {
-      viewRole = 'POLICE'; const seq = [{ type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct }];
+      viewRole = 'POLICE';
+      const seq = [{ type: 'KEEP_OUT', incident: isLast ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct }];
       if (isLast) seq.push({ type: 'SILENCE_LAST' });
-      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ', duration: 5000 }, { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
-      pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
+      seq.push(
+        { type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ', duration: 3000 },
+        { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } }
+      );
+      pushTurnTipQueue(seq, 'POLICE');
+      enqueue(seq);
     } else {
-      viewRole = 'JOKER'; const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn();
-      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！', duration: 5000 });
-      pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
+      viewRole = 'JOKER';
+      const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn();
+      seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！', duration: 3000 });
+      pushTurnTipQueue(seq, 'JOKER');
+      enqueue(seq);
     }
     return;
   }
   state.policeStep = cmd; render();
 }
+
 function cpuJokerAct() {
   if (!state.jokerPos) {
     const s = `${Math.floor(Math.random()*5)},${Math.floor(Math.random()*5)}`;
-    state.jokerPos = s; state.visited.add(s); state.traces[s] = 'ST'; placeTreasuresRandomly();
+    state.jokerPos = s; state.visited.add(s); state.traces[s] = 'ST';
     if (state.treasures[s]) { state.jokerCollected.push(state.treasures[s]); delete state.treasures[s]; }
     return;
   }
-  const [r,c] = state.jokerPos.split(',').map(Number);
-  const cand = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([nr,nc])=>nr>=0&&nr<5&&nc>=0&&nc<5).map(([nr,nc])=>`${nr},${nc}`).filter(canJokerEnter);
-  if (!cand.length) { finishGame('POLICE'); return; }
-  const next = cand[Math.floor(Math.random()*cand.length)];
+  const cand = getJokerLegalMoves();
+  if (!cand.length) {
+    // 行き止まり＝潜伏（時効待ち）モードへ移行
+    state.jokerHiding = true;
+    return;
+  }
+  const next = cand[Math.floor(Math.random() * cand.length)];
   recordJokerTraceOnMove(state.jokerPos);
   state.jokerPos = next; state.visited.add(next);
   if (state.treasures[next]) { state.jokerCollected.push(state.treasures[next]); delete state.treasures[next]; }
@@ -1190,24 +1319,26 @@ function cpuPoliceAct() {
     return;
   }
   const t = state.treasures[target];
-  if (t) { state.policeProtected.push(t); delete state.treasures[target]; state.policeStaleTurns = 0; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！` }, { type: 'FLIP_END', key: target }); }
+  if (t) { state.policeProtected.push(t); delete state.treasures[target]; state.policeStaleTurns = 0; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key: target }); }
   else if (state.traces[target]) {
     const mark = state.traces[target] === 'ST' ? 'ST（♦1扱い）' : `♦${state.traces[target]}`;
     state.revealedTraces.add(target); state.policeStaleTurns = 0;
     seq.push({ type: 'FLIP_REVEAL', key: target, icon: state.traces[target] === 'ST' ? 'ST' : `♦${state.traces[target]}`, se: 'trace_joker', speaker: '捜査無線', text: `くっ、痕跡 ${mark} が封鎖（🚧）された！` }, { type: 'FLIP_END', key: target });
+  } else {
+    state.policeStaleTurns = (state.policeStaleTurns || 0) + 1;
+    seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。次の手を模索中…' }, { type: 'FLIP_END', key: target });
   }
-  else { state.policeStaleTurns = (state.policeStaleTurns || 0) + 1; seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。次の手を模索中…' }, { type: 'FLIP_END', key: target }); }
   if (state.turn >= 11) {
     seq.push(
       { type: 'MSG', speaker: '捜査無線', text: '時間切れだ…！JOKERを追い込めず、闇のルートへ逃げ切られた！' },
-      { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 5000 },
+      { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 3500 },
       { type: 'RUN', fn: () => finishGame('JOKER') }
     );
     enqueue(seq); return;
   }
   state.turn += 1; state.phase = 'JOKER'; viewRole = 'JOKER';
   if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' }); else seq.push({ type: 'RUN', fn: syncBgmForTurn });
-  seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: 'ルートを決めよう…', duration: 5000 });
+  seq.push({ type: 'CUTIN', kicker: state.turn === 11 ? 'FINAL' : `TURN ${state.turn}`, title: state.turn === 11 ? 'ラストエスケープ' : 'JOKERサイド', sub: 'ルートを決めよう…', duration: 3000 });
   pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
 }
 
@@ -1230,58 +1361,91 @@ function renderTreasureCardGrid(containerId, items) {
 
 function finishGame(winner) {
   state.phase = 'ENDED';
-  const jDia = state.jokerCollected.filter(t => t.startsWith('♦')).length, pDia = state.policeProtected.filter(t => t.startsWith('♦')).length, mode = winner === 'POLICE' ? 'arrest' : 'escape';
-  const jTitle = JOKER_TITLES[mode][Math.min(4, jDia)] + (state.jokerCollected.includes('♥') ? '／♥泥棒' : '');
-  const pTitle = POLICE_TITLES[mode][Math.min(4, pDia)] + (state.policeProtected.includes('♥') ? '／♥警護' : '');
+  const jScore = calcScore(state.jokerCollected);
+  const pScore = calcScore(state.policeProtected);
+  const jTitle = getJokerTitleByScore(jScore, winner) + (state.jokerCollected.includes('♥') ? ' ／ ハート泥棒 (Heart Thief)' : '');
+  const pTitle = getPoliceTitleByScore(pScore, winner) + (state.policeProtected.includes('♥') ? ' ／ ♥警護' : '');
+
   document.getElementById('winnerText').textContent = winner === 'POLICE' ? '警察勝利 — 逮捕＆連行完了' : 'JOKER勝利 — 逃げ切り達成';
   document.getElementById('jokerTitle').textContent = jTitle;
   document.getElementById('policeTitle').textContent = pTitle;
+  document.getElementById('jokerScore').textContent = `獲得スコア：${jScore}点（記録保持・減点なし）`;
+  document.getElementById('policeScore').textContent = `保護スコア：${pScore}点`;
   document.getElementById('jokerResultCard').classList.toggle('win', winner === 'JOKER');
   document.getElementById('policeResultCard').classList.toggle('win', winner === 'POLICE');
   document.getElementById('jokerWinChip').classList.toggle('hidden', winner !== 'JOKER');
   document.getElementById('policeWinChip').classList.toggle('hidden', winner !== 'POLICE');
   renderTreasureCardGrid('jokerCards', state.jokerCollected);
   renderTreasureCardGrid('policeCards', state.policeProtected);
+
   const line = state.humanRole === 'JOKER'
-    ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…『${jTitle}』も包囲網には抗えなかった。`)
+    ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…だが奪った${jScore}点の記録は消えない。`)
     : (winner === 'POLICE' ? `逮捕完了！『${pTitle}』の連携がJOKERを裁いた。` : `追い込めず…『${pTitle}』として悔しさを胸に次なる夜へ。`);
   document.getElementById('resultEpilogue').textContent = line;
   enqueue([
     { type: 'MSG', speaker: '決着', text: line },
-    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ', duration: 5000 },
+    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ', duration: 3500 },
     { type: 'RUN', fn: () => { if (winner === 'JOKER') seJokerFinish(); startBgm('ENDING'); openModal('resultModal'); } }
   ]);
 }
+
 function renderTraceBadge(traceVal, isLocked) {
   return `<div class="diamond-wrap"><div class="diamond-shape ${isLocked ? 'found' : ''}"><span class="diamond-num">${traceVal || '×'}</span></div></div>${isLocked ? '<span class="lock-tag">🚧</span>' : ''}`;
 }
+
 function render() {
   if (!state) return;
-  document.getElementById('turnNum').textContent = `${state.turn} / 11`; document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join(' ') || 'なし'}`; document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join(' ') || 'なし'}`;
-  const rp = document.getElementById('reversePanel'); rp.className = `reverse-panel ${state.phase === 'JOKER' ? 'joker' : 'police'}`; document.getElementById('reverseSide').textContent = state.phase === 'JOKER' ? 'JOKERサイド' : (isCoop() ? '協力捜査♠♣' : '警察サイド');
-  const activePos = getActiveBuddyPos(), enc = new Set([...areaRooms(state.area), ...(isCoop() ? areaRooms(state.buddyArea) : [])]); const grid = document.getElementById('gridRooms'); grid.innerHTML = '';
+  const jScore = calcScore(state.jokerCollected);
+  const pScore = calcScore(state.policeProtected);
+  document.getElementById('turnNum').textContent = `${state.turn} / 11`;
+  document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join('') || 'なし'} (${jScore}pt)`;
+  document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join('') || 'なし'} (${pScore}pt)`;
+
+  const rp = document.getElementById('reversePanel');
+  rp.className = `reverse-panel ${state.phase === 'JOKER' ? 'joker' : 'police'}`;
+  document.getElementById('reverseSide').textContent = state.phase === 'JOKER' ? 'JOKERサイド' : (isCoop() ? '協力捜査♠♣' : '警察サイド');
+
+  const activePos = getActiveBuddyPos();
+  const enc = new Set([...areaRooms(state.area), ...(isCoop() ? areaRooms(state.buddyArea) : [])]);
+  const grid = document.getElementById('gridRooms');
+  grid.innerHTML = '';
+
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
-    const key = `${r},${c}`, div = document.createElement('div'); div.className = 'room'; const isLocked = state.revealedTraces.has(key), isVisited = state.visited.has(key);
-    if (viewRole === 'JOKER' && isVisited) div.classList.add('visited'); if (enc.has(key)) div.classList.add('lit'); if (isLocked) div.classList.add('locked');
+    const key = `${r},${c}`, div = document.createElement('div'); div.className = 'room';
+    const isLocked = state.revealedTraces.has(key), isVisited = state.visited.has(key);
+    if (viewRole === 'JOKER' && isVisited) div.classList.add('visited');
+    if (enc.has(key)) div.classList.add('lit');
+    if (isLocked) div.classList.add('locked');
     if (state.revealCell && state.revealCell.key === key && state.revealCell.patrol) div.classList.add('patrol-flash');
     if (state.revealCell && state.revealCell.key === key && state.revealCell.smoke) div.classList.add('smoke-flash');
-    if (!busy && !currentQueueItem && state.phase === 'JOKER' && viewRole === 'JOKER' && canJokerEnter(key)) div.classList.add('selectable');
+
+    const canEnter = !busy && !currentQueueItem && state.phase === 'JOKER' && viewRole === 'JOKER' && canJokerEnter(key);
+    if (canEnter) div.classList.add(state.warpMode ? 'warpable' : 'selectable');
     if (!busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key) && !isLocked) div.classList.add('explorable');
+
     const coord = document.createElement('span'); coord.className = 'coord-tag'; coord.textContent = `${ROWS_5[r]}${COLS_5[c]}`; div.appendChild(coord);
     const inner = document.createElement('div'); inner.className = 'room-content';
+
     if (state.revealCell && state.revealCell.key === key) {
       inner.innerHTML = state.revealCell.icon === 'ST'
         ? renderTraceBadge('ST', false)
         : `<div class="reveal-icon">${state.revealCell.icon}</div>`;
-    } else if (viewRole === 'JOKER') {
-      if (state.jokerPos === key) inner.innerHTML = `<div class="joker-icon">🃏</div>`;
-      else if (state.traces[key]) inner.innerHTML = renderTraceBadge(state.traces[key], isLocked);
-      else if (isLocked) inner.innerHTML = `<div class="reveal-icon">🚧</div>`;
+    } else if (viewRole === 'JOKER' && state.jokerPos === key) {
+      inner.innerHTML = `<div class="joker-icon">🃏</div>`;
+    } else if (viewRole === 'JOKER' && state.traces[key]) {
+      inner.innerHTML = renderTraceBadge(state.traces[key], isLocked);
     } else if (isLocked) {
       inner.innerHTML = renderTraceBadge(state.traces[key], true);
+    } else if (state.treasures[key]) {
+      // お宝配置公開（視認可能）
+      const t = state.treasures[key];
+      inner.innerHTML = `<span class="treasure-pill ${t === '♥' ? 'heart' : ''}">${t}</span>`;
     }
-    div.appendChild(inner); div.onclick = () => onRoomClick(r, c); grid.appendChild(div);
+    div.appendChild(inner);
+    div.onclick = () => onRoomClick(r, c);
+    grid.appendChild(div);
   }
+
   const layer = document.getElementById('areaLayer');
   layer.innerHTML = '';
   layer.classList.toggle('hidden', viewRole !== 'POLICE');
@@ -1305,11 +1469,33 @@ function render() {
       layer.appendChild(btn);
     }
   }
+
   const btns = document.getElementById('actionButtons'); btns.innerHTML = '';
-  if (state.phase === 'JOKER') { const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '移動先を選択'; btns.appendChild(w); }
-  else if (state.policeStep === 'PLACE_AREA') { const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '初期エリア選択'; btns.appendChild(w); }
-  else {
-    if (isCoop()) { const bBuddy = document.createElement('button'); bBuddy.className = state.activeBuddy === 'CLUB' ? 'club' : 'blue'; bBuddy.textContent = state.activeBuddy === 'CLUB' ? '♣足取り' : '♠張込'; bBuddy.disabled = busy || !!currentQueueItem || state.policeActionUsed; bBuddy.onclick = () => { state.activeBuddy = state.activeBuddy === 'SPADE' ? 'CLUB' : 'SPADE'; render(); }; btns.appendChild(bBuddy); }
+  if (state.phase === 'JOKER') {
+    const legal = getJokerLegalMoves();
+    if (!busy && !currentQueueItem && state.jokerPos && legal.length === 0) {
+      const bHide = document.createElement('button');
+      bHide.className = 'danger';
+      bHide.textContent = '🤫 潜伏する（時効待ち）';
+      bHide.onclick = triggerJokerHidingOrWait;
+      btns.appendChild(bHide);
+    } else {
+      const w = document.createElement('div');
+      w.className = 'cmd-wait';
+      w.textContent = state.warpMode ? '🌀裏ルート：ワープ先を選択' : '移動先を選択';
+      btns.appendChild(w);
+    }
+  } else if (state.policeStep === 'PLACE_AREA') {
+    const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '初期エリア選択'; btns.appendChild(w);
+  } else {
+    if (isCoop()) {
+      const bBuddy = document.createElement('button');
+      bBuddy.className = state.activeBuddy === 'CLUB' ? 'club' : 'blue';
+      bBuddy.textContent = state.activeBuddy === 'CLUB' ? '♣足取り' : '♠張込';
+      bBuddy.disabled = busy || !!currentQueueItem || state.policeActionUsed;
+      bBuddy.onclick = () => { state.activeBuddy = state.activeBuddy === 'SPADE' ? 'CLUB' : 'SPADE'; render(); };
+      btns.appendChild(bBuddy);
+    }
     const bMove = document.createElement('button');
     bMove.className = `move-btn ${state.policeStep === 'MOVE' ? 'active-cmd' : ''}`;
     bMove.textContent = '🚨移動';
@@ -1329,7 +1515,8 @@ function render() {
     bEnd.onclick = () => setPoliceCmd('END');
     btns.append(bMove, bSearch, bEnd);
   }
-  updateNextButton(); document.getElementById('logList').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+  updateNextButton();
+  document.getElementById('logList').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
 }
 initSessionFromUrl();
 </script>
