@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25 Ver.2.1</title>
+<title>奪還と逃走！ルート25 Ver.2.2</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -95,7 +95,7 @@
   .invite-row { display: flex; gap: 6px; }
   .invite-row input { flex: 1; background: #090c14; color: #ffe7a6; border: 1px solid var(--accent); border-radius: 8px; padding: 7px 8px; font-size: 12px; }
 
-  /* 上段HUD（コンパクト化で盤面を拡大） */
+  /* 上段HUD */
   .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; align-items: stretch; }
   .hud-title { display: flex; flex-direction: column; justify-content: center; padding: 3px 8px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
   .hud-title .sub { font-size: 9.5px; color: #ff7b82; letter-spacing: 0.05em; white-space: nowrap; font-weight: 900; }
@@ -117,7 +117,7 @@
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
-  /* 盤面（拡大版） */
+  /* 盤面 */
   .board-slot {
     display: flex; align-items: center; justify-content: center;
     height: 100%; min-height: 0; contain: layout size;
@@ -293,7 +293,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2.1）</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2.2）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -500,7 +500,7 @@
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
   peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
-  storageKey: 'route25_peer_session_v2_1'
+  storageKey: 'route25_peer_session_v2_2'
 };
 const JOKER_TAUNT = 'ふっ…見つけたか、だがそこにはもういないぜ？';
 
@@ -515,7 +515,7 @@ function calcScore(list) { return (list || []).reduce((sum, code) => sum + (TREA
 
 const TURN_TIPS = {
   JOKER: {
-    1: '『始動』さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ（ST→2→3…と刻む）。',
+    1: '『始動』さぁ…ルートを決めよう。スタート地点はST固定、そこから2→3→4…とダイヤカードを刻んでいけ。',
     2: '『ルート25』一筆書きの要領で11ターン逃げ切れば成功だ。縦横1マスずつしか移動出来ないぞ。',
     3: '『怪盗』欲張るのはスマートじゃない…価値の高いものに絞るやり方もある（J:1 / Q:2 / K:3 / A:4 / ♥:5、8点以上で最高称号）。',
     4: 'どこかの1部屋には警察を揺さぶる「裏ルート」が隠されている。踏んで初めて分かるぞ。',
@@ -662,8 +662,8 @@ function startBgm(mode) {
   }, 30);
 }
 
-/* --- PeerJS 通信 --- */
-let lobbyMode = 'VS', hostRole = 'JOKER', peer = null, dataConn = null, peerConnected = false;
+/* --- PeerJS 通信（チェック＆修正済み） --- */
+let lobbyMode = 'VS', hostRole = 'JOKER', peer = null, dataConn = null, peerConnected = false, peerConnecting = false;
 let netSession = { roomId: '', playerId: '', mode: 'VS', role: 'JOKER', seq: 0 };
 let pendingPeerQueue = [], pendingSnapshot = null, reconnectTimer = null, reconnectAttempts = 0, lastPeerMode = null, lastPeerTargetId = null;
 
@@ -672,8 +672,16 @@ function initSessionFromUrl() {
   const params = new URLSearchParams(location.search); const saved = JSON.parse(localStorage.getItem(PEER_CONFIG.storageKey) || 'null');
   const room = params.get('room') || (saved && saved.roomId);
   if (room) {
-    netSession = { roomId: room, playerId: (saved && saved.roomId === room && saved.playerId) ? saved.playerId : `P-${Math.random().toString(36).slice(2,7).toUpperCase()}`, mode: params.get('mode') || (saved && saved.mode) || 'VS', role: params.get('role') || (saved && saved.role) || 'JOKER', seq: (saved && saved.seq) || 0 };
-    saveSession(); document.getElementById('rejoinBanner').classList.remove('hidden'); document.getElementById('rejoinText').textContent = `ルーム ${netSession.roomId}（${netSession.mode} / ${netSession.role}）に再接続可能`;
+    netSession = {
+      roomId: room,
+      playerId: (saved && saved.roomId === room && saved.playerId) ? saved.playerId : `P-${Math.random().toString(36).slice(2,7).toUpperCase()}`,
+      mode: params.get('mode') || (saved && saved.mode) || 'VS',
+      role: params.get('role') || (saved && saved.role) || 'JOKER',
+      seq: (saved && saved.seq) || 0
+    };
+    saveSession();
+    document.getElementById('rejoinBanner').classList.remove('hidden');
+    document.getElementById('rejoinText').textContent = `ルーム ${netSession.roomId}（${netSession.mode} / ${netSession.role}）に再接続可能`;
     if (params.get('room')) { lobbyMode = netSession.mode; document.getElementById('manualRoomInput').value = room; }
   }
 }
@@ -691,12 +699,28 @@ function openLobby(mode) { ensureAudio(); seClick(); lobbyMode = mode; document.
 function backToTitle() { document.getElementById('screenLobby').classList.add('hidden'); document.getElementById('screenTitle').classList.remove('hidden'); }
 function setHostRole(role) { hostRole = role; document.getElementById('btnRoleJoker').className = role === 'JOKER' ? 'danger' : ''; document.getElementById('btnRolePolice').className = role === 'POLICE' ? 'blue' : ''; }
 function buildInviteUrl() { const guestRole = lobbyMode === 'COOP' ? 'BUDDY' : (hostRole === 'JOKER' ? 'POLICE' : 'JOKER'); const u = new URL(location.href); u.searchParams.set('room', netSession.roomId); u.searchParams.set('mode', lobbyMode); u.searchParams.set('role', guestRole); return u.toString(); }
-function resetPeer(cancelReconnect = true) { if (cancelReconnect && reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; } peerConnected = false; if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; } if (peer) { try { peer.destroy(); } catch (e) {} peer = null; } }
-function flushPeerQueue() { if (!dataConn || !peerConnected || !pendingPeerQueue.length) return; const batch = pendingPeerQueue.splice(0, pendingPeerQueue.length); for (const payload of batch) { try { dataConn.send(payload); } catch (e) { pendingPeerQueue.unshift(payload); break; } } }
+function resetPeer(cancelReconnect = true) {
+  if (cancelReconnect && reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  peerConnected = false; peerConnecting = false;
+  if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+}
+function flushPeerQueue() {
+  if (!dataConn || !peerConnected || !pendingPeerQueue.length) return;
+  const batch = pendingPeerQueue.splice(0, pendingPeerQueue.length);
+  for (const payload of batch) { try { dataConn.send(payload); } catch (e) { pendingPeerQueue.unshift(payload); break; } }
+}
 function scheduleReconnect() {
-  if (reconnectTimer || !netSession.roomId || reconnectAttempts >= 3) return; reconnectAttempts += 1; const delay = reconnectAttempts * 1800;
-  setNetBadge('wait', `再接続${reconnectAttempts}/3`); document.getElementById('netStatus').textContent = `切断検知：${Math.round(delay / 1000)}秒後に自動再接続を試行します…`;
-  reconnectTimer = setTimeout(() => { reconnectTimer = null; if (lastPeerMode === 'GUEST' && lastPeerTargetId) joinPeerGuestRoom(lastPeerTargetId, true); else if (lastPeerMode === 'HOST') createPeerHostRoom(netSession.roomId, true); }, delay);
+  if (reconnectTimer || peerConnected || peerConnecting || !netSession.roomId || reconnectAttempts >= 3) return;
+  reconnectAttempts += 1; const delay = reconnectAttempts * 1800;
+  setNetBadge('wait', `再接続${reconnectAttempts}/3`);
+  document.getElementById('netStatus').textContent = `切断検知：${Math.round(delay / 1000)}秒後に自動再接続を試行します…`;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (peerConnected) return;
+    if (lastPeerMode === 'GUEST' && lastPeerTargetId) joinPeerGuestRoom(lastPeerTargetId, true);
+    else if (lastPeerMode === 'HOST') createPeerHostRoom(netSession.roomId, true);
+  }, delay);
 }
 function applySnapshot(s) {
   if (!state || !s) return;
@@ -710,43 +734,63 @@ function applySnapshot(s) {
   syncBgmForTurn(); render();
 }
 function setupDataHandlers(conn) {
+  if (dataConn && dataConn !== conn) { try { dataConn.close(); } catch (e) {} }
   dataConn = conn;
-  conn.on('open', () => { peerConnected = true; reconnectAttempts = 0; setNetBadge('live', 'P2P接続済'); document.getElementById('netStatus').textContent = `P2P接続完了！ルーム ${netSession.roomId}`; conn.send({ type: 'HELLO', playerId: netSession.playerId, role: netSession.role, seq: netSession.seq }); flushPeerQueue(); if (state) syncSnapshotToPeer(); });
+  conn.on('open', () => {
+    peerConnected = true; peerConnecting = false; reconnectAttempts = 0;
+    setNetBadge('live', 'P2P接続済');
+    document.getElementById('netStatus').textContent = `P2P接続完了！ルーム ${netSession.roomId}`;
+    conn.send({ type: 'HELLO', playerId: netSession.playerId, role: netSession.role, seq: netSession.seq });
+    flushPeerQueue();
+    if (state) syncSnapshotToPeer();
+  });
   conn.on('data', (msg) => {
     if (!msg || typeof msg !== 'object') return;
     if (msg.seq) { netSession.seq = Math.max(netSession.seq, msg.seq); saveSession(); }
-    if (msg.type === 'RADIO' && state) { state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' }); renderRadioLog(); setMessage(`無線 ${msg.from || '相手'}`, msg.text || '', false); }
-    else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
+    if (msg.type === 'HELLO' && state) {
+      syncSnapshotToPeer();
+    } else if (msg.type === 'RADIO' && state) {
+      state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' });
+      renderRadioLog(); setMessage(`無線 ${msg.from || '相手'}`, msg.text || '', false);
+    } else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
       if (busy || currentQueueItem || queue.length) { pendingSnapshot = msg.snapshot; return; }
       applySnapshot(msg.snapshot);
     }
   });
-  conn.on('error', () => { peerConnected = false; setNetBadge('wait', '再試行中'); scheduleReconnect(); });
-  conn.on('close', () => { peerConnected = false; setNetBadge('', '切断'); document.getElementById('netStatus').textContent = 'P2P切断（ID保持済み・自動再接続待機）'; scheduleReconnect(); });
+  conn.on('error', () => { peerConnected = false; peerConnecting = false; setNetBadge('wait', '再試行中'); scheduleReconnect(); });
+  conn.on('close', () => { peerConnected = false; peerConnecting = false; setNetBadge('', '切断'); document.getElementById('netStatus').textContent = 'P2P切断（ID保持済み・自動再接続待機）'; scheduleReconnect(); });
 }
-function sendPeerData(payload) { if (!netSession.roomId) return; netSession.seq += 1; saveSession(); const packet = { ...payload, seq: netSession.seq }; if (!dataConn || !peerConnected) { pendingPeerQueue.push(packet); if (pendingPeerQueue.length > 20) pendingPeerQueue.shift(); return; } try { dataConn.send(packet); } catch (e) { pendingPeerQueue.push(packet); } }
+function sendPeerData(payload) {
+  if (!netSession.roomId) return;
+  netSession.seq += 1; saveSession();
+  const packet = { ...payload, seq: netSession.seq };
+  if (!dataConn || !peerConnected) { pendingPeerQueue.push(packet); if (pendingPeerQueue.length > 20) pendingPeerQueue.shift(); return; }
+  try { dataConn.send(packet); } catch (e) { pendingPeerQueue.push(packet); }
+}
 function createPeerHostRoom(fixedRoomId = null, isAutoReconnect = false) {
-  if (!isAutoReconnect) seClick(); resetPeer(!isAutoReconnect); lastPeerMode = 'HOST';
+  if (!isAutoReconnect) { seClick(); reconnectAttempts = 0; }
+  resetPeer(!isAutoReconnect); lastPeerMode = 'HOST'; peerConnecting = true;
   const roomId = fixedRoomId || ('R25-' + Math.random().toString(36).slice(2, 6).toUpperCase());
   netSession = { roomId, playerId: netSession.playerId || ('H-' + Math.random().toString(36).slice(2, 6).toUpperCase()), mode: lobbyMode, role: lobbyMode === 'COOP' ? 'HOST_SPADE' : hostRole, seq: netSession.seq || 0 };
   saveSession(); document.getElementById('inviteArea').classList.remove('hidden'); document.getElementById('inviteUrl').value = buildInviteUrl(); document.getElementById('roomMeta').textContent = `ID: ${roomId} ／ Peerサーバー登録中…`; setNetBadge('wait', '待機中');
-  if (typeof Peer === 'undefined') { document.getElementById('netStatus').textContent = 'PeerJS読込失敗（ローカル進行可）'; return; }
+  if (typeof Peer === 'undefined') { peerConnecting = false; document.getElementById('netStatus').textContent = 'PeerJS読込失敗（ローカル進行可）'; return; }
   peer = new Peer(roomId, PEER_CONFIG.peerOptions);
-  peer.on('open', (id) => { reconnectAttempts = 0; document.getElementById('roomMeta').textContent = `ID: ${id} ／ ゲスト入室待ち`; document.getElementById('netStatus').textContent = 'ホスト待機中（招待URLを送信してください）'; });
+  peer.on('open', (id) => { peerConnecting = false; reconnectAttempts = 0; document.getElementById('roomMeta').textContent = `ID: ${id} ／ ゲスト入室待ち`; document.getElementById('netStatus').textContent = 'ホスト待機中（招待URLを送信してください）'; });
   peer.on('connection', (conn) => setupDataHandlers(conn));
-  peer.on('disconnected', () => { peerConnected = false; try { peer.reconnect(); } catch (e) { scheduleReconnect(); } });
-  peer.on('error', (err) => { document.getElementById('netStatus').textContent = `Peer通知: ${err.type || '接続待機'}（ローカル進行可）`; if (err.type === 'network' || err.type === 'server-error') scheduleReconnect(); });
+  peer.on('disconnected', () => { peerConnected = false; peerConnecting = false; try { peer.reconnect(); } catch (e) { scheduleReconnect(); } });
+  peer.on('error', (err) => { peerConnecting = false; document.getElementById('netStatus').textContent = `Peer通知: ${err.type || '接続待機'}（ローカル進行可）`; if (err.type === 'network' || err.type === 'server-error') scheduleReconnect(); });
 }
 function joinPeerGuestRoom(overrideRoomId = null, isAutoReconnect = false) {
   const rid = (overrideRoomId || document.getElementById('manualRoomInput').value || '').trim().toUpperCase(); if (!rid) return;
-  if (!isAutoReconnect) seClick(); resetPeer(!isAutoReconnect); lastPeerMode = 'GUEST'; lastPeerTargetId = rid;
+  if (!isAutoReconnect) { seClick(); reconnectAttempts = 0; }
+  resetPeer(!isAutoReconnect); lastPeerMode = 'GUEST'; lastPeerTargetId = rid; peerConnecting = true;
   netSession.roomId = rid; netSession.mode = lobbyMode; if (!netSession.playerId) netSession.playerId = 'G-' + Math.random().toString(36).slice(2, 6).toUpperCase();
   saveSession(); setNetBadge('wait', '接続中'); document.getElementById('netStatus').textContent = `ホスト ${rid} へ接続中…`;
-  if (typeof Peer === 'undefined') return;
+  if (typeof Peer === 'undefined') { peerConnecting = false; return; }
   peer = new Peer(PEER_CONFIG.peerOptions);
-  peer.on('open', () => { reconnectAttempts = 0; const conn = peer.connect(rid, { reliable: true }); setupDataHandlers(conn); });
-  peer.on('disconnected', () => { peerConnected = false; try { peer.reconnect(); } catch (e) { scheduleReconnect(); } });
-  peer.on('error', (err) => { document.getElementById('netStatus').textContent = `再接続待機: ${err.type || 'ID確認'}（ID保持済み）`; if (err.type === 'network' || err.type === 'peer-unavailable') scheduleReconnect(); });
+  peer.on('open', () => { const conn = peer.connect(rid, { reliable: true }); setupDataHandlers(conn); });
+  peer.on('disconnected', () => { peerConnected = false; peerConnecting = false; try { peer.reconnect(); } catch (e) { scheduleReconnect(); } });
+  peer.on('error', (err) => { peerConnecting = false; document.getElementById('netStatus').textContent = `再接続待機: ${err.type || 'ID確認'}（ID保持済み）`; if (err.type === 'network' || err.type === 'peer-unavailable') scheduleReconnect(); });
 }
 async function copyInviteUrl() { const inp = document.getElementById('inviteUrl'); seClick(); try { await navigator.clipboard.writeText(inp.value); document.getElementById('roomMeta').textContent = '招待URLをコピーしました！友達に送信してください。'; } catch (e) { inp.select(); document.getElementById('roomMeta').textContent = 'URLを選択しました。長押しまたはCtrl+Cでコピーしてください。'; } }
 function resolveNetStartMode() {
@@ -954,7 +998,7 @@ function startGame(mode) {
   if (mode === 'CPU_JOKER') {
     const seq = [
       { type: 'CUTIN', kicker: 'JOKERサイド', title: '始動', sub: 'さぁ…ルートを決めよう', duration: 3500 },
-      { type: 'MSG', speaker: 'JOKER', text: 'さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ。' }
+      { type: 'MSG', speaker: 'JOKER', text: 'さぁ…ルートを決めよう。スタート地点はST固定、そこから2→3→4…とダイヤカードを刻む。' }
     ];
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
@@ -981,10 +1025,15 @@ function getJokerLegalMoves() {
 function getActiveBuddyPos() { return (isCoop() && state.activeBuddy === 'CLUB') ? state.buddyArea : state.area; }
 function setActiveBuddyPos(pos) { if (isCoop() && state.activeBuddy === 'CLUB') state.buddyArea = pos; else state.area = pos; }
 
-function stampJokerTraceOnLeave(prevPos) {
-  if (!prevPos || state.traces[prevPos]) return;
-  if (state.stepCount === 1) state.traces[prevPos] = 'ST';
-  else if (state.stepCount >= 2 && state.stepCount <= 10) state.traces[prevPos] = String(state.stepCount);
+function stampJokerTraceOnArrive(pos, isFirst) {
+  if (!pos) return;
+  if (isFirst) {
+    state.traces[pos] = 'ST';
+    return;
+  }
+  if (!state.traces[pos] && state.stepCount >= 2 && state.stepCount <= 10) {
+    state.traces[pos] = String(state.stepCount);
+  }
 }
 
 function triggerJokerHidingOrWait() {
@@ -1006,13 +1055,13 @@ function onRoomClick(r, c) {
   if (state.phase === 'JOKER' && viewRole === 'JOKER') {
     if (!canJokerEnter(key)) return;
     seClick();
-    const prevPos = state.jokerPos;
+    const isFirst = !state.jokerPos;
     const wasWarp = state.warpMode;
     state.warpMode = false;
     state.stepCount += 1;
 
-    if (prevPos) stampJokerTraceOnLeave(prevPos);
     state.jokerPos = key; state.visited.add(key);
+    stampJokerTraceOnArrive(key, isFirst);
 
     const t = state.treasures[key];
     if (t) { state.jokerCollected.push(t); delete state.treasures[key]; }
@@ -1021,15 +1070,15 @@ function onRoomClick(r, c) {
     if (hitSecret) {
       state.secretRouteUsed = true; state.warpMode = true;
       enqueue([
-        { type: 'FLIP_REVEAL', key, icon: '🌀', se: 'treasure', smoke: true, speaker: 'JOKER', text: '見つけたぞ！隠し「裏ルート」発動！封鎖されていない空き部屋へ奇襲移動できる！' },
+        { type: 'FLIP_REVEAL', key, icon: '🌀', se: 'treasure', smoke: true, speaker: 'JOKER', text: '見つけたぞ！隠し「裏ルート」発動！空き部屋へ奇襲移動できる！' },
         { type: 'FLIP_END', key }
       ]);
       syncSnapshotToPeer(); return;
     }
 
-    const markLabel = state.stepCount === 1 ? 'ST' : (wasWarp ? '裏ルート奇襲' : (state.stepCount <= 10 ? `♦${state.stepCount}` : '最終着地'));
+    const markLabel = isFirst ? 'ST' : (wasWarp ? '裏ルート奇襲' : (state.stepCount <= 10 ? `♦${state.stepCount}` : '最終着地'));
     const seq = [
-      { type: 'FLIP_REVEAL', key, icon: t || (state.stepCount === 1 ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${TREASURE_POINTS[t]}点）次へ繋がる${markLabel}だ。` : `潜伏完了（${markLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
+      { type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${TREASURE_POINTS[t]}点）この地点に${markLabel}を刻んだ。` : `潜伏完了（${markLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
       { type: 'FLIP_END', key }
     ];
     if (state.mode === 'CPU_JOKER') {
@@ -1126,16 +1175,16 @@ function cpuJokerAct() {
   if (!state.jokerPos) {
     const s = `${Math.floor(Math.random()*5)},${Math.floor(Math.random()*5)}`;
     state.stepCount = 1; state.jokerPos = s; state.visited.add(s);
+    stampJokerTraceOnArrive(s, true);
     if (state.treasures[s]) { state.jokerCollected.push(state.treasures[s]); delete state.treasures[s]; }
     return;
   }
   const cand = getJokerLegalMoves();
   if (!cand.length) { state.jokerHiding = true; return; }
-  const prevPos = state.jokerPos;
   const next = cand[Math.floor(Math.random() * cand.length)];
   state.stepCount += 1;
-  stampJokerTraceOnLeave(prevPos);
   state.jokerPos = next; state.visited.add(next);
+  stampJokerTraceOnArrive(next, false);
   if (state.treasures[next]) { state.jokerCollected.push(state.treasures[next]); delete state.treasures[next]; }
 }
 
