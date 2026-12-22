@@ -29,7 +29,7 @@
   }
   .app {
     width: 100%; max-width: 440px; height: 100dvh; padding: 7px;
-    display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; overflow: hidden;
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; overflow: hidden;
   }
   .card {
     background: rgba(16, 22, 34, 0.96); border: 1px solid var(--line);
@@ -151,10 +151,21 @@
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
-  .board-slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  /* マップのカクつき防止：スロット高さを固定し、盤面はcontainで安定描画 */
+  .board-slot {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; height: 100%; overflow: hidden;
+    contain: layout size;
+  }
   .board-wrap {
-    position: relative; width: min(100%, calc(100dvh - 294px)); aspect-ratio: 1 / 1;
+    position: relative;
+    width: min(100%, 100%);
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
     background: #0c1018; border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
+    contain: layout style;
+    transform: translateZ(0);
   }
   .grid-rooms {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
@@ -212,28 +223,30 @@
   .area-node {
     position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
     width: clamp(38px, 11vw, 48px); height: clamp(38px, 11vw, 48px);
-    border-radius: 999px; border: 2px solid rgba(148, 163, 184, 0.75); background: rgba(12, 18, 30, 0.72); color: #e2e8f0;
+    border-radius: 999px; border: 2px solid rgba(148, 163, 184, 0.72); background: rgba(12, 18, 30, 0.68); color: #e2e8f0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
   }
   .area-node .sym { font-size: 16px; font-weight: 900; line-height: 1; }
   .area-node .code { font-size: 8.5px; font-weight: 800; line-height: 1; margin-top: 1px; }
-  .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.88); cursor: pointer; }
+  .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.86); cursor: pointer; }
   .area-node.current { background: var(--spade); border-color: #fff; color: #061221; }
   .area-node.current.club-node { background: var(--club); color: #062016; }
-  .area-node.dim { opacity: 0.35; }
+  .area-node.dim { opacity: 0.34; }
   .club-mini {
     position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px;
     background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
   }
 
-  .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
+  .bottom-dock { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
   .msg-panel {
     background: #0d111a; border: 2px solid #5a6d94; border-radius: 13px;
-    padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; min-height: 98px;
+    padding: 9px 12px; display: flex; flex-direction: column; gap: 5px;
+    height: 122px; overflow-y: auto; contain: layout style;
   }
   .msg-speaker { font-size: 14.5px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; }
-  .msg-text { font-size: 16.5px; font-weight: 900; line-height: 1.48; color: #fff; min-height: 52px; display: flex; align-items: center; }
+  .msg-speaker.witness { color: #9ff0cf; }
+  .msg-text { font-size: 16px; font-weight: 900; line-height: 1.44; color: #fff; display: flex; align-items: center; }
   .msg-panel button { padding: 5px 9px; font-size: 12.5px; }
   .cmd-bar { display: flex; align-items: center; gap: 7px; }
   .cmd-slots { display: flex; flex: 1; gap: 7px; align-items: center; }
@@ -360,7 +373,7 @@
     </div>
 
     <div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">
-      P2P同期・自動再接続・高精細BGM・🚧封鎖UI搭載
+      P2P同期・自動再接続・聞き込み証言・🚧封鎖UI搭載
     </div>
   </div>
 
@@ -467,7 +480,7 @@
 <div id="overlay" class="overlay">
   <div id="overlayIncident" class="incident-banner">事件発生</div>
   <div id="overlayKeepout" class="keepout-tag">KEEP OUT!</div>
-  <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER思考中…</div>
+  <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER先行犯行中…</div>
   <div id="overlaySub" style="font-size:13px;color:#ffd0d0;max-width:300px;">JOKERテーマ再生中（5秒）</div>
   <div id="overlayTimer" class="pill" style="font-size:13px;border-color:var(--crimson);">5</div>
 </div>
@@ -565,7 +578,7 @@ const TURN_TIPS = {
   POLICE: {
     1: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。残されたルートをたどって包囲網を敷け。',
     2: '痕跡を探して足取りを見極めろ。ST（♦1扱い）から続く番号が逃走ルートだ。',
-    3: '空振りも情報だ。4部屋のうち「どこにいなかったか」をメモするように追え。',
+    3: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
     4: 'お宝が消えていたら、JOKERはその部屋を通過した証拠。進行方向を読め。',
     5: '中盤戦。追い込むなら「移動で先回り」か「捜査で確定」か、決断の時だ。',
     6: '協力捜査なら♠と♣で挟み撃ち。張り込み班と足取り班の連携を意識しよう。',
@@ -646,6 +659,7 @@ function seFlip() { playTone(260, 0.08, 'triangle', 0.048); playTone(400, 0.07, 
 function seTreasure() { [587.33,739.99,880,1174.66].forEach((f,i)=>playTone(f,0.22,'sine',0.058,i*0.07)); }
 function seTracePolice() { playTone(740, 0.09, 'sine', 0.055, 0); playTone(987.77, 0.16, 'triangle', 0.06, 0.08); }
 function seTraceJoker() { playTone(392, 0.11, 'square', 0.032, 0); playTone(311.13, 0.16, 'sawtooth', 0.035, 0.09); }
+function seWitness() { playTone(660, 0.08, 'sine', 0.045, 0); playTone(880, 0.14, 'sine', 0.045, 0.09); }
 function seMiss() { playTone(240, 0.14, 'sine', 0.038); }
 function seAlarm() { playTone(185, 0.18, 'sawtooth', 0.045, 0); playTone(146, 0.18, 'sawtooth', 0.045, 0.24); }
 function seSirenFinish() {
@@ -718,6 +732,7 @@ function applySnapshot(s) {
   state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || [];
   state.area = s.area; state.buddyArea = s.buddyArea; state.searchedRooms = new Set(s.searchedRooms || []);
   state.policeStaleTurns = s.policeStaleTurns || 0; state.lastPoliceAreaKey = s.lastPoliceAreaKey || null;
+  state.missStreak = s.missStreak || 0;
   syncBgmForTurn();
   render();
 }
@@ -727,7 +742,7 @@ function setupDataHandlers(conn) {
   conn.on('data', (msg) => {
     if (!msg || typeof msg !== 'object') return;
     if (msg.seq) { netSession.seq = Math.max(netSession.seq, msg.seq); saveSession(); }
-    if (msg.type === 'RADIO' && state) { state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' }); renderRadioLog(); document.getElementById('msgSpeaker').textContent = `無線 ${msg.from || '相手'}`; document.getElementById('msgText').textContent = msg.text || ''; }
+    if (msg.type === 'RADIO' && state) { state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' }); renderRadioLog(); setMessage('無線', msg.text || '', false); }
     else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
       if (busy || currentQueueItem || queue.length) { pendingSnapshot = msg.snapshot; return; }
       applySnapshot(msg.snapshot);
@@ -781,6 +796,13 @@ function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function isCoop() { return state && state.mode === 'COOP_POLICE'; }
 
+function setMessage(speaker, text, isWitness = false) {
+  const sp = document.getElementById('msgSpeaker');
+  sp.textContent = speaker;
+  sp.classList.toggle('witness', !!isWitness);
+  document.getElementById('msgText').textContent = text;
+}
+
 function openTipModal() {
   if (!state) return; seClick();
   const side = state.humanRole === 'JOKER' ? 'JOKER' : 'POLICE';
@@ -810,7 +832,8 @@ function syncSnapshotToPeer() {
       visited: [...state.visited], traces: state.traces, revealedTraces: [...state.revealedTraces],
       jokerCollected: state.jokerCollected, policeProtected: state.policeProtected,
       area: state.area, buddyArea: state.buddyArea, searchedRooms: [...(state.searchedRooms || [])],
-      policeStaleTurns: state.policeStaleTurns || 0, lastPoliceAreaKey: state.lastPoliceAreaKey || null
+      policeStaleTurns: state.policeStaleTurns || 0, lastPoliceAreaKey: state.lastPoliceAreaKey || null,
+      missStreak: state.missStreak || 0
     }
   });
 }
@@ -818,12 +841,48 @@ function initRadioPresets() { const wrap = document.getElementById('radioPresets
 function sendRadioMessage(text) {
   const clean = (text || '').trim().slice(0, 40); if (!clean || !state) return; seClick(); const from = state.activeBuddy === 'CLUB' ? '♣' : '♠';
   state.radioMessages.unshift({ from, turn: state.turn, text: clean }); renderRadioLog();
-  document.getElementById('msgSpeaker').textContent = `無線 ${from}`; document.getElementById('msgText').textContent = clean; sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean });
+  setMessage(`無線 ${from}`, clean, false); sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean });
 }
 function sendRadioInput() { const inp = document.getElementById('radioInput'); sendRadioMessage(inp.value); inp.value = ''; }
 function renderRadioLog() { if (!state) return; document.getElementById('radioLog').innerHTML = state.radioMessages.map(m => `<div class="radio-msg"><strong>${m.from}</strong> (T${m.turn})：${m.text}</div>`).join(''); }
 function buildRoads() { const svg = document.getElementById('roadLayer'); let h = ''; for (let i = 1; i <= 4; i++) { const p = i * 20; h += `<line x1="0" y1="${p}" x2="100" y2="${p}" stroke="var(--road)" stroke-width="1.8"/><line x1="${p}" y1="0" x2="${p}" y2="100" stroke="var(--road)" stroke-width="1.8"/>`; } svg.innerHTML = h; }
 function enqueue(items) { queue.push(...items); stepQueue(); }
+
+/* 捜査空振り時の「聞き込み情報（証言）」救済抽選 */
+function rollWitnessHint(searchedKey) {
+  if (!state || !state.jokerPos) return null;
+  state.missStreak = (state.missStreak || 0) + 1;
+  const chance = state.missStreak >= 3 ? 0.85 : state.missStreak === 2 ? 0.5 : 0.28;
+  if (Math.random() > chance) return null;
+
+  state.missStreak = 0;
+  const [jr, jc] = state.jokerPos.split(',').map(Number);
+  const roll = Math.random();
+  let line = '';
+  if (roll < 0.45) {
+    const candidates = [];
+    for (let r = Math.max(0, jr - 1); r <= Math.min(3, jr); r++) {
+      for (let c = Math.max(0, jc - 1); c <= Math.min(3, jc); c++) candidates.push({ r, c });
+    }
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    line = `「${areaCode(pick.r, pick.c)}周辺で黒いコートの男を見た…」という目撃証言が入った。`;
+  } else if (roll < 0.8) {
+    line = Math.random() < 0.5
+      ? `${ROWS_5[jr]}筋の通りで不審な足音が響いたらしい。急行せよ。`
+      : `${COLS_5[jc]}列目の路地裏へダイヤの輝きが消えたとの証言だ。`;
+  } else {
+    const [sr, sc] = searchedKey.split(',').map(Number);
+    const ns = jr < sr ? '北' : jr > sr ? '南' : '同緯度';
+    const ew = jc < sc ? '西' : jc > sc ? '東' : '同経度';
+    line = `この地点から見て「${ns}・${ew}」方面へ抜ける気配がある。`;
+  }
+  state.logs.unshift(`T${state.turn} [聞き込み] ${line}`);
+  if (isCoop()) {
+    state.radioMessages.unshift({ from: '聞き込み', turn: state.turn, text: line });
+    renderRadioLog();
+  }
+  return line;
+}
 
 async function stepQueue() {
   if (busy) return;
@@ -836,8 +895,7 @@ async function stepQueue() {
   busy = true;
   currentQueueItem = queue.shift();
   const it = currentQueueItem;
-  if (it.speaker) document.getElementById('msgSpeaker').textContent = it.speaker;
-  if (it.text) document.getElementById('msgText').textContent = it.text;
+  if (it.speaker || it.text) setMessage(it.speaker || 'SYSTEM', it.text || '', !!it.witness);
 
   if (it.type === 'CUTIN') {
     const el = document.getElementById('cutin');
@@ -890,6 +948,7 @@ async function stepQueue() {
     else if (it.se === 'treasure') seTreasure();
     else if (it.se === 'trace_police') seTracePolice();
     else if (it.se === 'trace_joker') seTraceJoker();
+    else if (it.se === 'witness') seWitness();
     else seMiss();
     render();
     busy = false;
@@ -930,7 +989,7 @@ function startGame(mode) {
     jokerCollected: [], policeProtected: [], area: null, buddyArea: null,
     activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
     revealCell: null, sirenPlayed: false, shownTips: new Set(), searchedRooms: new Set(),
-    policeStaleTurns: 0, lastPoliceAreaKey: null,
+    policeStaleTurns: 0, lastPoliceAreaKey: null, missStreak: 0,
     radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始']
   };
   viewRole = humanRole; initRadioPresets(); renderRadioLog(); buildRoads();
@@ -938,13 +997,13 @@ function startGame(mode) {
   document.getElementById('btnRadio').classList.toggle('hidden', mode !== 'COOP_POLICE'); syncBgmForTurn();
   if (mode === 'CPU_JOKER') {
     const seq = [
-      { type: 'CUTIN', kicker: 'ACT 01', title: 'ルート25', sub: 'ルートを決めよう…' },
+      { type: 'CUTIN', kicker: 'ACT 01', title: 'ルート25', sub: '雨の夜、ダイヤの予告状が舞う' },
       { type: 'MSG', speaker: 'JOKER', text: 'ルートを決めよう…一度入った部屋は通れない。ダイヤカードを置いて行くのがJOKERの流儀だ。' }
     ];
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
-      { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER先行犯行中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
+      { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER先行犯行中…', sub: 'ダイヤのカードが置かれた（5秒）', onDone: cpuJokerAct },
       { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！' },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
       { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。初期エリアを配置せよ。' }
@@ -998,13 +1057,24 @@ function onRoomClick(r, c) {
       return;
     }
     const t = state.treasures[key];
-    if (t) { state.policeProtected.push(t); delete state.treasures[key]; enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！` }, { type: 'FLIP_END', key }]); }
-    else if (state.traces[key]) {
+    if (t) {
+      state.policeProtected.push(t); delete state.treasures[key]; state.missStreak = 0;
+      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！` }, { type: 'FLIP_END', key }]);
+    } else if (state.traces[key]) {
       const mark = state.traces[key] === 'ST' ? 'ST（♦1扱い）' : `♦${state.traces[key]}`;
-      state.revealedTraces.add(key);
+      state.revealedTraces.add(key); state.missStreak = 0;
       enqueue([{ type: 'FLIP_REVEAL', key, icon: state.traces[key] === 'ST' ? 'ST' : `♦${state.traces[key]}`, se: 'trace_police', speaker: '捜査本部', text: `手がかり確保！痕跡 ${mark} を封鎖（🚧）した。` }, { type: 'FLIP_END', key }]);
+    } else {
+      const hint = rollWitnessHint(key);
+      if (hint) {
+        enqueue([
+          { type: 'FLIP_REVEAL', key, icon: '👁', se: 'witness', speaker: '聞き込み', witness: true, text: hint },
+          { type: 'FLIP_END', key }
+        ]);
+      } else {
+        enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。だが、まだ匂いは消えていない。' }, { type: 'FLIP_END', key }]);
+      }
     }
-    else enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。' }, { type: 'FLIP_END', key }]);
     syncSnapshotToPeer();
   }
 }
