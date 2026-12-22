@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25 Ver.2</title>
+<title>奪還と逃走！ルート25 Ver.2.1</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -28,12 +28,12 @@
     display: flex; justify-content: center;
   }
   .app {
-    width: 100%; max-width: 440px; height: 100dvh; padding: 7px;
-    display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; overflow: hidden;
+    width: 100%; max-width: 480px; height: 100dvh; padding: 4px;
+    display: grid; grid-template-rows: auto auto 1fr auto; gap: 4px; overflow: hidden;
   }
   .card {
     background: rgba(16, 22, 34, 0.96); border: 1px solid var(--line);
-    border-radius: 12px; padding: 8px 10px;
+    border-radius: 11px; padding: 6px 9px;
   }
   .row { display: flex; align-items: center; }
   .between { display: flex; align-items: center; justify-content: space-between; }
@@ -50,7 +50,7 @@
   .net-badge.wait { border-color: var(--accent); color: #ffe7a6; }
   button {
     background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 10px; padding: 7px 9px; font-size: 13px; font-weight: 800; cursor: pointer;
+    border-radius: 9px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
   }
   button.primary { background: linear-gradient(180deg, #f5d37a, #c7962c); color: #111; border-color: #ffe8a3; }
   button.blue { background: var(--spade); color: #061221; border-color: #8cc8ff; }
@@ -64,7 +64,7 @@
   button.active-cmd { outline: 3px solid #ffe7a6; transform: translateY(-1px); }
   button.next-btn {
     background: linear-gradient(180deg, #f3d078, #c99b37);
-    color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 14px; height: 48px; white-space: nowrap; font-size: 14.5px;
+    color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 13px; height: 44px; white-space: nowrap; font-size: 14px;
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 
@@ -79,117 +79,81 @@
     border: 2px solid rgba(232,190,90,0.78);
     box-shadow: inset 0 0 54px rgba(0,0,0,0.94), 0 12px 32px rgba(0,0,0,0.7);
   }
-  .poster-top {
-    border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
-    padding: 14px 8px; background: rgba(6,8,13,0.82); text-align: center;
-  }
-  .poster-kicker {
-    font-size: clamp(20px, 5.8vw, 28px); font-weight: 900; letter-spacing: 0.22em;
-    color: #ff7a82; text-shadow: 0 2px 16px rgba(220,63,70,0.9); white-space: nowrap;
-  }
-  .poster-hero {
-    font-size: clamp(54px, 16vw, 78px); font-weight: 900; letter-spacing: 0.06em; line-height: 1.02;
-    margin-top: 4px;
-    background: linear-gradient(180deg, #ffffff 0%, #f7dc8a 52%, #b6821c 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.98)); white-space: nowrap;
-  }
+  .poster-top { border-top: 3px solid var(--accent); border-bottom: 3px solid var(--accent); padding: 14px 8px; background: rgba(6,8,13,0.82); text-align: center; }
+  .poster-kicker { font-size: clamp(20px, 5.8vw, 28px); font-weight: 900; letter-spacing: 0.22em; color: #ff7a82; text-shadow: 0 2px 16px rgba(220,63,70,0.9); white-space: nowrap; }
+  .poster-hero { font-size: clamp(54px, 16vw, 78px); font-weight: 900; letter-spacing: 0.06em; line-height: 1.02; margin-top: 4px; background: linear-gradient(180deg, #ffffff 0%, #f7dc8a 52%, #b6821c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.98)); white-space: nowrap; }
   .poster-suits { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font-size: 24px; }
-  .poster-credit {
-    margin-top: 10px; padding: 8px 8px; border-radius: 8px;
-    background: rgba(232,190,90,0.16); border: 1px solid rgba(232,190,90,0.58);
-    font-size: clamp(12.5px, 3.5vw, 15.5px); font-weight: 900; letter-spacing: 0.08em; color: #ffefb8;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .poster-credit { margin-top: 10px; padding: 8px 8px; border-radius: 8px; background: rgba(232,190,90,0.16); border: 1px solid rgba(232,190,90,0.58); font-size: clamp(12.5px, 3.5vw, 15.5px); font-weight: 900; letter-spacing: 0.08em; color: #ffefb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mode-group { display: flex; flex-direction: column; gap: 6px; }
   .mode-label { font-size: 13px; font-weight: 900; color: var(--accent); letter-spacing: 0.12em; white-space: nowrap; }
   .mode-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .mode-grid-2 button { padding: 12px 8px; font-size: 13.5px; font-weight: 900; border-radius: 11px; white-space: nowrap; }
-  .rejoin-banner {
-    background: #1a2438; border: 1.5px solid var(--accent); border-radius: 10px;
-    padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
-  }
+  .rejoin-banner { background: #1a2438; border: 1.5px solid var(--accent); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 
   .lobby-screen { grid-row: 1 / -1; height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: hidden; }
-  .lobby-box {
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px;
-  }
+  .lobby-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
   .invite-row { display: flex; gap: 6px; }
-  .invite-row input {
-    flex: 1; background: #090c14; color: #ffe7a6; border: 1px solid var(--accent);
-    border-radius: 8px; padding: 7px 8px; font-size: 12px;
-  }
+  .invite-row input { flex: 1; background: #090c14; color: #ffe7a6; border: 1px solid var(--accent); border-radius: 8px; padding: 7px 8px; font-size: 12px; }
 
-  /* 上段HUD */
-  .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
-  .hud-title {
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 5px 9px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line);
-  }
-  .hud-title .sub { font-size: 10px; color: #ff7b82; letter-spacing: 0.06em; white-space: nowrap; font-weight: 900; }
-  .hud-title .main { font-size: 17px; font-weight: 900; white-space: nowrap; line-height: 1.15; }
-  .hud-turn {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 4px 10px; border-radius: 11px; background: #0d121c; border: 1.5px solid var(--accent);
-  }
-  .hud-turn .kana { font-size: 11.5px; font-weight: 900; letter-spacing: 0.16em; color: var(--accent); white-space: nowrap; }
-  .hud-turn .num { font-size: 23px; font-weight: 900; line-height: 1.08; white-space: nowrap; }
-  .reverse-panel {
-    min-width: 122px; border-radius: 11px; padding: 5px 9px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    border: 2px solid #fff;
-  }
+  /* 上段HUD（コンパクト化で盤面を拡大） */
+  .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; align-items: stretch; }
+  .hud-title { display: flex; flex-direction: column; justify-content: center; padding: 3px 8px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+  .hud-title .sub { font-size: 9.5px; color: #ff7b82; letter-spacing: 0.05em; white-space: nowrap; font-weight: 900; }
+  .hud-title .main { font-size: 15.5px; font-weight: 900; white-space: nowrap; line-height: 1.1; }
+  .hud-turn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 10px; background: #0d121c; border: 1.5px solid var(--accent); }
+  .hud-turn .kana { font-size: 10.5px; font-weight: 900; letter-spacing: 0.14em; color: var(--accent); white-space: nowrap; }
+  .hud-turn .num { font-size: 20px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
+  .reverse-panel { min-width: 112px; border-radius: 10px; padding: 3px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #fff; }
   .reverse-panel.joker { background: linear-gradient(145deg, #4b131c, #22080d); border-color: #ff7582; color: #ffe3e6; }
   .reverse-panel.police { background: linear-gradient(145deg, #11345c, #091a30); border-color: #7cc0ff; color: #dceeff; }
-  .reverse-panel .tag { font-size: 10.5px; letter-spacing: 0.1em; opacity: 0.9; white-space: nowrap; }
-  .reverse-panel .side { font-size: 14.5px; font-weight: 900; white-space: nowrap; }
+  .reverse-panel .tag { font-size: 9.5px; letter-spacing: 0.08em; opacity: 0.9; white-space: nowrap; }
+  .reverse-panel .side { font-size: 13.5px; font-weight: 900; white-space: nowrap; }
 
   .loot-strip {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 6px 9px; border-radius: 9px; background: rgba(13, 18, 28, 0.94);
-    border: 1px solid var(--line); font-size: 12px; font-weight: 900;
+    padding: 4px 8px; border-radius: 8px; background: rgba(13, 18, 28, 0.94);
+    border: 1px solid var(--line); font-size: 11.5px; font-weight: 900;
   }
   .loot-badge { color: #ffe39b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .loot-badge.police { color: #8cc8ff; }
 
-  /* 盤面 */
+  /* 盤面（拡大版） */
   .board-slot {
     display: flex; align-items: center; justify-content: center;
     height: 100%; min-height: 0; contain: layout size;
   }
   .board-wrap {
     position: relative;
-    width: min(100%, calc(100dvh - 294px));
+    width: min(100%, calc(100dvh - 242px));
     height: auto;
     aspect-ratio: 1 / 1;
     flex: 0 0 auto;
-    background: #0c1018; border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: #0c1018; border: 2px solid var(--line); border-radius: 11px; overflow: hidden;
     contain: strict; transform: translateZ(0);
   }
   .grid-rooms {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
-    width: 100%; height: 100%; padding: 2%; gap: 3px; position: relative; z-index: 1;
+    width: 100%; height: 100%; padding: 1.2%; gap: 2.5px; position: relative; z-index: 1;
   }
   .room {
     min-width: 0; min-height: 0; height: 100%; overflow: hidden;
     background: linear-gradient(145deg, #1b2230, #121722); border: 1px solid #2b354a;
-    border-radius: 7px; position: relative; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; position: relative; display: flex; align-items: center; justify-content: center;
     user-select: none;
   }
   .coord-tag {
-    position: absolute; left: 3px; top: 2px; font-size: 9px; font-weight: 900;
-    color: #e2ecff; background: rgba(6, 8, 13, 0.76); border-radius: 3px; padding: 0 2px;
-    pointer-events: none; line-height: 1.2; z-index: 2;
+    position: absolute; left: 2px; top: 1px; font-size: 8.5px; font-weight: 900;
+    color: #e2ecff; background: rgba(6, 8, 13, 0.72); border-radius: 3px; padding: 0 2px;
+    pointer-events: none; line-height: 1.15; z-index: 2;
   }
   .room.visited { background: #0a0d13; border-color: #1e2432; }
   .room.lit {
     background: radial-gradient(circle, rgba(92,108,136,0.72) 0%, rgba(36,44,59,0.94) 100%);
     border-color: #ffe89c; box-shadow: inset 0 0 8px rgba(255,232,156,0.28);
   }
-  .room.locked {
-    background: repeating-linear-gradient(-45deg, #2b1218, #2b1218 6px, #190a0e 6px, #190a0e 12px);
-    border-color: #ef4444;
+  .room.spotted {
+    background: radial-gradient(circle, rgba(232,190,90,0.22) 0%, rgba(30,22,38,0.95) 100%);
+    border-color: #e8be5a;
   }
   .room.selectable { border: 2.5px solid var(--accent); cursor: pointer; box-shadow: inset 0 0 10px rgba(232,190,90,0.24); }
   .room.warpable { border: 2.5px solid #c084fc; cursor: pointer; box-shadow: inset 0 0 12px rgba(192,132,252,0.45); }
@@ -207,40 +171,32 @@
   .room-content {
     width: 100%; height: 100%;
     display: flex; align-items: center; justify-content: center;
-    position: relative; padding: 10px 2px 2px;
+    position: relative; padding: 9px 2px 2px;
   }
-  .joker-icon {
-    font-size: clamp(20px, 5.6vw, 29px); line-height: 1;
-    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85));
-  }
-  .reveal-icon {
-    font-size: clamp(13px, 3.6vw, 19px); font-weight: 900; color: #fff7d6; line-height: 1;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
+  .joker-icon { font-size: clamp(22px, 6.2vw, 32px); line-height: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85)); }
+  .reveal-icon { font-size: clamp(14px, 3.8vw, 20px); font-weight: 900; color: #fff7d6; line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .treasure-pill {
-    padding: 2px 5px; border-radius: 6px; font-size: clamp(11px, 3vw, 14px); font-weight: 900;
+    padding: 2px 5px; border-radius: 6px; font-size: clamp(11.5px, 3.2vw, 15px); font-weight: 900;
     border: 1.5px solid #ffd2d8; background: rgba(127, 29, 29, 0.88); color: #fff5f7;
     box-shadow: 0 2px 6px rgba(0,0,0,0.65); line-height: 1.1; white-space: nowrap;
   }
-  .treasure-pill.heart {
-    border-color: #ffb3d1; background: rgba(131, 24, 67, 0.92); color: #fff0f6;
-  }
-  .diamond-wrap { width: 76%; height: 76%; display: flex; align-items: center; justify-content: center; }
+  .treasure-pill.heart { border-color: #ffb3d1; background: rgba(131, 24, 67, 0.92); color: #fff0f6; }
+  .diamond-wrap { width: 80%; height: 80%; display: flex; align-items: center; justify-content: center; }
   .diamond-shape {
-    width: 68%; height: 68%; transform: rotate(45deg);
+    width: 70%; height: 70%; transform: rotate(45deg);
     background: linear-gradient(135deg, #ff5b6e, #b91c1c 65%, #7f1d1d);
     border: 2px solid #ffe4e6; border-radius: 5px;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 3px 10px rgba(0,0,0,0.55);
   }
-  .diamond-shape.found { background: #3b0d14; border-style: dashed; opacity: 0.75; }
+  .diamond-shape.spotted { background: linear-gradient(135deg, #7c2d12, #451a03); border: 2px dashed #fde68a; }
   .diamond-num {
     transform: rotate(-45deg); color: #fff;
-    font-size: clamp(10px, 3vw, 15px); font-weight: 900; letter-spacing: -0.04em;
+    font-size: clamp(11px, 3.2vw, 16px); font-weight: 900; letter-spacing: -0.04em;
     text-shadow: 0 1px 3px rgba(0,0,0,0.9);
   }
-  .lock-tag {
-    position: absolute; right: 2px; bottom: 1px; font-size: 11px;
+  .spot-tag {
+    position: absolute; right: 1px; bottom: 0px; font-size: 11px;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));
   }
 
@@ -248,7 +204,7 @@
   .area-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
   .area-node {
     position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
-    width: clamp(36px, 10vw, 44px); height: clamp(36px, 10vw, 44px);
+    width: clamp(36px, 9.5vw, 44px); height: clamp(36px, 9.5vw, 44px);
     border-radius: 999px; border: 2px solid #94a3b8; background: rgba(20, 26, 38, 0.92); color: #e2e8f0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
   }
@@ -258,48 +214,31 @@
   .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.96); cursor: pointer; }
   .area-node.current { background: var(--spade); border-color: #fff; color: #061221; }
   .area-node.current.club-node { background: var(--club); color: #062016; }
-  .club-mini {
-    position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px;
-    background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .club-mini { position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px; background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 
   /* 下段メッセージ＆コマンド */
-  .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
+  .bottom-dock { display: flex; flex-direction: column; gap: 4px; }
   .msg-panel {
-    background: #0d111a; border: 2px solid #5a6d94; border-radius: 13px;
-    padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; height: 112px; overflow-y: auto;
+    background: #0d111a; border: 2px solid #5a6d94; border-radius: 11px;
+    padding: 7px 10px; display: flex; flex-direction: column; gap: 4px; height: 94px; overflow-y: auto;
     contain: layout style;
   }
-  .msg-speaker { font-size: 14.5px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; }
+  .msg-speaker { font-size: 13.5px; color: var(--accent); font-weight: 900; letter-spacing: 0.05em; }
   .msg-speaker.witness { color: #9ff0cf; }
-  .msg-text { font-size: 15.5px; font-weight: 900; line-height: 1.42; color: #fff; display: flex; align-items: center; }
-  .msg-panel button { padding: 5px 9px; font-size: 12.5px; }
-  .cmd-bar { display: flex; align-items: center; gap: 7px; }
-  .cmd-slots { display: flex; flex: 1; gap: 7px; align-items: center; }
-  .cmd-slots button { flex: 1; height: 48px; padding: 0 8px; font-size: 14.5px; font-weight: 900; white-space: nowrap; }
-  .cmd-wait {
-    flex: 1; height: 48px; font-size: 14.5px; font-weight: 900; color: var(--muted);
-    display: flex; align-items: center; justify-content: center;
-    border: 1.5px dashed var(--line); border-radius: 10px; background: rgba(13, 18, 28, 0.7);
-  }
+  .msg-text { font-size: 14.5px; font-weight: 900; line-height: 1.38; color: #fff; display: flex; align-items: center; }
+  .msg-panel button { padding: 4px 8px; font-size: 12px; }
+  .cmd-bar { display: flex; align-items: center; gap: 6px; }
+  .cmd-slots { display: flex; flex: 1; gap: 6px; align-items: center; }
+  .cmd-slots button { flex: 1; height: 44px; padding: 0 7px; font-size: 14px; font-weight: 900; white-space: nowrap; }
+  .cmd-wait { flex: 1; height: 44px; font-size: 14px; font-weight: 900; color: var(--muted); display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); border-radius: 9px; background: rgba(13, 18, 28, 0.7); }
 
-  .cutin {
-    position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0);
-    background: linear-gradient(90deg, #000, rgba(220,63,70,0.48), rgba(232,190,90,0.38), #000);
-    border-top: 4px solid var(--accent); border-bottom: 4px solid var(--accent);
-    box-shadow: 0 0 0 22dvh rgba(0,0,0,0.62);
-    padding: 22px 12px; text-align: center; z-index: 45; pointer-events: none; transition: transform 0.2s ease;
-  }
+  .cutin { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0); background: linear-gradient(90deg, #000, rgba(220,63,70,0.48), rgba(232,190,90,0.38), #000); border-top: 4px solid var(--accent); border-bottom: 4px solid var(--accent); box-shadow: 0 0 0 22dvh rgba(0,0,0,0.62); padding: 22px 12px; text-align: center; z-index: 45; pointer-events: none; transition: transform 0.2s ease; }
   .cutin.show { transform: translateY(-50%) scaleY(1); }
   .cutin-kicker { font-size: 13px; font-weight: 900; letter-spacing: 0.3em; color: #ff7b82; }
   .cutin-title { font-size: clamp(30px, 9vw, 44px); font-weight: 900; letter-spacing: 0.14em; color: #fff; }
   .cutin-sub { font-size: 14px; font-weight: 800; color: var(--accent); margin-top: 6px; }
 
-  .overlay, .modal {
-    position: fixed; inset: 0; display: none; flex-direction: column;
-    justify-content: center; align-items: center; padding: 14px; text-align: center; z-index: 60; gap: 10px;
-  }
+  .overlay, .modal { position: fixed; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 14px; text-align: center; z-index: 60; gap: 10px; }
   .overlay { background: repeating-linear-gradient(-45deg, rgba(12,8,10,0.97), rgba(12,8,10,0.97) 18px, rgba(217,67,67,0.28) 18px, rgba(217,67,67,0.28) 36px); }
   .overlay.silence { background: rgba(3, 5, 9, 0.97); }
   .modal { background: rgba(5,8,13,0.9); }
@@ -315,23 +254,10 @@
   .hidden { display: none !important; }
 
   /* リザルト */
-  .result-box {
-    background: linear-gradient(180deg, rgba(232,190,90,0.12) 0%, rgba(12,17,28,0.98) 26%, #070a11 100%);
-    border: 2px solid var(--accent); border-radius: 16px; padding: 14px 12px;
-    display: flex; flex-direction: column; gap: 10px;
-    box-shadow: 0 18px 46px rgba(0,0,0,0.9);
-  }
+  .result-box { background: linear-gradient(180deg, rgba(232,190,90,0.12) 0%, rgba(12,17,28,0.98) 26%, #070a11 100%); border: 2px solid var(--accent); border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 46px rgba(0,0,0,0.9); }
   .result-kicker { font-size: 13px; letter-spacing: 0.3em; color: var(--accent); text-align: center; font-weight: 900; }
-  .result-winner {
-    font-size: clamp(19px, 5.8vw, 24px); font-weight: 900; text-align: center;
-    padding: 8px 10px; border-radius: 11px;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(232,190,90,0.45);
-    color: #fff6d1;
-  }
-  .side-result {
-    border-radius: 13px; padding: 10px 11px; border: 1.5px solid var(--line);
-    background: rgba(18, 25, 40, 0.94); display: flex; flex-direction: column; gap: 6px;
-  }
+  .result-winner { font-size: clamp(19px, 5.8vw, 24px); font-weight: 900; text-align: center; padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,0.05); border: 1px solid rgba(232,190,90,0.45); color: #fff6d1; }
+  .side-result { border-radius: 13px; padding: 10px 11px; border: 1.5px solid var(--line); background: rgba(18, 25, 40, 0.94); display: flex; flex-direction: column; gap: 6px; }
   .side-result.joker { border-color: rgba(255,117,130,0.55); background: linear-gradient(160deg, rgba(75,19,28,0.55), rgba(14,17,26,0.96)); }
   .side-result.police { border-color: rgba(124,192,255,0.55); background: linear-gradient(160deg, rgba(17,52,92,0.55), rgba(14,17,26,0.96)); }
   .side-result.win { border-color: var(--accent); box-shadow: 0 0 18px rgba(232,190,90,0.28); }
@@ -342,11 +268,7 @@
   .side-score { font-size: 12.5px; font-weight: 800; color: var(--muted); }
   .side-result.police .side-title { color: #a9d6ff; }
   .treasure-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .t-card {
-    aspect-ratio: 3 / 4.2; border-radius: 8px; position: relative; overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-    background: #0d121d; border: 1.5px solid rgba(255,255,255,0.18);
-  }
+  .t-card { aspect-ratio: 3 / 4.2; border-radius: 8px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d121d; border: 1.5px solid rgba(255,255,255,0.18); }
   .t-card.empty { opacity: 0.28; border-style: dashed; }
   .t-card.diamond { background: linear-gradient(165deg, #4b1019, #1d070c); border-color: #ff8a96; }
   .t-card.heart { background: linear-gradient(165deg, #5d1428, #240712); border-color: #ff9ec4; }
@@ -371,7 +293,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2）</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.2.1）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -438,9 +360,7 @@
         <input id="manualRoomInput" type="text" placeholder="ルームID（例: R25-ABCD）" />
         <button class="blue" onclick="joinPeerGuestRoom()">入室／再接続</button>
       </div>
-      <div id="netStatus" style="font-size:11.5px;color:var(--muted);">
-        Peerサーバー：four51k1-peer-server.onrender.com
-      </div>
+      <div id="netStatus" style="font-size:11.5px;color:var(--muted);">Peerサーバー：four51k1-peer-server.onrender.com</div>
     </div>
 
     <button class="primary" id="btnEnterMatch" onclick="enterNetMatch()">ロビー確定 → 作戦開始</button>
@@ -580,29 +500,28 @@
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
   peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
-  storageKey: 'route25_peer_session_v2'
+  storageKey: 'route25_peer_session_v2_1'
 };
+const JOKER_TAUNT = 'ふっ…見つけたか、だがそこにはもういないぜ？';
 
 const ROWS = ['A', 'B', 'C', 'D'];
 const COLS_5 = ['1', '2', '3', '4', '5'];
 const ROWS_5 = ['A', 'B', 'C', 'D', 'E'];
 const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
 const TREASURE_POINTS = { '♦J': 1, '♦Q': 2, '♦K': 3, '♦A': 4, '♥': 5 };
-const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、こっちで捜査する', '了解、任せた！', '封鎖ラインを狭めよう', 'ラスト1手、ヤマを張れ！'];
+const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、こっちで捜査する', '了解、任せた！', '足取りを追い詰めよう', 'ラスト1手、ヤマを張れ！'];
 
-function calcScore(list) {
-  return (list || []).reduce((sum, code) => sum + (TREASURE_POINTS[code] || 0), 0);
-}
+function calcScore(list) { return (list || []).reduce((sum, code) => sum + (TREASURE_POINTS[code] || 0), 0); }
 
 const TURN_TIPS = {
   JOKER: {
-    1: '『始動』さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ（ST＝♦1扱い）。',
+    1: '『始動』さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ（ST→2→3…と刻む）。',
     2: '『ルート25』一筆書きの要領で11ターン逃げ切れば成功だ。縦横1マスずつしか移動出来ないぞ。',
     3: '『怪盗』欲張るのはスマートじゃない…価値の高いものに絞るやり方もある（J:1 / Q:2 / K:3 / A:4 / ♥:5、8点以上で最高称号）。',
     4: 'どこかの1部屋には警察を揺さぶる「裏ルート」が隠されている。踏んで初めて分かるぞ。',
-    5: '折り返し地点。お宝が消えれば警察も気づく。敢えて安いカードで誘う手もある。',
+    5: '折り返し地点。痕跡を見つかっても挑発のチャンスだ。',
     6: '行き止りには気をつけろ。不覚にも詰まったら…じっと耐える「潜伏（時効待ち）」だ。',
-    7: '封鎖ラインが形になり始める。角部屋に入るなら出口を必ず確保しておけ。',
+    7: '包囲網が形になり始める。角部屋に入るなら出口を必ず確保しておけ。',
     8: 'ここから先は1手のミスが命取り。ダミーの匂いを残すように進路を折ろう。',
     9: '残りはわずか。警察の捜査範囲を肌で覚え、最短の逃げ道を選べ。',
     10: '前夜祭だ。追っ手の視界をすり抜け、最終ターンへ息を繋げ。',
@@ -610,7 +529,7 @@ const TURN_TIPS = {
   },
   POLICE: {
     1: '『事件発生』犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。',
-    2: '痕跡（ST＝♦1扱い）から続く番号が逃走ルートだ。お宝が消えたらそこを通過した証拠になる。',
+    2: '痕跡（ST→2→3…）の連番が逃走ルートだ。お宝が消えたらそこを通過した証拠になる。',
     3: 'お宝は盤面で視認できる（J:1 / Q:2 / K:3 / A:4 / ♥:5）。高価値のカードを保護するのも手だ。',
     4: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
     5: '中盤戦。追い込むなら「移動で先回り」か「捜査で確定」か、決断の時だ。',
@@ -781,8 +700,8 @@ function scheduleReconnect() {
 }
 function applySnapshot(s) {
   if (!state || !s) return;
-  state.turn = s.turn; state.phase = s.phase; state.jokerPos = s.jokerPos;
-  state.visited = new Set(s.visited || []); state.traces = s.traces || {}; state.revealedTraces = new Set(s.revealedTraces || []);
+  state.turn = s.turn; state.stepCount = s.stepCount || 0; state.phase = s.phase; state.jokerPos = s.jokerPos;
+  state.visited = new Set(s.visited || []); state.traces = s.traces || {}; state.spottedTraces = new Set(s.spottedTraces || []);
   state.treasures = s.treasures || {}; state.secretRouteKey = s.secretRouteKey || null; state.secretRouteUsed = !!s.secretRouteUsed;
   state.jokerCollected = s.jokerCollected || []; state.policeProtected = s.policeProtected || [];
   state.area = s.area; state.buddyArea = s.buddyArea; state.searchedRooms = new Set(s.searchedRooms || []);
@@ -882,8 +801,8 @@ function syncSnapshotToPeer() {
   sendPeerData({
     type: 'SYNC_STATE',
     snapshot: {
-      turn: state.turn, phase: state.phase, jokerPos: state.jokerPos,
-      visited: [...state.visited], traces: state.traces, revealedTraces: [...state.revealedTraces],
+      turn: state.turn, stepCount: state.stepCount, phase: state.phase, jokerPos: state.jokerPos,
+      visited: [...state.visited], traces: state.traces, spottedTraces: [...state.spottedTraces],
       treasures: state.treasures, secretRouteKey: state.secretRouteKey, secretRouteUsed: state.secretRouteUsed,
       jokerCollected: state.jokerCollected, policeProtected: state.policeProtected,
       area: state.area, buddyArea: state.buddyArea, searchedRooms: [...(state.searchedRooms || [])],
@@ -908,22 +827,17 @@ function rollWitnessHint(searchedKey) {
   state.missStreak = (state.missStreak || 0) + 1;
   const chance = state.missStreak >= 3 ? 0.85 : state.missStreak === 2 ? 0.5 : 0.28;
   if (Math.random() > chance) return null;
-
   state.missStreak = 0;
   const [jr, jc] = state.jokerPos.split(',').map(Number);
   const roll = Math.random();
   let line = '';
   if (roll < 0.45) {
     const candidates = [];
-    for (let r = Math.max(0, jr - 1); r <= Math.min(3, jr); r++) {
-      for (let c = Math.max(0, jc - 1); c <= Math.min(3, jc); c++) candidates.push({ r, c });
-    }
+    for (let r = Math.max(0, jr - 1); r <= Math.min(3, jr); r++) for (let c = Math.max(0, jc - 1); c <= Math.min(3, jc); c++) candidates.push({ r, c });
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
     line = `「${areaCode(pick.r, pick.c)}周辺で黒いコートの男を見た…」という目撃証言が入った。`;
   } else if (roll < 0.8) {
-    line = Math.random() < 0.5
-      ? `${ROWS_5[jr]}筋の通りで不審な足音が響いたらしい。急行せよ。`
-      : `${COLS_5[jc]}列目の路地裏へダイヤの輝きが消えたとの証言だ。`;
+    line = Math.random() < 0.5 ? `${ROWS_5[jr]}筋の通りで不審な足音が響いたらしい。急行せよ。` : `${COLS_5[jc]}列目の路地裏へダイヤの輝きが消えたとの証言だ。`;
   } else {
     const [sr, sc] = searchedKey.split(',').map(Number);
     const ns = jr < sr ? '北' : jr > sr ? '南' : '同緯度';
@@ -931,10 +845,7 @@ function rollWitnessHint(searchedKey) {
     line = `この地点から見て「${ns}・${ew}」方面へ抜ける気配がある。`;
   }
   state.logs.unshift(`T${state.turn} [聞き込み] ${line}`);
-  if (isCoop()) {
-    state.radioMessages.unshift({ from: '聞き込み', turn: state.turn, text: line });
-    renderRadioLog();
-  }
+  if (isCoop()) { state.radioMessages.unshift({ from: '聞き込み', turn: state.turn, text: line }); renderRadioLog(); }
   return line;
 }
 
@@ -959,9 +870,7 @@ async function stepQueue() {
     el.classList.add('show');
     await sleep(Math.max(3000, it.duration || 4000));
     el.classList.remove('show');
-    busy = false;
-    stepQueue();
-    return;
+    busy = false; stepQueue(); return;
   }
   if (it.type === 'SILENCE_LAST') {
     stopBgm(); currentBgmMode = 'NONE';
@@ -975,9 +884,7 @@ async function stepQueue() {
     ov.classList.remove('show', 'silence');
     document.getElementById('overlayKeepout').style.display = '';
     startBgm('LAST');
-    busy = false;
-    stepQueue();
-    return;
+    busy = false; stepQueue(); return;
   }
   if (it.type === 'KEEP_OUT') {
     startBgm(state.turn === 11 ? 'LAST' : 'JOKER'); seAlarm();
@@ -991,9 +898,7 @@ async function stepQueue() {
     for (let s = 5; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1000); }
     ov.classList.remove('show');
     if (it.onDone) it.onDone();
-    busy = false;
-    stepQueue();
-    return;
+    busy = false; stepQueue(); return;
   }
   if (it.type === 'FLIP_REVEAL') {
     seFlip();
@@ -1004,30 +909,11 @@ async function stepQueue() {
     else if (it.se === 'trace_joker') seTraceJoker();
     else if (it.se === 'witness') seWitness();
     else seMiss();
-    render();
-    busy = false;
-    updateNextButton();
-    return;
+    render(); busy = false; updateNextButton(); return;
   }
-  if (it.type === 'FLIP_END') {
-    state.revealCell = null;
-    render();
-    busy = false;
-    stepQueue();
-    return;
-  }
-  if (it.type === 'RUN') {
-    it.fn();
-    syncSnapshotToPeer();
-    busy = false;
-    stepQueue();
-    return;
-  }
-  if (it.type === 'MSG') {
-    render();
-    busy = false;
-    updateNextButton();
-  }
+  if (it.type === 'FLIP_END') { state.revealCell = null; render(); busy = false; stepQueue(); return; }
+  if (it.type === 'RUN') { it.fn(); syncSnapshotToPeer(); busy = false; stepQueue(); return; }
+  if (it.type === 'MSG') { render(); busy = false; updateNextButton(); }
 }
 function onNextClick() { if (busy || !currentQueueItem) return; seClick(); currentQueueItem = null; stepQueue(); }
 function updateNextButton() { const btn = document.getElementById('btnNext'); btn.disabled = busy || !currentQueueItem; btn.textContent = (!busy && currentQueueItem) ? '▼ 次へ' : '選択待ち'; }
@@ -1036,13 +922,10 @@ function syncBgmForTurn() { if (state.phase === 'ENDED') startBgm('ENDING'); els
 function initBoardTreasuresAndSecret() {
   const cells = [];
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells.push(`${r},${c}`);
-  for (let i = cells.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cells[i], cells[j]] = [cells[j], cells[i]];
-  }
+  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
   state.treasures = {};
   TREASURES_POOL.forEach((t, i) => state.treasures[cells[i]] = t);
-  state.secretRouteKey = cells[5]; // お宝とは別の空き1部屋に隠し「裏ルート」を配置
+  state.secretRouteKey = cells[5];
   state.secretRouteUsed = false;
 }
 
@@ -1051,8 +934,8 @@ function startGame(mode) {
   queue = []; currentQueueItem = null; pendingSnapshot = null; busy = false;
   const humanRole = mode === 'CPU_JOKER' ? 'JOKER' : 'POLICE';
   state = {
-    mode, humanRole, turn: 1, phase: 'JOKER', jokerPos: null,
-    visited: new Set(), traces: {}, revealedTraces: new Set(), treasures: {},
+    mode, humanRole, turn: 1, stepCount: 0, phase: 'JOKER', jokerPos: null,
+    visited: new Set(), traces: {}, spottedTraces: new Set(), treasures: {},
     secretRouteKey: null, secretRouteUsed: false, warpMode: false,
     jokerCollected: [], policeProtected: [], area: null, buddyArea: null,
     activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
@@ -1073,8 +956,7 @@ function startGame(mode) {
       { type: 'CUTIN', kicker: 'JOKERサイド', title: '始動', sub: 'さぁ…ルートを決めよう', duration: 3500 },
       { type: 'MSG', speaker: 'JOKER', text: 'さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ。' }
     ];
-    pushTurnTipQueue(seq, 'JOKER');
-    enqueue(seq);
+    pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
       { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
@@ -1082,46 +964,39 @@ function startGame(mode) {
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
       { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。' }
     ];
-    pushTurnTipQueue(seq, 'POLICE');
-    enqueue(seq);
+    pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
   }
 }
 
 function canJokerEnter(key) {
-  if (state.revealedTraces.has(key) || state.visited.has(key)) return false;
+  if (state.visited.has(key)) return false;
   if (state.warpMode) return true;
-  return !state.jokerPos ? state.turn === 1 : isAdj(state.jokerPos, key);
+  return !state.jokerPos ? state.stepCount === 0 : isAdj(state.jokerPos, key);
 }
 function getJokerLegalMoves() {
   const list = [];
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
-    const k = `${r},${c}`;
-    if (canJokerEnter(k)) list.push(k);
-  }
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const k = `${r},${c}`; if (canJokerEnter(k)) list.push(k); }
   return list;
 }
 function getActiveBuddyPos() { return (isCoop() && state.activeBuddy === 'CLUB') ? state.buddyArea : state.area; }
 function setActiveBuddyPos(pos) { if (isCoop() && state.activeBuddy === 'CLUB') state.buddyArea = pos; else state.area = pos; }
 
-function recordJokerTraceOnMove(prevPos) {
-  if (!prevPos || state.turn < 2 || state.turn > 10) return;
-  if (!state.traces[prevPos]) state.traces[prevPos] = String(state.turn);
+function stampJokerTraceOnLeave(prevPos) {
+  if (!prevPos || state.traces[prevPos]) return;
+  if (state.stepCount === 1) state.traces[prevPos] = 'ST';
+  else if (state.stepCount >= 2 && state.stepCount <= 10) state.traces[prevPos] = String(state.stepCount);
 }
 
 function triggerJokerHidingOrWait() {
   if (busy || currentQueueItem || state.phase !== 'JOKER' || viewRole !== 'JOKER') return;
-  seClick();
-  state.jokerHiding = true;
-  const seq = [
-    { type: 'MSG', speaker: 'JOKER', text: 'これ以上行き場がない…ちっ！かくれんぼかよ…（時効まで潜伏する）' }
-  ];
+  seClick(); state.jokerHiding = true;
+  const seq = [{ type: 'MSG', speaker: 'JOKER', text: 'これ以上行き場がない…ちっ！かくれんぼかよ…（時効まで潜伏する）' }];
   if (state.mode === 'CPU_JOKER') {
     seq.push({ type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } });
     seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
     seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
   }
-  syncSnapshotToPeer();
-  enqueue(seq);
+  syncSnapshotToPeer(); enqueue(seq);
 }
 
 function onRoomClick(r, c) {
@@ -1131,37 +1006,30 @@ function onRoomClick(r, c) {
   if (state.phase === 'JOKER' && viewRole === 'JOKER') {
     if (!canJokerEnter(key)) return;
     seClick();
-    const isFirst = !state.jokerPos;
     const prevPos = state.jokerPos;
     const wasWarp = state.warpMode;
     state.warpMode = false;
+    state.stepCount += 1;
 
-    if (isFirst) {
-      state.jokerPos = key; state.visited.add(key); state.traces[key] = 'ST';
-    } else {
-      recordJokerTraceOnMove(prevPos);
-      state.jokerPos = key; state.visited.add(key);
-    }
+    if (prevPos) stampJokerTraceOnLeave(prevPos);
+    state.jokerPos = key; state.visited.add(key);
 
     const t = state.treasures[key];
     if (t) { state.jokerCollected.push(t); delete state.treasures[key]; }
 
-    // 隠し「裏ルート」踏破チェック
     const hitSecret = !state.secretRouteUsed && key === state.secretRouteKey;
     if (hitSecret) {
-      state.secretRouteUsed = true;
-      state.warpMode = true;
+      state.secretRouteUsed = true; state.warpMode = true;
       enqueue([
         { type: 'FLIP_REVEAL', key, icon: '🌀', se: 'treasure', smoke: true, speaker: 'JOKER', text: '見つけたぞ！隠し「裏ルート」発動！封鎖されていない空き部屋へ奇襲移動できる！' },
         { type: 'FLIP_END', key }
       ]);
-      syncSnapshotToPeer();
-      return;
+      syncSnapshotToPeer(); return;
     }
 
-    const traceLabel = isFirst ? 'ST（♦1扱い）' : (wasWarp ? '裏ルート奇襲' : (state.turn <= 10 ? `♦${state.turn}` : '最終'));
+    const markLabel = state.stepCount === 1 ? 'ST' : (wasWarp ? '裏ルート奇襲' : (state.stepCount <= 10 ? `♦${state.stepCount}` : '最終着地'));
     const seq = [
-      { type: 'FLIP_REVEAL', key, icon: t || (isFirst ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${TREASURE_POINTS[t]}点）${traceLabel}を刻んだ。` : `潜伏完了（${traceLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
+      { type: 'FLIP_REVEAL', key, icon: t || (state.stepCount === 1 ? 'ST' : '×'), se: t ? 'treasure' : 'miss', smoke: !!t, speaker: 'JOKER', text: t ? `お宝 ${t} を奪取！（${TREASURE_POINTS[t]}点）次へ繋がる${markLabel}だ。` : `潜伏完了（${markLabel}）。ダイヤカードを置いて行くのがJOKERの流儀だ。` },
       { type: 'FLIP_END', key }
     ];
     if (state.mode === 'CPU_JOKER') {
@@ -1169,14 +1037,12 @@ function onRoomClick(r, c) {
       seq.push({ type: 'CUTIN', kicker: `TURN ${state.turn}`, title: '警察サイド', sub: '包囲網を展開せよ', duration: 3000 });
       seq.push({ type: 'RUN', fn: () => cpuPoliceAct() });
     }
-    syncSnapshotToPeer();
-    enqueue(seq);
-    return;
+    syncSnapshotToPeer(); enqueue(seq); return;
   }
 
   if (state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH') {
     const pos = getActiveBuddyPos();
-    if (!pos || !areaRooms(pos).includes(key) || state.revealedTraces.has(key)) return;
+    if (!pos || !areaRooms(pos).includes(key)) return;
     seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
     if (key === state.jokerPos) {
       enqueue([
@@ -1190,16 +1056,14 @@ function onRoomClick(r, c) {
       state.policeProtected.push(t); delete state.treasures[key]; state.missStreak = 0;
       enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key }]);
     } else if (state.traces[key]) {
-      const mark = state.traces[key] === 'ST' ? 'ST（♦1扱い）' : `♦${state.traces[key]}`;
-      state.revealedTraces.add(key); state.missStreak = 0;
-      enqueue([{ type: 'FLIP_REVEAL', key, icon: state.traces[key] === 'ST' ? 'ST' : `♦${state.traces[key]}`, se: 'trace_police', speaker: '捜査本部', text: `手がかり確保！痕跡 ${mark} を封鎖（🚧）した。` }, { type: 'FLIP_END', key }]);
+      const mark = state.traces[key] === 'ST' ? 'ST' : `♦${state.traces[key]}`;
+      state.spottedTraces.add(key); state.missStreak = 0;
+      state.logs.unshift(`T${state.turn} [JOKER挑戦状] ${JOKER_TAUNT}（痕跡${mark}）`);
+      enqueue([{ type: 'FLIP_REVEAL', key, icon: '🎭', se: 'trace_police', speaker: 'JOKER', text: JOKER_TAUNT }, { type: 'FLIP_END', key }]);
     } else {
       const hint = rollWitnessHint(key);
-      if (hint) {
-        enqueue([{ type: 'FLIP_REVEAL', key, icon: '👁', se: 'witness', speaker: '聞き込み', witness: true, text: hint }, { type: 'FLIP_END', key }]);
-      } else {
-        enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。だが、まだ匂いは消えていない。' }, { type: 'FLIP_END', key }]);
-      }
+      if (hint) enqueue([{ type: 'FLIP_REVEAL', key, icon: '👁', se: 'witness', speaker: '聞き込み', witness: true, text: hint }, { type: 'FLIP_END', key }]);
+      else enqueue([{ type: 'FLIP_REVEAL', key, icon: '×', se: 'miss', speaker: '捜査本部', text: '手がかりなし。だが、まだ匂いは消えていない。' }, { type: 'FLIP_END', key }]);
     }
     syncSnapshotToPeer();
   }
@@ -1246,14 +1110,12 @@ function setPoliceCmd(cmd) {
         { type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? '最終捜査' : '警察サイド', sub: '作戦を続行せよ', duration: 3000 },
         { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeActionUsed = false; state.policeStep = 'CHOOSE'; syncBgmForTurn(); } }
       );
-      pushTurnTipQueue(seq, 'POLICE');
-      enqueue(seq);
+      pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
     } else {
       viewRole = 'JOKER';
       const seq = []; if (isLast) seq.push({ type: 'SILENCE_LAST' }); else syncBgmForTurn();
       seq.push({ type: 'CUTIN', kicker: isLast ? 'FINAL' : `TURN ${state.turn}`, title: isLast ? 'ラストエスケープ' : 'JOKERサイド', sub: '逃げ切れ！', duration: 3000 });
-      pushTurnTipQueue(seq, 'JOKER');
-      enqueue(seq);
+      pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
     }
     return;
   }
@@ -1263,18 +1125,16 @@ function setPoliceCmd(cmd) {
 function cpuJokerAct() {
   if (!state.jokerPos) {
     const s = `${Math.floor(Math.random()*5)},${Math.floor(Math.random()*5)}`;
-    state.jokerPos = s; state.visited.add(s); state.traces[s] = 'ST';
+    state.stepCount = 1; state.jokerPos = s; state.visited.add(s);
     if (state.treasures[s]) { state.jokerCollected.push(state.treasures[s]); delete state.treasures[s]; }
     return;
   }
   const cand = getJokerLegalMoves();
-  if (!cand.length) {
-    // 行き止まり＝潜伏（時効待ち）モードへ移行
-    state.jokerHiding = true;
-    return;
-  }
+  if (!cand.length) { state.jokerHiding = true; return; }
+  const prevPos = state.jokerPos;
   const next = cand[Math.floor(Math.random() * cand.length)];
-  recordJokerTraceOnMove(state.jokerPos);
+  state.stepCount += 1;
+  stampJokerTraceOnLeave(prevPos);
   state.jokerPos = next; state.visited.add(next);
   if (state.treasures[next]) { state.jokerCollected.push(state.treasures[next]); delete state.treasures[next]; }
 }
@@ -1282,7 +1142,7 @@ function cpuJokerAct() {
 function areaScore(area) {
   const rooms = areaRooms(area); let score = 0;
   for (const key of rooms) {
-    if (state.revealedTraces.has(key)) { score -= 6; continue; }
+    if (state.spottedTraces.has(key)) { score -= 4; continue; }
     if (state.traces[key]) score += 14;
     if (state.treasures[key]) score += 5;
     if (!state.searchedRooms.has(key)) score += 3;
@@ -1306,10 +1166,10 @@ function cpuPoliceAct() {
       seq.push({ type: 'MSG', speaker: '捜査無線', text: `包囲網を移動！${areaCode(nextArea.r, nextArea.c)}エリアへ展開した。` });
     }
   }
-  const rooms = areaRooms(state.area).filter(k => !state.revealedTraces.has(k));
+  const rooms = areaRooms(state.area);
   const unsearched = rooms.filter(k => !state.searchedRooms.has(k));
   const pool = unsearched.length ? unsearched : rooms;
-  const target = pool[Math.floor(Math.random() * pool.length)] || areaRooms(state.area)[0];
+  const target = pool[Math.floor(Math.random() * pool.length)] || rooms[0];
   state.searchedRooms.add(target);
   if (target === state.jokerPos) {
     enqueue([
@@ -1321,9 +1181,9 @@ function cpuPoliceAct() {
   const t = state.treasures[target];
   if (t) { state.policeProtected.push(t); delete state.treasures[target]; state.policeStaleTurns = 0; seq.push({ type: 'FLIP_REVEAL', key: target, icon: t, se: 'treasure', speaker: '捜査無線', text: `警察がお宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key: target }); }
   else if (state.traces[target]) {
-    const mark = state.traces[target] === 'ST' ? 'ST（♦1扱い）' : `♦${state.traces[target]}`;
-    state.revealedTraces.add(target); state.policeStaleTurns = 0;
-    seq.push({ type: 'FLIP_REVEAL', key: target, icon: state.traces[target] === 'ST' ? 'ST' : `♦${state.traces[target]}`, se: 'trace_joker', speaker: '捜査無線', text: `くっ、痕跡 ${mark} が封鎖（🚧）された！` }, { type: 'FLIP_END', key: target });
+    state.spottedTraces.add(target); state.policeStaleTurns = 0;
+    state.logs.unshift(`T${state.turn} [JOKER挑戦状] ${JOKER_TAUNT}`);
+    seq.push({ type: 'FLIP_REVEAL', key: target, icon: '🎭', se: 'trace_joker', speaker: 'JOKER', text: JOKER_TAUNT }, { type: 'FLIP_END', key: target });
   } else {
     state.policeStaleTurns = (state.policeStaleTurns || 0) + 1;
     seq.push({ type: 'FLIP_REVEAL', key: target, icon: '×', se: 'miss', speaker: '捜査無線', text: '警察の捜査は空振り。次の手を模索中…' }, { type: 'FLIP_END', key: target });
@@ -1343,13 +1203,10 @@ function cpuPoliceAct() {
 }
 
 function renderTreasureCardGrid(containerId, items) {
-  const wrap = document.getElementById(containerId);
-  const owned = new Set(items || []);
+  const wrap = document.getElementById(containerId); const owned = new Set(items || []);
   const slots = [
-    { code: '♦J', rank: 'J', suit: '♦', cls: 'diamond' },
-    { code: '♦Q', rank: 'Q', suit: '♦', cls: 'diamond' },
-    { code: '♦K', rank: 'K', suit: '♦', cls: 'diamond' },
-    { code: '♦A', rank: 'A', suit: '♦', cls: 'diamond' },
+    { code: '♦J', rank: 'J', suit: '♦', cls: 'diamond' }, { code: '♦Q', rank: 'Q', suit: '♦', cls: 'diamond' },
+    { code: '♦K', rank: 'K', suit: '♦', cls: 'diamond' }, { code: '♦A', rank: 'A', suit: '♦', cls: 'diamond' },
     { code: '♥',  rank: '♥', suit: '♥', cls: 'heart' }
   ];
   wrap.innerHTML = slots.map(s => {
@@ -1361,23 +1218,18 @@ function renderTreasureCardGrid(containerId, items) {
 
 function finishGame(winner) {
   state.phase = 'ENDED';
-  const jScore = calcScore(state.jokerCollected);
-  const pScore = calcScore(state.policeProtected);
+  const jScore = calcScore(state.jokerCollected); const pScore = calcScore(state.policeProtected);
   const jTitle = getJokerTitleByScore(jScore, winner) + (state.jokerCollected.includes('♥') ? ' ／ ハート泥棒 (Heart Thief)' : '');
   const pTitle = getPoliceTitleByScore(pScore, winner) + (state.policeProtected.includes('♥') ? ' ／ ♥警護' : '');
-
   document.getElementById('winnerText').textContent = winner === 'POLICE' ? '警察勝利 — 逮捕＆連行完了' : 'JOKER勝利 — 逃げ切り達成';
-  document.getElementById('jokerTitle').textContent = jTitle;
-  document.getElementById('policeTitle').textContent = pTitle;
+  document.getElementById('jokerTitle').textContent = jTitle; document.getElementById('policeTitle').textContent = pTitle;
   document.getElementById('jokerScore').textContent = `獲得スコア：${jScore}点（記録保持・減点なし）`;
   document.getElementById('policeScore').textContent = `保護スコア：${pScore}点`;
   document.getElementById('jokerResultCard').classList.toggle('win', winner === 'JOKER');
   document.getElementById('policeResultCard').classList.toggle('win', winner === 'POLICE');
   document.getElementById('jokerWinChip').classList.toggle('hidden', winner !== 'JOKER');
   document.getElementById('policeWinChip').classList.toggle('hidden', winner !== 'POLICE');
-  renderTreasureCardGrid('jokerCards', state.jokerCollected);
-  renderTreasureCardGrid('policeCards', state.policeProtected);
-
+  renderTreasureCardGrid('jokerCards', state.jokerCollected); renderTreasureCardGrid('policeCards', state.policeProtected);
   const line = state.humanRole === 'JOKER'
     ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…だが奪った${jScore}点の記録は消えない。`)
     : (winner === 'POLICE' ? `逮捕完了！『${pTitle}』の連携がJOKERを裁いた。` : `追い込めず…『${pTitle}』として悔しさを胸に次なる夜へ。`);
@@ -1389,14 +1241,13 @@ function finishGame(winner) {
   ]);
 }
 
-function renderTraceBadge(traceVal, isLocked) {
-  return `<div class="diamond-wrap"><div class="diamond-shape ${isLocked ? 'found' : ''}"><span class="diamond-num">${traceVal || '×'}</span></div></div>${isLocked ? '<span class="lock-tag">🚧</span>' : ''}`;
+function renderTraceBadge(traceVal, isSpotted) {
+  return `<div class="diamond-wrap"><div class="diamond-shape ${isSpotted ? 'spotted' : ''}"><span class="diamond-num">${traceVal || '×'}</span></div></div>${isSpotted ? '<span class="spot-tag">🎭</span>' : ''}`;
 }
 
 function render() {
   if (!state) return;
-  const jScore = calcScore(state.jokerCollected);
-  const pScore = calcScore(state.policeProtected);
+  const jScore = calcScore(state.jokerCollected); const pScore = calcScore(state.policeProtected);
   document.getElementById('turnNum').textContent = `${state.turn} / 11`;
   document.getElementById('lootJoker').textContent = `🃏奪取: ${state.jokerCollected.join('') || 'なし'} (${jScore}pt)`;
   document.getElementById('lootPolice').textContent = `♠保護: ${state.policeProtected.join('') || 'なし'} (${pScore}pt)`;
@@ -1407,37 +1258,33 @@ function render() {
 
   const activePos = getActiveBuddyPos();
   const enc = new Set([...areaRooms(state.area), ...(isCoop() ? areaRooms(state.buddyArea) : [])]);
-  const grid = document.getElementById('gridRooms');
-  grid.innerHTML = '';
+  const grid = document.getElementById('gridRooms'); grid.innerHTML = '';
 
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
     const key = `${r},${c}`, div = document.createElement('div'); div.className = 'room';
-    const isLocked = state.revealedTraces.has(key), isVisited = state.visited.has(key);
+    const isSpotted = state.spottedTraces.has(key), isVisited = state.visited.has(key);
     if (viewRole === 'JOKER' && isVisited) div.classList.add('visited');
     if (enc.has(key)) div.classList.add('lit');
-    if (isLocked) div.classList.add('locked');
+    if (isSpotted) div.classList.add('spotted');
     if (state.revealCell && state.revealCell.key === key && state.revealCell.patrol) div.classList.add('patrol-flash');
     if (state.revealCell && state.revealCell.key === key && state.revealCell.smoke) div.classList.add('smoke-flash');
 
     const canEnter = !busy && !currentQueueItem && state.phase === 'JOKER' && viewRole === 'JOKER' && canJokerEnter(key);
     if (canEnter) div.classList.add(state.warpMode ? 'warpable' : 'selectable');
-    if (!busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key) && !isLocked) div.classList.add('explorable');
+    if (!busy && !currentQueueItem && state.phase === 'POLICE' && viewRole === 'POLICE' && state.policeStep === 'SEARCH' && activePos && areaRooms(activePos).includes(key)) div.classList.add('explorable');
 
     const coord = document.createElement('span'); coord.className = 'coord-tag'; coord.textContent = `${ROWS_5[r]}${COLS_5[c]}`; div.appendChild(coord);
     const inner = document.createElement('div'); inner.className = 'room-content';
 
     if (state.revealCell && state.revealCell.key === key) {
-      inner.innerHTML = state.revealCell.icon === 'ST'
-        ? renderTraceBadge('ST', false)
-        : `<div class="reveal-icon">${state.revealCell.icon}</div>`;
+      inner.innerHTML = state.revealCell.icon === 'ST' ? renderTraceBadge('ST', false) : `<div class="reveal-icon">${state.revealCell.icon}</div>`;
     } else if (viewRole === 'JOKER' && state.jokerPos === key) {
       inner.innerHTML = `<div class="joker-icon">🃏</div>`;
     } else if (viewRole === 'JOKER' && state.traces[key]) {
-      inner.innerHTML = renderTraceBadge(state.traces[key], isLocked);
-    } else if (isLocked) {
+      inner.innerHTML = renderTraceBadge(state.traces[key], isSpotted);
+    } else if (isSpotted) {
       inner.innerHTML = renderTraceBadge(state.traces[key], true);
     } else if (state.treasures[key]) {
-      // お宝配置公開（視認可能）
       const t = state.treasures[key];
       inner.innerHTML = `<span class="treasure-pill ${t === '♥' ? 'heart' : ''}">${t}</span>`;
     }
@@ -1446,9 +1293,7 @@ function render() {
     grid.appendChild(div);
   }
 
-  const layer = document.getElementById('areaLayer');
-  layer.innerHTML = '';
-  layer.classList.toggle('hidden', viewRole !== 'POLICE');
+  const layer = document.getElementById('areaLayer'); layer.innerHTML = ''; layer.classList.toggle('hidden', viewRole !== 'POLICE');
   if (viewRole === 'POLICE') {
     const canPlace = !busy && !currentQueueItem && state.phase === 'POLICE' && state.policeStep === 'PLACE_AREA';
     const canMove = !busy && !currentQueueItem && state.phase === 'POLICE' && state.policeStep === 'MOVE';
@@ -1459,8 +1304,7 @@ function render() {
       const showNode = isSpade || isClub || isMovable;
       const btn = document.createElement('button');
       btn.className = 'area-node' + (showNode ? '' : ' idle-hide');
-      btn.style.left = `${(c+1)*20}%`;
-      btn.style.top = `${(r+1)*20}%`;
+      btn.style.left = `${(c+1)*20}%`; btn.style.top = `${(r+1)*20}%`;
       if (isSpade || isClub) { btn.classList.add('current'); if (isClub && !isSpade) btn.classList.add('club-node'); }
       else if (isMovable) btn.classList.add('movable');
       btn.innerHTML = `<span class="sym">${isClub && !isSpade ? '♣' : '♠'}</span><span class="code">${areaCode(r,c)}</span>${isSpade && isClub ? '<span class="club-mini">♣</span>' : ''}`;
@@ -1474,45 +1318,25 @@ function render() {
   if (state.phase === 'JOKER') {
     const legal = getJokerLegalMoves();
     if (!busy && !currentQueueItem && state.jokerPos && legal.length === 0) {
-      const bHide = document.createElement('button');
-      bHide.className = 'danger';
-      bHide.textContent = '🤫 潜伏する（時効待ち）';
-      bHide.onclick = triggerJokerHidingOrWait;
-      btns.appendChild(bHide);
+      const bHide = document.createElement('button'); bHide.className = 'danger'; bHide.textContent = '🤫 潜伏する（時効待ち）'; bHide.onclick = triggerJokerHidingOrWait; btns.appendChild(bHide);
     } else {
-      const w = document.createElement('div');
-      w.className = 'cmd-wait';
-      w.textContent = state.warpMode ? '🌀裏ルート：ワープ先を選択' : '移動先を選択';
-      btns.appendChild(w);
+      const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = state.warpMode ? '🌀裏ルート：ワープ先を選択' : '移動先を選択'; btns.appendChild(w);
     }
   } else if (state.policeStep === 'PLACE_AREA') {
     const w = document.createElement('div'); w.className = 'cmd-wait'; w.textContent = '初期エリア選択'; btns.appendChild(w);
   } else {
     if (isCoop()) {
-      const bBuddy = document.createElement('button');
-      bBuddy.className = state.activeBuddy === 'CLUB' ? 'club' : 'blue';
-      bBuddy.textContent = state.activeBuddy === 'CLUB' ? '♣足取り' : '♠張込';
+      const bBuddy = document.createElement('button'); bBuddy.className = state.activeBuddy === 'CLUB' ? 'club' : 'blue'; bBuddy.textContent = state.activeBuddy === 'CLUB' ? '♣足取り' : '♠張込';
       bBuddy.disabled = busy || !!currentQueueItem || state.policeActionUsed;
       bBuddy.onclick = () => { state.activeBuddy = state.activeBuddy === 'SPADE' ? 'CLUB' : 'SPADE'; render(); };
       btns.appendChild(bBuddy);
     }
-    const bMove = document.createElement('button');
-    bMove.className = `move-btn ${state.policeStep === 'MOVE' ? 'active-cmd' : ''}`;
-    bMove.textContent = '🚨移動';
-    bMove.disabled = busy || !!currentQueueItem || state.policeActionUsed;
-    bMove.onclick = () => setPoliceCmd('MOVE');
-
-    const bSearch = document.createElement('button');
-    bSearch.className = `blue ${state.policeStep === 'SEARCH' ? 'active-cmd' : ''}`;
-    bSearch.textContent = '捜査';
-    bSearch.disabled = busy || !!currentQueueItem || state.policeActionUsed;
-    bSearch.onclick = () => setPoliceCmd('SEARCH');
-
-    const bEnd = document.createElement('button');
-    bEnd.className = 'primary';
-    bEnd.textContent = '終了';
-    bEnd.disabled = busy || !!currentQueueItem || !state.policeActionUsed;
-    bEnd.onclick = () => setPoliceCmd('END');
+    const bMove = document.createElement('button'); bMove.className = `move-btn ${state.policeStep === 'MOVE' ? 'active-cmd' : ''}`; bMove.textContent = '🚨移動';
+    bMove.disabled = busy || !!currentQueueItem || state.policeActionUsed; bMove.onclick = () => setPoliceCmd('MOVE');
+    const bSearch = document.createElement('button'); bSearch.className = `blue ${state.policeStep === 'SEARCH' ? 'active-cmd' : ''}`; bSearch.textContent = '捜査';
+    bSearch.disabled = busy || !!currentQueueItem || state.policeActionUsed; bSearch.onclick = () => setPoliceCmd('SEARCH');
+    const bEnd = document.createElement('button'); bEnd.className = 'primary'; bEnd.textContent = '終了';
+    bEnd.disabled = busy || !!currentQueueItem || !state.policeActionUsed; bEnd.onclick = () => setPoliceCmd('END');
     btns.append(bMove, bSearch, bEnd);
   }
   updateNextButton();
