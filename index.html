@@ -61,17 +61,13 @@
     color: #fff; border-color: #ffb3b8;
     box-shadow: 0 0 10px rgba(255, 59, 71, 0.35);
   }
-  button.active-cmd {
-    outline: 3px solid #ffe7a6;
-    transform: translateY(-1px);
-  }
+  button.active-cmd { outline: 3px solid #ffe7a6; transform: translateY(-1px); }
   button.next-btn {
     background: linear-gradient(180deg, #f3d078, #c99b37);
     color: #111; border-color: #ffe7a6; font-weight: 900; padding: 0 14px; height: 48px; white-space: nowrap; font-size: 14.5px;
   }
   button:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
 
-  /* 映画ポスター風タイトル画面 */
   .title-screen {
     grid-row: 1 / -1; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
     padding: 16px 14px; gap: 10px; overflow: hidden; position: relative;
@@ -124,7 +120,6 @@
     border-radius: 8px; padding: 7px 8px; font-size: 12px;
   }
 
-  /* 上段HUD：デカ文字・視認性重視 */
   .top-hud { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: stretch; }
   .hud-title {
     display: flex; flex-direction: column; justify-content: center;
@@ -217,22 +212,21 @@
   .area-node {
     position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
     width: clamp(38px, 11vw, 48px); height: clamp(38px, 11vw, 48px);
-    border-radius: 999px; border: 2.5px solid #94a3b8; background: rgba(20, 26, 38, 0.92); color: #e2e8f0;
+    border-radius: 999px; border: 2px solid rgba(148, 163, 184, 0.75); background: rgba(12, 18, 30, 0.72); color: #e2e8f0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
   }
   .area-node .sym { font-size: 16px; font-weight: 900; line-height: 1; }
   .area-node .code { font-size: 8.5px; font-weight: 800; line-height: 1; margin-top: 1px; }
-  .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.96); cursor: pointer; }
+  .area-node.movable { border-color: #7cc0ff; background: rgba(16, 48, 84, 0.88); cursor: pointer; }
   .area-node.current { background: var(--spade); border-color: #fff; color: #061221; }
   .area-node.current.club-node { background: var(--club); color: #062016; }
-  .area-node.dim { opacity: 0.38; }
+  .area-node.dim { opacity: 0.35; }
   .club-mini {
     position: absolute; right: -4px; bottom: -2px; width: 17px; height: 17px; border-radius: 999px;
     background: var(--club); color: #062016; border: 1.5px solid #fff; font-size: 10px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* 下段メッセージウィンドウ＆コマンド：デカ文字重視 */
   .bottom-dock { display: flex; flex-direction: column; gap: 6px; }
   .msg-panel {
     background: #0d111a; border: 2px solid #5a6d94; border-radius: 13px;
@@ -280,7 +274,6 @@
   .radio-presets button { font-size: 11.5px; padding: 5px 7px; }
   .hidden { display: none !important; }
 
-  /* エンディングリザルト */
   .result-box {
     background: linear-gradient(180deg, rgba(232,190,90,0.12) 0%, rgba(12,17,28,0.98) 26%, #070a11 100%);
     border: 2px solid var(--accent); border-radius: 16px; padding: 14px 12px;
@@ -472,7 +465,7 @@
 </div>
 
 <div id="overlay" class="overlay">
-  <div id="overlayIncident" class="incident-banner">警戒中</div>
+  <div id="overlayIncident" class="incident-banner">事件発生</div>
   <div id="overlayKeepout" class="keepout-tag">KEEP OUT!</div>
   <div id="overlayTitle" style="font-size:20px;font-weight:900;">JOKER思考中…</div>
   <div id="overlaySub" style="font-size:13px;color:#ffd0d0;max-width:300px;">JOKERテーマ再生中（5秒）</div>
@@ -570,7 +563,7 @@ const TURN_TIPS = {
     11: 'ラストエスケープ！最後まで逃げ切れば、ルート25の伝説は君のものだ。'
   },
   POLICE: {
-    1: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。残されたルートをたどれ。',
+    1: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。残されたルートをたどって包囲網を敷け。',
     2: '痕跡を探して足取りを見極めろ。ST（♦1扱い）から続く番号が逃走ルートだ。',
     3: '空振りも情報だ。4部屋のうち「どこにいなかったか」をメモするように追え。',
     4: 'お宝が消えていたら、JOKERはその部屋を通過した証拠。進行方向を読め。',
@@ -651,7 +644,6 @@ function playTone(freq, dur, type = 'triangle', gainVal = 0.06, delay = 0) { if 
 function seClick() { playTone(540, 0.05, 'square', 0.032); }
 function seFlip() { playTone(260, 0.08, 'triangle', 0.048); playTone(400, 0.07, 'sine', 0.035, 0.04); }
 function seTreasure() { [587.33,739.99,880,1174.66].forEach((f,i)=>playTone(f,0.22,'sine',0.058,i*0.07)); }
-/* 立場別SE：警察にとっては手応えのあるロックオン音、JOKERにとっては警戒シャッター音 */
 function seTracePolice() { playTone(740, 0.09, 'sine', 0.055, 0); playTone(987.77, 0.16, 'triangle', 0.06, 0.08); }
 function seTraceJoker() { playTone(392, 0.11, 'square', 0.032, 0); playTone(311.13, 0.16, 'sawtooth', 0.035, 0.09); }
 function seMiss() { playTone(240, 0.14, 'sine', 0.038); }
@@ -833,7 +825,6 @@ function renderRadioLog() { if (!state) return; document.getElementById('radioLo
 function buildRoads() { const svg = document.getElementById('roadLayer'); let h = ''; for (let i = 1; i <= 4; i++) { const p = i * 20; h += `<line x1="0" y1="${p}" x2="100" y2="${p}" stroke="var(--road)" stroke-width="1.8"/><line x1="${p}" y1="0" x2="${p}" y2="100" stroke="var(--road)" stroke-width="1.8"/>`; } svg.innerHTML = h; }
 function enqueue(items) { queue.push(...items); stepQueue(); }
 
-/* すべての結果・メッセージは「▼ 次へ」を押すまで進行しない（フライング防止） */
 async function stepQueue() {
   if (busy) return;
   if (!queue.length) {
@@ -881,8 +872,8 @@ async function stepQueue() {
     const ov = document.getElementById('overlay');
     ov.classList.remove('silence');
     document.getElementById('overlayKeepout').style.display = '';
-    document.getElementById('overlayIncident').textContent = it.incident || '警戒中';
-    document.getElementById('overlayTitle').textContent = it.title || 'JOKER思考中…';
+    document.getElementById('overlayIncident').textContent = it.incident || '事件発生';
+    document.getElementById('overlayTitle').textContent = it.title || 'JOKER先行犯行中…';
     document.getElementById('overlaySub').textContent = it.sub || 'JOKERテーマ再生中（5秒）';
     ov.classList.add('show');
     for (let s = 5; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(1000); }
@@ -895,7 +886,7 @@ async function stepQueue() {
   if (it.type === 'FLIP_REVEAL') {
     seFlip();
     state.revealCell = { key: it.key, icon: it.icon || '×', patrol: !!it.patrol, smoke: !!it.smoke };
-    if (it.se === 'siren') seSirenFinish();
+    if (it.se === 'siren' && !state.sirenPlayed) { state.sirenPlayed = true; seSirenFinish(); }
     else if (it.se === 'treasure') seTreasure();
     else if (it.se === 'trace_police') seTracePolice();
     else if (it.se === 'trace_joker') seTraceJoker();
@@ -938,7 +929,7 @@ function startGame(mode) {
     visited: new Set(), traces: {}, revealedTraces: new Set(), treasures: {},
     jokerCollected: [], policeProtected: [], area: null, buddyArea: null,
     activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
-    revealCell: null, shownTips: new Set(), searchedRooms: new Set(),
+    revealCell: null, sirenPlayed: false, shownTips: new Set(), searchedRooms: new Set(),
     policeStaleTurns: 0, lastPoliceAreaKey: null,
     radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始']
   };
@@ -953,10 +944,10 @@ function startGame(mode) {
     pushTurnTipQueue(seq, 'JOKER'); enqueue(seq);
   } else {
     const seq = [
-      { type: 'KEEP_OUT', incident: 'CASE 01', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
-      { type: 'CUTIN', kicker: 'CASE 01', title: 'ルート追跡', sub: 'ダイヤカードを置いて行くのがJOKERの流儀だ' },
+      { type: 'KEEP_OUT', incident: '事件発生', title: 'JOKER先行犯行中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct },
+      { type: 'CUTIN', kicker: 'CASE 01', title: '事件発生', sub: '犯人はダイヤのカードを置いて逃走…JOKERだ！' },
       { type: 'RUN', fn: () => { state.phase = 'POLICE'; viewRole = 'POLICE'; state.policeStep = 'PLACE_AREA'; syncBgmForTurn(); } },
-      { type: 'MSG', speaker: '捜査本部', text: 'ルートを決めよう…いや、追うべきルートは残された。ダイヤカードを置いて行くのがJOKERの流儀だ。初期エリアを配置せよ。' }
+      { type: 'MSG', speaker: '捜査本部', text: '犯人はダイヤのカードを置いて逃走…JOKERだ！ダイヤカードを置いて行くのがJOKERの流儀だ。初期エリアを配置せよ。' }
     ];
     pushTurnTipQueue(seq, 'POLICE'); enqueue(seq);
   }
