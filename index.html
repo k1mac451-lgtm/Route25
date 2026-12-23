@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25 Ver.3.0</title>
+<title>奪還と逃走！ルート25 Ver.4.0</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -278,12 +278,13 @@
   .t-card.empty { opacity: 0.28; border-style: dashed; }
   .t-card.diamond { background: linear-gradient(165deg, #4b1019, #1d070c); border-color: #ff8a96; }
   .t-card.heart { background: linear-gradient(165deg, #5d1428, #240712); border-color: #ff9ec4; }
+  .t-card.hit { border-color: #ffe7a6; box-shadow: 0 0 10px rgba(255, 231, 166, 0.55); }
   .t-bg-shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
   .t-bg-diamond { width: 68%; aspect-ratio: 1 / 1; transform: rotate(45deg); border: 3px solid rgba(255, 138, 150, 0.55); border-radius: 5px; background: rgba(220, 63, 70, 0.16); }
   .t-bg-heart { font-size: 46px; line-height: 1; color: rgba(255, 135, 180, 0.36); transform: translateY(1px); }
   .t-rank { position: relative; z-index: 2; font-size: 20px; font-weight: 900; color: #fff8e7; }
   .t-corner { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 900; color: rgba(255,235,238,0.85); z-index: 2; line-height: 1; }
-  .result-epilogue { font-size: 13.5px; font-weight: 800; line-height: 1.5; color: #e8eef9; text-align: center; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.04); }
+  .result-epilogue { font-size: 13.5px; font-weight: 800; line-height: 1.5; color: #e8eef9; text-align: center; padding: 7px 9px; border-radius: 9px; background: rgba(255,255,255,0.05); border: 1px solid rgba(232,190,90,0.3); }
   .result-btn { padding: 13px 10px; font-size: 15px; font-weight: 900; border-radius: 12px; }
 </style>
 </head>
@@ -299,7 +300,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.3.0）</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.4.0）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -327,7 +328,7 @@
     </div>
 
     <div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;">
-      お宝公開・裏ルート・潜伏時効・聞き込み証言搭載
+      お宝役称号・裏ルート・潜伏時効・聞き込み証言搭載
     </div>
   </div>
 
@@ -509,7 +510,7 @@
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
   peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
-  storageKey: 'route25_peer_session_v3_0'
+  storageKey: 'route25_peer_session_v4_0'
 };
 const JOKER_TAUNT = 'ふっ…見つけたか、だがそこにはもういないぜ？';
 
@@ -522,11 +523,60 @@ const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、�
 
 function calcScore(list) { return (list || []).reduce((sum, code) => sum + (TREASURE_POINTS[code] || 0), 0); }
 
+/* Ver.4.0: お宝役（ハンド）称号システム */
+function evaluateTreasureHand(items, side, isWinner) {
+  const set = new Set(items || []);
+  const hasJ = set.has('♦J'), hasQ = set.has('♦Q'), hasK = set.has('♦K'), hasA = set.has('♦A'), hasH = set.has('♥');
+
+  let rank;
+  if (hasJ && hasQ && hasK && hasA && hasH) {
+    rank = side === 'JOKER'
+      ? { base: 'ロイヤル・キングダム', prefixWin: '伝説の', prefixLose: '御用・', highlight: ['♦J','♦Q','♦K','♦A','♥'] }
+      : { base: '鉄壁のSP総司令', prefixWin: '国家公安・', prefixLose: '警護完遂・', highlight: ['♦J','♦Q','♦K','♦A','♥'] };
+  } else if (hasQ && hasK && hasA) {
+    rank = side === 'JOKER'
+      ? { base: 'キング・オブ・ルート', prefixWin: '王者の', prefixLose: '現行犯・', highlight: ['♦Q','♦K','♦A'] }
+      : { base: '特命SP・ライン防衛隊', prefixWin: '鉄壁の', prefixLose: '無念の', highlight: ['♦Q','♦K','♦A'] };
+  } else if (hasA && hasH) {
+    rank = side === 'JOKER'
+      ? { base: 'ハイソ・怪盗貴族', prefixWin: '宵闇の', prefixLose: '調子乗り・', highlight: ['♦A','♥'] }
+      : { base: 'VIP警護・筆頭SP', prefixWin: '誇り高き', prefixLose: '本丸逃し・', highlight: ['♦A','♥'] };
+  } else if (hasJ && hasQ) {
+    rank = side === 'JOKER'
+      ? { base: '下町・コソ泥コンビ', prefixWin: '路地の', prefixLose: '説教確定・', highlight: ['♦J','♦Q'] }
+      : { base: '現場叩き上げ・機動SP', prefixWin: '足元の', prefixLose: '振り切れ・', highlight: ['♦J','♦Q'] };
+  } else if (hasH) {
+    rank = side === 'JOKER'
+      ? { base: 'ハート泥棒', prefixWin: '粋な', prefixLose: '手錠の', highlight: ['♥'] }
+      : { base: 'ハートの番人SP', prefixWin: '純情の', prefixLose: '殉職覚悟・', highlight: ['♥'] };
+  } else if (set.size >= 1) {
+    rank = side === 'JOKER'
+      ? { base: 'おみやげ泥棒', prefixWin: 'ひとまず', prefixLose: '証拠品・', highlight: [...set] }
+      : { base: '張り込み弁当班', prefixWin: 'カツ丼温か・', prefixLose: '冷めた・', highlight: [...set] };
+  } else {
+    rank = side === 'JOKER'
+      ? { base: '手ぶらで参上・透明怪盗', prefixWin: '影の', prefixLose: '赤面・', highlight: [] }
+      : { base: '迷子センター・交番SP', prefixWin: '執念の検挙班・', prefixLose: '始末書・', highlight: [] };
+  }
+
+  const label = `${isWinner ? rank.prefixWin : rank.prefixLose}${rank.base}`;
+  return { label, highlight: new Set(rank.highlight) };
+}
+
+function buildHeartHomageLine(winner, jokerItems, policeItems) {
+  const jHasH = (jokerItems || []).includes('♥');
+  const pHasH = (policeItems || []).includes('♥');
+  if (winner === 'JOKER' && jHasH) return '金品を盗むのは簡単だが、ハートまで盗むとはな……！';
+  if (winner === 'JOKER' && !jHasH) return '逃げ切りは見事だが、天下の大泥棒でもハートは盗めなかったな！';
+  if (winner === 'POLICE' && pHasH) return '金品を盗むのは簡単だが、ハートは簡単ではない――警護完遂だ！';
+  return 'ハートは奪ったが、手錠からは逃げ切れなかったな！';
+}
+
 const TURN_TIPS = {
   JOKER: {
     1: '『始動』さぁ…ルートを決めよう。一度入った場所にはダイヤカードを置いて行くのがJOKERの流儀だ。',
     2: '『ルート25』一筆書きの要領で11ターン逃げ切れば成功だ。縦横1マスずつしか移動出来ないぞ。',
-    3: '『怪盗』欲張るのはスマートじゃない…価値の高いものに絞るやり方もある（J:1 / Q:2 / K:3 / A:4 / ♥:5、8点以上で最高称号）。',
+    3: '『役作り』Q・K・Aの3連で「キング・オブ・ルート」、全5枚で「ロイヤル・キングダム」だ。',
     4: 'どこかの1部屋には警察を揺さぶる「裏ルート」が隠されている。踏んで初めて分かるぞ。',
     5: '折り返し地点。痕跡を見つかっても挑発のチャンスだ。',
     6: '行き止りには気をつけろ。不覚にも詰まったら…じっと耐える「潜伏（時効待ち）」だ。',
@@ -534,12 +584,12 @@ const TURN_TIPS = {
     8: 'ここから先は1手のミスが命取り。ダミーの匂いを残すように進路を折ろう。',
     9: '残りはわずか。警察の捜査範囲を肌で覚え、最短の逃げ道を選べ。',
     10: '前夜祭だ。追っ手の視界をすり抜け、最終ターンへ息を繋げ。',
-    11: 'ラストエスケープ！最後まで逃げ切れば、8点以上で「キングオブルート（King of Route）」だ。'
+    11: 'ラストエスケープ！最後まで逃げ切り、役と美学を刻め。'
   },
   POLICE: {
     1: '『事件発生』犯人はダイヤのカードを残して逃走…JOKERだ！縦横1マスしか移動出来ないぞ。初期エリアを配置せよ。',
     2: '痕跡（ST→2→3…）の連番が逃走ルートだ。お宝が消えたらそこを通過した証拠になる。',
-    3: 'お宝は盤面で視認できる（J:1 / Q:2 / K:3 / A:4 / ♥:5）。高価値のカードを保護するのも手だ。',
+    3: 'お宝は盤面で視認できる（J:1 / Q:2 / K:3 / A:4 / ♥:5）。Q・K・Aや♥の押収もSPの腕だ。',
     4: '空振りも情報だ。聞き込み証言が走ったらエリア・方角・足音をメモせよ。',
     5: '中盤戦。追い込むなら「移動で先回り」か「捜査で確定」か、決断の時だ。',
     6: '協力捜査なら♠と♣で挟み撃ち。張り込み班と足取り班の連携を意識しよう。',
@@ -550,36 +600,6 @@ const TURN_TIPS = {
     11: '最終捜査！サイレンを鳴らすのはお前たちだ。最後の包囲を完成させろ！'
   }
 };
-
-function getJokerTitleByScore(score, winner) {
-  if (winner === 'JOKER') {
-    if (score >= 8) return 'キングオブルート (King of Route)';
-    if (score >= 6) return 'ルパンの系譜';
-    if (score >= 4) return '月下の義賊';
-    if (score >= 2) return '影渡りの泥棒';
-    return '潜入ルーキー';
-  }
-  if (score >= 8) return '御用・大怪盗（記録は不滅）';
-  if (score >= 6) return '神出鬼没の怪盗';
-  if (score >= 4) return '指名手配犯';
-  if (score >= 2) return '夜道のコソ泥';
-  return '駆け出しスリ';
-}
-
-function getPoliceTitleByScore(score, winner) {
-  if (winner === 'POLICE') {
-    if (score >= 8) return '叩き上げのデカ長（伝説の特命班）';
-    if (score >= 6) return '湾岸のベテラン警部';
-    if (score >= 4) return '人情派の捜査一課係長';
-    if (score >= 2) return '現場叩き上げの巡査部長';
-    return '張り込み見習い刑事';
-  }
-  if (score >= 8) return '不屈の特命オヤジ刑事';
-  if (score >= 6) return 'コーヒー片手の老練警部';
-  if (score >= 4) return 'カツ丼が似合う捜査係長';
-  if (score >= 2) return '夜回り班の巡査部長';
-  return '交番の聞き込み番長';
-}
 
 const BGM_PATTERNS = {
   JOKER: { stepSec: 0.24, hat: true, bassType: 'square', leadType: 'sine', bassVol: 0.024, leadVol: 0.026, cutoff: 1900, bass: [110,110,146.83,130.81,110,164.81,146.83,123.47, 110,110,146.83,130.81,164.81,146.83,130.81,98.0], lead: [440,0,523.25,587.33,0,659.25,587.33,493.88, 440,523.25,0,587.33,659.25,0,523.25,440] },
@@ -794,7 +814,7 @@ function scheduleReconnect() {
   }, delay);
 }
 function applySnapshot(s) {
-  if (!state || !s) return;
+  if (!state || !s || state.phase === 'ENDED') return;
   state.turn = s.turn; state.stepCount = s.stepCount || 0; state.phase = s.phase; state.jokerPos = s.jokerPos;
   state.visited = new Set(s.visited || []); state.traces = s.traces || {}; state.spottedTraces = new Set(s.spottedTraces || []);
   state.treasures = s.treasures || {}; state.secretRouteKey = s.secretRouteKey || null; state.secretRouteUsed = !!s.secretRouteUsed;
@@ -831,6 +851,7 @@ function setupDataHandlers(conn) {
       state.radioMessages.unshift({ from: msg.from || '相手', turn: msg.turn || state.turn, text: msg.text || '' });
       renderRadioLog(); setMessage(`無線 ${msg.from || '相手'}`, msg.text || '', false);
     } else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
+      if (state.phase === 'ENDED') return;
       if (busy || currentQueueItem || queue.length) { pendingSnapshot = msg.snapshot; return; }
       applySnapshot(msg.snapshot);
     }
@@ -911,7 +932,6 @@ function pushTurnTipQueue(seq, role) {
   seq.push({ type: 'MSG', speaker, text: tip });
 }
 
-/* Ver.3.0: フェーズ遷移の重複整理 */
 function queueJokerPhase(seq, { playSilenceIfLast = false, includeTip = true } = {}) {
   const isLast = state.turn === 11;
   if (playSilenceIfLast && isLast) seq.push({ type: 'SILENCE_LAST' });
@@ -1016,7 +1036,8 @@ async function stepQueue() {
   if (busy) return;
   if (!queue.length) {
     currentQueueItem = null;
-    if (pendingSnapshot) { const snap = pendingSnapshot; pendingSnapshot = null; applySnapshot(snap); return; }
+    if (pendingSnapshot && state && state.phase !== 'ENDED') { const snap = pendingSnapshot; pendingSnapshot = null; applySnapshot(snap); return; }
+    pendingSnapshot = null;
     render();
     return;
   }
@@ -1224,8 +1245,9 @@ function onRoomClick(r, c) {
     }
 
     const markLabel = isFirst ? 'ST' : (wasWarp ? '裏ルート奇襲' : (state.stepCount <= 10 ? `♦${state.stepCount}` : '最終着地'));
+    const lootMsg = looted === '♥' ? '♡を奪取…！その瞳、いただきだ。' : `お宝 ${looted} を奪取！（${TREASURE_POINTS[looted]}点）`;
     const seq = [
-      { type: 'FLIP_REVEAL', key, icon: looted || (isFirst ? 'ST' : '×'), se: looted ? 'treasure' : 'miss', smoke: !!looted, speaker: 'JOKER', text: looted ? `お宝 ${looted} を奪取！（${TREASURE_POINTS[looted]}点）` : (isFirst ? '初期配置（ST）完了。さぁ、ここから逃走開始だ。' : `潜伏完了（${markLabel}）。足跡を刻んだ。`) },
+      { type: 'FLIP_REVEAL', key, icon: looted || (isFirst ? 'ST' : '×'), se: looted ? 'treasure' : 'miss', smoke: !!looted, speaker: 'JOKER', text: looted ? lootMsg : (isFirst ? '初期配置（ST）完了。さぁ、ここから逃走開始だ。' : `潜伏完了（${markLabel}）。足跡を刻んだ。`) },
       { type: 'FLIP_END', key }
     ];
     if (state.mode === 'CPU_JOKER') {
@@ -1249,7 +1271,8 @@ function onRoomClick(r, c) {
     const t = state.treasures[key];
     if (t) {
       state.policeProtected.push(t); delete state.treasures[key]; state.missStreak = 0;
-      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: `お宝 ${t} を保護！（${TREASURE_POINTS[t]}点）` }, { type: 'FLIP_END', key }]);
+      const msg = t === '♥' ? '♡を警護確保！最後の砦は渡さない。' : `お宝 ${t} を保護！（${TREASURE_POINTS[t]}点）`;
+      enqueue([{ type: 'FLIP_REVEAL', key, icon: t, se: 'treasure', speaker: '捜査本部', text: msg }, { type: 'FLIP_END', key }]);
     } else if (state.traces[key]) {
       const mark = state.traces[key] === 'ST' ? 'ST' : `♦${state.traces[key]}`;
       state.spottedTraces.add(key); state.missStreak = 0;
@@ -1409,7 +1432,7 @@ function cpuPoliceAct() {
   enqueue(seq);
 }
 
-function renderTreasureCardGrid(containerId, items) {
+function renderTreasureCardGrid(containerId, items, highlightSet) {
   const wrap = document.getElementById(containerId); const owned = new Set(items || []);
   const slots = [
     { code: '♦J', rank: 'J', suit: '♦', cls: 'diamond' }, { code: '♦Q', rank: 'Q', suit: '♦', cls: 'diamond' },
@@ -1418,31 +1441,35 @@ function renderTreasureCardGrid(containerId, items) {
   ];
   wrap.innerHTML = slots.map(s => {
     const has = owned.has(s.code);
+    const isHit = has && highlightSet && highlightSet.has(s.code);
     const bg = s.cls === 'heart' ? `<div class="t-bg-heart">♥</div>` : `<div class="t-bg-diamond"></div>`;
-    return `<div class="t-card ${s.cls} ${has ? '' : 'empty'}"><span class="t-corner">${s.suit}</span><div class="t-bg-shape">${bg}</div><span class="t-rank">${s.rank}</span></div>`;
+    return `<div class="t-card ${s.cls} ${has ? '' : 'empty'} ${isHit ? 'hit' : ''}"><span class="t-corner">${s.suit}</span><div class="t-bg-shape">${bg}</div><span class="t-rank">${s.rank}</span></div>`;
   }).join('');
 }
 
 function finishGame(winner) {
   state.phase = 'ENDED';
+  pendingSnapshot = null;
   const jScore = calcScore(state.jokerCollected); const pScore = calcScore(state.policeProtected);
-  const jTitle = getJokerTitleByScore(jScore, winner) + (state.jokerCollected.includes('♥') ? ' ／ ハート泥棒 (Heart Thief)' : '');
-  const pTitle = getPoliceTitleByScore(pScore, winner) + (state.policeProtected.includes('♥') ? ' ／ ♥警護' : '');
+  const jHand = evaluateTreasureHand(state.jokerCollected, 'JOKER', winner === 'JOKER');
+  const pHand = evaluateTreasureHand(state.policeProtected, 'POLICE', winner === 'POLICE');
+  const homage = buildHeartHomageLine(winner, state.jokerCollected, state.policeProtected);
+
   document.getElementById('winnerText').textContent = winner === 'POLICE' ? '警察勝利 — 逮捕＆連行完了' : 'JOKER勝利 — 逃げ切り達成';
-  document.getElementById('jokerTitle').textContent = jTitle; document.getElementById('policeTitle').textContent = pTitle;
-  document.getElementById('jokerScore').textContent = `獲得スコア：${jScore}点（記録保持・減点なし）`;
-  document.getElementById('policeScore').textContent = `保護スコア：${pScore}点`;
+  document.getElementById('jokerTitle').textContent = jHand.label;
+  document.getElementById('policeTitle').textContent = pHand.label;
+  document.getElementById('jokerScore').textContent = `役スコア：${jScore}点（記録保持・減点なし）`;
+  document.getElementById('policeScore').textContent = `押収／警護スコア：${pScore}点`;
   document.getElementById('jokerResultCard').classList.toggle('win', winner === 'JOKER');
   document.getElementById('policeResultCard').classList.toggle('win', winner === 'POLICE');
   document.getElementById('jokerWinChip').classList.toggle('hidden', winner !== 'JOKER');
   document.getElementById('policeWinChip').classList.toggle('hidden', winner !== 'POLICE');
-  renderTreasureCardGrid('jokerCards', state.jokerCollected); renderTreasureCardGrid('policeCards', state.policeProtected);
-  const line = state.humanRole === 'JOKER'
-    ? (winner === 'JOKER' ? `逃げ切り達成！『${jTitle}』として闇へ消えた。` : `無念の逮捕…だが奪った${jScore}点の記録は消えない。`)
-    : (winner === 'POLICE' ? `逮捕完了！『${pTitle}』の連携がJOKERを裁いた。` : `追い込めず…『${pTitle}』として悔しさを胸に次なる夜へ。`);
-  document.getElementById('resultEpilogue').textContent = line;
+  renderTreasureCardGrid('jokerCards', state.jokerCollected, jHand.highlight);
+  renderTreasureCardGrid('policeCards', state.policeProtected, pHand.highlight);
+  document.getElementById('resultEpilogue').textContent = homage;
+
   enqueue([
-    { type: 'MSG', speaker: '決着', text: line },
+    { type: 'MSG', speaker: '銭形オマージュ', text: homage },
     { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ', duration: 3500 },
     { type: 'RUN', fn: () => { if (winner === 'JOKER') seJokerFinish(); startBgm('ENDING'); openModal('resultModal'); } }
   ]);
