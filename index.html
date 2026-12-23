@@ -1073,7 +1073,9 @@ function queueJokerPhase(seq, { playSilenceIfLast = false, includeTip = true } =
     kicker: isLast ? 'FINAL' : `TURN ${state.turn}`,
     title: isLast ? 'ラストエスケープ' : 'JOKERサイド',
     sub: isLast ? '逃げ切れ！' : 'ルートを決めよう…',
-    duration: 3000
+    duration: 3000,
+    afterSpeaker: 'JOKER',
+    afterText: isLast ? '最終ターンだ。最後まで逃げ切り、夜に名を刻め。' : 'お宝を奪い、11ターン逃げ切れ。痕跡にダイヤを残すのが俺の流儀だ。'
   });
   if (includeTip) pushTurnTipQueue(seq, 'JOKER');
 }
@@ -1095,7 +1097,11 @@ function queuePolicePhase(seq, { isInitial = false, includeTip = true } = {}) {
     kicker: isInitial ? '事件発生' : (isLast ? 'FINAL' : `TURN ${state.turn}`),
     title: isInitial ? '捜査開始' : (isLast ? '最終捜査' : '警察サイド'),
     sub: isInitial ? '犯人はダイヤのカードを残し逃走…JOKERだ！' : '包囲網を展開せよ',
-    duration: isInitial ? 3200 : 2800
+    duration: isInitial ? 3200 : 2800,
+    afterSpeaker: '捜査本部',
+    afterText: isInitial
+      ? '犯人はダイヤのカードを残し逃走…JOKERだ！宿敵を包囲し、お宝を守り抜け。'
+      : (isLast ? '最終捜査だ。最後の包囲を完成させ、JOKERを逮捕しろ！' : '包囲網を展開せよ。移動か捜査の1手を選ぼう。')
   });
   if (includeTip) pushTurnTipQueue(seq, 'POLICE');
 }
@@ -1180,6 +1186,9 @@ async function stepQueue() {
     el.classList.add('show');
     await sleep(Math.max(3000, it.duration || 4000));
     el.classList.remove('show');
+    if (it.afterSpeaker || it.afterText) {
+      setMessage(it.afterSpeaker || 'SYSTEM', it.afterText || '', false);
+    }
     busy = false; stepQueue(); return;
   }
   if (it.type === 'SILENCE_LAST') {
@@ -1263,17 +1272,23 @@ function startGame(mode) {
 
   if (mode === 'CPU_JOKER') {
     const seq = [
-      { type: 'CUTIN', kicker: 'JOKERの犯行', title: '始動', sub: 'さぁ…ルートを決めよう', duration: 3500 }
+      {
+        type: 'CUTIN',
+        kicker: 'JOKERの犯行',
+        title: '始動',
+        sub: 'さぁ…ルートを決めよう',
+        duration: 3500,
+        afterSpeaker: 'JOKER',
+        afterText: 'さぁ…ルートを決めよう。お宝を奪い、11ターン逃げ切る。ダイヤの痕跡を残すのが俺の流儀だ。'
+      }
     ];
     pushTurnTipQueue(seq, 'JOKER');
-    pushUniqueMsg(seq, 'JOKER', 'さぁ…ルートを決めよう。一度入った場所にはダイヤのカードを置いて行くのが流儀だ。');
     enqueue(seq);
   } else {
     const seq = [
       { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: '犯人はダイヤのカードを残し逃走…JOKERだ！', onDone: cpuJokerAct }
     ];
     queuePolicePhase(seq, { isInitial: true, includeTip: true });
-    pushUniqueMsg(seq, '捜査本部', '犯人はダイヤのカードを残し逃走…JOKERだ！捜査エリアを展開せよ。');
     enqueue(seq);
   }
 }
