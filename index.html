@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>奪還と逃走！ルート25 Ver.4.0</title>
+<title>奪還と逃走！ルート25 Ver.4.1</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -300,7 +300,7 @@
         <span style="color:#ff6b74;">♦</span>
         <span style="color:#ff8fb8;">♥</span>
       </div>
-      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.4.0）</div>
+      <div class="poster-credit">制作：美理慈庵 ／ 企画：料理長K（Ver.4.1）</div>
     </div>
 
     <div id="rejoinBanner" class="rejoin-banner hidden">
@@ -510,7 +510,7 @@
 const PEER_CONFIG = {
   httpsUrl: 'https://four51k1-peer-server.onrender.com',
   peerOptions: { host: 'four51k1-peer-server.onrender.com', port: 443, path: '/', secure: true },
-  storageKey: 'route25_peer_session_v4_0'
+  storageKey: 'route25_peer_session_v4_1'
 };
 const JOKER_TAUNT = 'ふっ…見つけたか、だがそこにはもういないぜ？';
 
@@ -523,7 +523,7 @@ const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、�
 
 function calcScore(list) { return (list || []).reduce((sum, code) => sum + (TREASURE_POINTS[code] || 0), 0); }
 
-/* Ver.4.0: お宝役（ハンド）称号システム */
+/* Ver.4.1: お宝役（ハンド）称号システム */
 function evaluateTreasureHand(items, side, isWinner) {
   const set = new Set(items || []);
   const hasJ = set.has('♦J'), hasQ = set.has('♦Q'), hasK = set.has('♦K'), hasA = set.has('♦A'), hasH = set.has('♥');
@@ -563,13 +563,20 @@ function evaluateTreasureHand(items, side, isWinner) {
   return { label, highlight: new Set(rank.highlight) };
 }
 
+/* Ver.4.1: 事実ベースの銭形オマージュ（矛盾ゼロ） */
 function buildHeartHomageLine(winner, jokerItems, policeItems) {
-  const jHasH = (jokerItems || []).includes('♥');
-  const pHasH = (policeItems || []).includes('♥');
-  if (winner === 'JOKER' && jHasH) return '金品を盗むのは簡単だが、ハートまで盗むとはな……！';
-  if (winner === 'JOKER' && !jHasH) return '逃げ切りは見事だが、天下の大泥棒でもハートは盗めなかったな！';
-  if (winner === 'POLICE' && pHasH) return '金品を盗むのは簡単だが、ハートは簡単ではない――警護完遂だ！';
-  return 'ハートは奪ったが、手錠からは逃げ切れなかったな！';
+  const jSet = new Set(jokerItems || []);
+  const pSet = new Set(policeItems || []);
+  const jHasH = jSet.has('♥');
+  const pHasH = pSet.has('♥');
+
+  if (winner === 'JOKER') {
+    if (jHasH) return '金品を盗むのは簡単だが、ハートまで盗むとはな……！';
+    return '逃げ切りは見事だが、天下の大泥棒でもハートは盗めなかったな！';
+  }
+  if (jHasH) return 'ハートは奪ったが、手錠からは逃げ切れなかったな！';
+  if (pHasH) return '金品を盗むのは簡単だが、ハートは簡単ではない――警護完遂だ！';
+  return 'お宝は手つかずか…だが、逃がしはせん！逮捕完了だ！';
 }
 
 const TURN_TIPS = {
@@ -826,6 +833,7 @@ function applySnapshot(s) {
   state.policeStaleTurns = s.policeStaleTurns || 0; state.lastPoliceAreaKey = s.lastPoliceAreaKey || null;
   state.lastJokerLootCount = s.lastJokerLootCount || 0;
   state.missStreak = s.missStreak || 0; state.jokerHiding = !!s.jokerHiding;
+  state.revealCell = null;
   if (Array.isArray(s.radioMessages)) { state.radioMessages = s.radioMessages; renderRadioLog(); }
   if (Array.isArray(s.logs)) state.logs = s.logs;
   if (Array.isArray(s.shownTips)) state.shownTips = new Set(s.shownTips);
@@ -938,6 +946,7 @@ function queueJokerPhase(seq, { playSilenceIfLast = false, includeTip = true } =
   seq.push({
     type: 'RUN',
     fn: () => {
+      state.revealCell = null;
       state.phase = 'JOKER';
       viewRole = 'JOKER';
       if (!(playSilenceIfLast && isLast)) syncBgmForTurn();
@@ -957,6 +966,7 @@ function queuePolicePhase(seq, { isInitial = false, includeTip = true } = {}) {
   seq.push({
     type: 'RUN',
     fn: () => {
+      state.revealCell = null;
       state.phase = 'POLICE';
       viewRole = 'POLICE';
       state.policeActionUsed = false;
@@ -968,8 +978,8 @@ function queuePolicePhase(seq, { isInitial = false, includeTip = true } = {}) {
     type: 'CUTIN',
     kicker: isInitial ? '捜査本部' : (isLast ? 'FINAL' : `TURN ${state.turn}`),
     title: isInitial ? '始動' : (isLast ? '最終捜査' : '警察サイド'),
-    sub: isInitial ? '犯人はダイヤのカードを残して逃走…JOKERだ！' : '包囲網を展開せよ',
-    duration: isInitial ? 3500 : 3000
+    sub: isInitial ? '初期エリア（♠）を配置せよ' : '包囲網を展開せよ',
+    duration: isInitial ? 3200 : 2800
   });
   if (includeTip) pushTurnTipQueue(seq, 'POLICE');
 }
@@ -1212,7 +1222,6 @@ function onRoomClick(r, c) {
     if (!canJokerEnter(key)) return;
     const isFirst = !state.jokerPos;
 
-    /* 初手配置はお宝の部屋に置かせない（お宝は動かさず注意文を出して再選択させる） */
     if (isFirst && state.treasures[key]) {
       seMiss();
       setMessage('JOKER', '初手からは取れないぞ！お宝の部屋には置けないから別の部屋を選べ。');
@@ -1261,7 +1270,9 @@ function onRoomClick(r, c) {
     const pos = getActiveBuddyPos();
     if (!pos || !areaRooms(pos).includes(key)) return;
     seClick(); state.policeActionUsed = true; state.policeStep = 'DONE';
-    if (key === state.jokerPos) {
+
+    /* Ver.4.1: T1（初手配置直後）は一撃逮捕を防止し、捜査・痕跡確認へ回す */
+    if (key === state.jokerPos && state.turn >= 2) {
       enqueue([
         { type: 'FLIP_REVEAL', key, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査本部', text: 'JOKERを逮捕！包囲網が完璧にハマった！' },
         { type: 'RUN', fn: () => finishGame('POLICE') }
@@ -1386,7 +1397,7 @@ function cpuPoliceAct() {
 
   const currentScore = areaScore(state.area);
   const candidates = getAdjacentAreas(state.area);
-  const shouldMove = candidates.length > 0 && (lootIncreased || currentScore <= 4 || (state.policeStaleTurns || 0) >= 1);
+  const shouldMove = state.turn >= 2 && candidates.length > 0 && (lootIncreased || currentScore <= 4 || (state.policeStaleTurns || 0) >= 1);
   if (shouldMove) {
     candidates.sort((a, b) => areaScore(b) - areaScore(a));
     const best = candidates[0];
@@ -1402,7 +1413,7 @@ function cpuPoliceAct() {
   const traceHit = unsearched.find(k => state.traces[k] && !state.spottedTraces.has(k));
   const target = traceHit || unsearched[0] || rooms[0];
   state.searchedRooms.add(target);
-  if (target === state.jokerPos) {
+  if (target === state.jokerPos && state.turn >= 2) {
     enqueue([
       { type: 'FLIP_REVEAL', key: target, icon: '🚨', se: 'siren', patrol: true, speaker: '捜査無線', text: '逮捕完了！JOKERのルートはここで途絶えた！' },
       { type: 'RUN', fn: () => finishGame('POLICE') }
