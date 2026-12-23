@@ -238,6 +238,11 @@
     background: linear-gradient(180deg, #f3d078, #c99b37);
     color: #111; border-color: #ffe7a6; font-weight: 900; padding: 3px 9px; font-size: 11.5px;
   }
+  .radio-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 16px; height: 16px; padding: 0 4px; margin-left: 3px;
+    border-radius: 999px; background: var(--crimson); color: #fff; font-size: 10px; font-weight: 900;
+  }
   .cmd-bar { display: flex; align-items: center; gap: 6px; }
   .cmd-slots { display: flex; flex: 1; gap: 6px; align-items: center; }
   .cmd-slots button { flex: 1; height: 44px; padding: 0 7px; font-size: 14px; font-weight: 900; white-space: nowrap; }
@@ -245,21 +250,27 @@
 
   .cutin { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0); background: linear-gradient(90deg, #000, rgba(220,63,70,0.48), rgba(232,190,90,0.38), #000); border-top: 4px solid var(--accent); border-bottom: 4px solid var(--accent); box-shadow: 0 0 0 22dvh rgba(0,0,0,0.62); padding: 22px 12px; text-align: center; z-index: 45; pointer-events: none; transition: transform 0.2s ease; }
   .cutin.show { transform: translateY(-50%) scaleY(1); }
+  .cutin.silent-final { background: #030509; border-top-color: #2b354a; border-bottom-color: #2b354a; box-shadow: 0 0 0 22dvh #030509; }
   .cutin-kicker { font-size: 13px; font-weight: 900; letter-spacing: 0.3em; color: #ff7b82; }
   .cutin-title { font-size: clamp(30px, 9vw, 44px); font-weight: 900; letter-spacing: 0.14em; color: #fff; }
   .cutin-sub { font-size: 14px; font-weight: 800; color: var(--accent); margin-top: 6px; }
 
   .overlay, .modal { position: fixed; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 14px; text-align: center; z-index: 60; gap: 10px; }
   .overlay { background: repeating-linear-gradient(-45deg, rgba(12,8,10,0.97), rgba(12,8,10,0.97) 18px, rgba(217,67,67,0.28) 18px, rgba(217,67,67,0.28) 36px); }
-  .overlay.silence { background: rgba(3, 5, 9, 0.97); }
   .modal { background: rgba(5,8,13,0.9); }
   .overlay.show, .modal.show { display: flex; }
   .incident-banner { font-size: 32px; font-weight: 900; letter-spacing: 0.26em; color: #ffe39b; }
   .keepout-tag { border: 3px solid var(--crimson); color: #ffb4b4; background: rgba(217,67,67,0.28); padding: 5px 14px; font-weight: 900; letter-spacing: 0.28em; }
   .modal-box { width: 100%; max-width: 424px; max-height: 88dvh; overflow-y: auto; text-align: left; }
   .tip-card { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 11px; margin-bottom: 7px; font-size: 13.5px; line-height: 1.55; }
-  .radio-log { display: flex; flex-direction: column; gap: 5px; max-height: 180px; overflow-y: auto; margin: 8px 0; }
+  .radio-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .radio-tabs button { flex: 1; font-size: 11px; padding: 5px 4px; }
+  .radio-tabs button.active { border-color: var(--club); background: rgba(40, 199, 138, 0.22); color: #c7f9e5; }
+  .radio-typing { font-size: 11px; color: #9ff0cf; min-height: 16px; margin-bottom: 4px; font-weight: 700; }
+  .radio-log { display: flex; flex-direction: column; gap: 5px; max-height: 190px; overflow-y: auto; margin: 6px 0; }
   .radio-msg { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }
+  .radio-msg.self { border-color: rgba(40, 199, 138, 0.65); background: rgba(16, 42, 36, 0.8); }
+  .radio-msg.pin { border-color: rgba(232, 190, 90, 0.7); }
   .radio-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
   .radio-presets button { font-size: 11.5px; padding: 5px 7px; }
   .hidden { display: none !important; }
@@ -417,7 +428,7 @@
           <div class="row" style="gap:4px;">
             <button id="btnMsgSend" class="msg-send-btn" onclick="onMsgSendClick()" disabled>送る</button>
             <button style="border-color:var(--accent);color:#ffe7a6;" onclick="openTipModal()">💡指南</button>
-            <button id="btnRadio" class="hidden" style="border-color:var(--club);color:#9ff0cf;" onclick="openModal('radioModal')">無線</button>
+            <button id="btnRadio" class="hidden" style="border-color:var(--club);color:#9ff0cf;" onclick="openRadioModal()">無線<span id="radioBadge" class="radio-badge hidden">0</span></button>
             <button id="btnAudio" onclick="toggleAudio()">音:ON</button>
             <button onclick="openModal('logModal')">履歴</button>
           </div>
@@ -460,12 +471,21 @@
 <div id="radioModal" class="modal" onclick="closeModal('radioModal')">
   <div class="card modal-box" style="border-color:var(--club);" onclick="event.stopPropagation()">
     <div class="between" style="margin-bottom:6px;">
-      <strong style="color:#9ff0cf;">♠♣ 無線連絡（作戦会議）</strong>
-      <button style="padding:4px 8px;font-size:12px;" onclick="closeModal('radioModal')">閉じる</button>
+      <strong style="color:#9ff0cf;">♠♣ 作戦会議チャット</strong>
+      <div class="row" style="gap:4px;">
+        <button class="primary" style="padding:4px 7px;font-size:11px;" onclick="sendAreaPinRadio()">📍エリア共有</button>
+        <button style="padding:4px 8px;font-size:12px;" onclick="closeModal('radioModal')">閉じる</button>
+      </div>
+    </div>
+    <div class="radio-tabs" id="radioTabs">
+      <button class="active" data-cat="MOVE" onclick="setRadioCategory('MOVE')">包囲・移動</button>
+      <button data-cat="SEARCH" onclick="setRadioCategory('SEARCH')">捜査・お宝</button>
+      <button data-cat="ALERT" onclick="setRadioCategory('ALERT')">JOKER警戒</button>
     </div>
     <div class="radio-presets" id="radioPresets"></div>
+    <div class="radio-typing" id="radioTyping"></div>
     <div class="invite-row">
-      <input id="radioInput" type="text" maxlength="40" placeholder="短文（40文字まで）" />
+      <input id="radioInput" type="text" maxlength="40" placeholder="短文（40文字まで）" oninput="notifyRadioTyping()" />
       <button class="club" onclick="sendRadioInput()">送信</button>
     </div>
     <div class="radio-log" id="radioLog"></div>
@@ -526,7 +546,11 @@ const ROWS_5 = ['A', 'B', 'C', 'D', 'E'];
 const TREASURES_POOL = ['♦J', '♦Q', '♦K', '♦A', '♥'];
 const VALID_TREASURES = new Set(TREASURES_POOL);
 const TREASURE_POINTS = { '♦J': 1, '♦Q': 2, '♦K': 3, '♦A': 4, '♥': 5 };
-const RADIO_PRESETS = ['ダイヤの臭いがする！', 'そっちは移動、こっちで捜査する', '了解、任せた！', '足取りを追い詰めよう', 'ラスト1手、ヤマを張れ！'];
+const RADIO_PRESETS_BY_CAT = {
+  MOVE: ['そっちは移動、こっちで捜査する', '隣接エリアへ寄って挟み撃ち！', '中央ラインを押さえよう', '出口を塞ぐぞ、了解？'],
+  SEARCH: ['ダイヤの臭いがする！', '未捜査の部屋を優先しよう', 'お宝の気配あり、慎重に', '♠と♣で担当を分けよう'],
+  ALERT: ['足取りを追い詰めよう', '挑発された！折り返し警戒', '潜伏の可能性あり、ヤマを張れ', 'ラスト1手、包囲を完成させろ！']
+};
 
 function calcScore(list) { return (list || []).reduce((sum, code) => sum + (TREASURE_POINTS[code] || 0), 0); }
 
@@ -625,7 +649,7 @@ const BGM_PATTERNS = {
   ENDING: { stepSec: 0.46, hat: false, bassType: 'sine', leadType: 'sine', bassVol: 0.04, leadVol: 0.036, cutoff: 3400, bass: [261.63,0,220.0,0,196.0,0,174.61,196.0, 220.0,0,196.0,0,164.81,0,174.61,130.81], lead: [783.99,880.0,783.99,659.25,587.33,659.25,523.25,0, 659.25,783.99,659.25,587.33,523.25,493.88,523.25,0] }
 };
 
-let audioCtx = null, masterBus = null, delaySend = null, soundOn = true, bgmTimer = null, bgmStep = 0, nextNoteTime = 0, currentBgmMode = 'NONE';
+let audioCtx = null, masterBus = null, delaySend = null, soundOn = true, bgmTimer = null, bgmStep = 0, nextNoteTime = 0, currentBgmMode = 'NONE', silentFinalPending = false;
 function ensureAudio() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -641,7 +665,7 @@ function ensureAudio() {
   }
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
-function toggleAudio() { soundOn = !soundOn; document.getElementById('btnAudio').textContent = `音:${soundOn ? 'ON' : 'OFF'}`; if (!soundOn) stopBgm(); else if (state) startBgm(currentBgmMode); }
+function toggleAudio() { soundOn = !soundOn; document.getElementById('btnAudio').textContent = `音:${soundOn ? 'ON' : 'OFF'}`; if (!soundOn) stopBgm(); else if (state && !silentFinalPending) startBgm(currentBgmMode); }
 function scheduleToneAt(freq, startTime, dur, type = 'triangle', gainVal = 0.05, cutoff = 2600, panVal = 0) {
   if (!soundOn || !audioCtx || !masterBus || freq <= 0) return;
   const osc = audioCtx.createOscillator(), filter = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
@@ -697,7 +721,7 @@ function startBgm(mode) {
   if (!soundOn || !audioCtx || mode === 'NONE') return;
   const p = BGM_PATTERNS[mode] || BGM_PATTERNS.JOKER; if (switched) bgmStep = 0; nextNoteTime = audioCtx.currentTime + 0.04;
   bgmTimer = setInterval(() => {
-    if (!soundOn || !audioCtx) return;
+    if (!soundOn || !audioCtx || silentFinalPending) return;
     while (nextNoteTime < audioCtx.currentTime + 0.14) {
       const i = bgmStep % p.bass.length, dur = p.stepSec * 0.9;
       scheduleToneAt(p.bass[i], nextNoteTime, dur, p.bassType, p.bassVol, Math.min(1400, p.cutoff * 0.6), -0.14);
@@ -820,7 +844,8 @@ function updateNextButton() {
 let lobbyMode = 'VS', hostRole = 'JOKER', peer = null, dataConn = null, peerConnected = false, peerConnecting = false;
 let netSession = { roomId: '', playerId: '', mode: 'VS', role: 'JOKER', seq: 0 };
 let pendingPeerQueue = [], pendingSnapshot = null, reconnectTimer = null, reconnectAttempts = 0, lastPeerMode = null, lastPeerTargetId = null;
-let lastRemoteSeq = 0;
+let lastRemoteSeq = 0, unreadRadioCount = 0, remoteTypingTimer = null, lastTypingSentAt = 0;
+let activeRadioCategory = 'MOVE';
 
 function sanitizeRoomId(raw) { return String(raw || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20); }
 function sanitizeText(raw, maxLen = 80) { return String(raw || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen); }
@@ -895,6 +920,24 @@ function scheduleReconnect() {
     else if (lastPeerMode === 'HOST') createPeerHostRoom(netSession.roomId, true);
   }, delay);
 }
+function mergeRadioMessages(localList, remoteList) {
+  const seen = new Set();
+  const merged = [];
+  for (const m of [...(remoteList || []), ...(localList || [])]) {
+    if (!m || !m.text) continue;
+    const key = `${m.turn || 0}|${m.from || ''}|${m.text}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push({
+      from: sanitizeText(m.from || '相手', 12),
+      turn: Math.max(1, Math.min(11, Number(m.turn) || 1)),
+      text: sanitizeText(m.text, 40),
+      self: !!m.self,
+      pin: !!m.pin
+    });
+  }
+  return merged.slice(0, 60);
+}
 function applySnapshot(s) {
   if (!state || !isValidSnapshot(s) || state.phase === 'ENDED') return;
   state.turn = s.turn;
@@ -934,11 +977,7 @@ function applySnapshot(s) {
   state.sirenPlayed = !!s.sirenPlayed;
   state.revealCell = null;
   if (Array.isArray(s.radioMessages)) {
-    state.radioMessages = s.radioMessages.slice(0, 50).map(m => ({
-      from: sanitizeText(m && m.from || '相手', 12),
-      turn: Math.max(1, Math.min(11, Number(m && m.turn) || state.turn)),
-      text: sanitizeText(m && m.text || '', 40)
-    }));
+    state.radioMessages = mergeRadioMessages(state.radioMessages, s.radioMessages);
     renderRadioLog();
   }
   if (Array.isArray(s.logs)) state.logs = s.logs.slice(0, 120).map(l => sanitizeText(l, 120));
@@ -947,7 +986,8 @@ function applySnapshot(s) {
     finishGame(calcScore(state.policeProtected) > calcScore(state.jokerCollected) ? 'POLICE' : 'JOKER');
     return;
   }
-  syncBgmForTurn(); render();
+  if (!silentFinalPending) syncBgmForTurn();
+  render();
 }
 function setupDataHandlers(conn) {
   if (dataConn && dataConn !== conn) { try { dataConn.close(); } catch (e) {} }
@@ -971,16 +1011,27 @@ function setupDataHandlers(conn) {
     }
     if (msg.type === 'HELLO' && state && state.phase !== 'ENDED') {
       syncSnapshotToPeer();
+    } else if (msg.type === 'TYPING') {
+      const from = sanitizeText(msg.from || '相棒', 12);
+      const el = document.getElementById('radioTyping');
+      if (el) el.textContent = `${from} が作戦を入力中…`;
+      if (remoteTypingTimer) clearTimeout(remoteTypingTimer);
+      remoteTypingTimer = setTimeout(() => { if (el) el.textContent = ''; }, 1800);
     } else if (msg.type === 'RADIO' && state) {
       const from = sanitizeText(msg.from || '相手', 12);
       const text = sanitizeText(msg.text || '', 40);
       if (!text) return;
-      state.radioMessages.unshift({ from, turn: state.turn, text });
+      const pin = !!msg.pin;
+      state.radioMessages.unshift({ from, turn: state.turn, text, self: false, pin });
+      if (!document.getElementById('radioModal').classList.contains('show')) {
+        unreadRadioCount += 1;
+        updateRadioBadge();
+      }
       renderRadioLog();
       setMessage(`無線 ${from}`, text, false);
     } else if (msg.type === 'SYNC_STATE' && state && msg.snapshot) {
       if (state.phase === 'ENDED' || !isValidSnapshot(msg.snapshot)) return;
-      if (busy || currentQueueItem || queue.length || typewriterTimer) { pendingSnapshot = msg.snapshot; return; }
+      if (busy || currentQueueItem || queue.length || typewriterTimer || silentFinalPending) { pendingSnapshot = msg.snapshot; return; }
       applySnapshot(msg.snapshot);
     }
   });
@@ -1042,6 +1093,46 @@ function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function isCoop() { return state && state.mode === 'COOP_POLICE'; }
 
+function updateRadioBadge() {
+  const badge = document.getElementById('radioBadge');
+  if (!badge) return;
+  badge.textContent = String(unreadRadioCount);
+  badge.classList.toggle('hidden', unreadRadioCount <= 0);
+}
+function openRadioModal() {
+  unreadRadioCount = 0;
+  updateRadioBadge();
+  renderRadioPresets();
+  renderRadioLog();
+  openModal('radioModal');
+}
+function setRadioCategory(cat) {
+  activeRadioCategory = cat;
+  document.querySelectorAll('#radioTabs button').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+  renderRadioPresets();
+}
+function notifyRadioTyping() {
+  if (!state || !peerConnected) return;
+  const now = Date.now();
+  if (now - lastTypingSentAt < 900) return;
+  lastTypingSentAt = now;
+  const from = state.activeBuddy === 'CLUB' ? '♣' : '♠';
+  sendPeerData({ type: 'TYPING', from });
+}
+function sendAreaPinRadio() {
+  if (!state) return;
+  const pos = getActiveBuddyPos();
+  if (!pos) {
+    sendRadioMessage('照射エリアをこれから選定する');
+    return;
+  }
+  const rooms = areaRooms(pos).map(k => {
+    const [r, c] = k.split(',').map(Number);
+    return `${ROWS_5[r]}${COLS_5[c]}`;
+  }).join('/');
+  sendRadioMessage(`📍${areaCode(pos.r, pos.c)}展開中（${rooms}）`, true);
+}
+
 function openTipModal() {
   if (!state) return; seClick();
   const side = state.humanRole === 'JOKER' ? 'JOKER' : 'POLICE';
@@ -1067,7 +1158,7 @@ function pushUniqueMsg(seq, speaker, text, witness = false) {
 
 function queueJokerPhase(seq, { playSilenceIfLast = false, includeTip = true } = {}) {
   const isLast = state.turn === 11;
-  if (playSilenceIfLast && isLast) seq.push({ type: 'SILENCE_LAST' });
+  if (playSilenceIfLast && isLast) seq.push({ type: 'SILENCE_FINAL_BANNER' });
   seq.push({
     type: 'RUN',
     fn: () => {
@@ -1148,14 +1239,30 @@ function syncSnapshotToPeer() {
     }
   });
 }
-function initRadioPresets() { const wrap = document.getElementById('radioPresets'); wrap.innerHTML = ''; RADIO_PRESETS.forEach(txt => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => sendRadioMessage(txt); wrap.appendChild(b); }); }
-function sendRadioMessage(text) {
+function renderRadioPresets() {
+  const wrap = document.getElementById('radioPresets');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const list = RADIO_PRESETS_BY_CAT[activeRadioCategory] || RADIO_PRESETS_BY_CAT.MOVE;
+  list.forEach(txt => {
+    const b = document.createElement('button');
+    b.textContent = txt;
+    b.onclick = () => sendRadioMessage(txt);
+    wrap.appendChild(b);
+  });
+}
+function sendRadioMessage(text, pin = false) {
   const clean = sanitizeText(text, 40); if (!clean || !state) return; seClick(); const from = state.activeBuddy === 'CLUB' ? '♣' : '♠';
-  state.radioMessages.unshift({ from, turn: state.turn, text: clean }); renderRadioLog();
-  setMessage(`無線 ${from}`, clean, false); sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean });
+  state.radioMessages.unshift({ from, turn: state.turn, text: clean, self: true, pin }); renderRadioLog();
+  setMessage(`無線 ${from}`, clean, false); sendPeerData({ type: 'RADIO', from, turn: state.turn, text: clean, pin });
 }
 function sendRadioInput() { const inp = document.getElementById('radioInput'); sendRadioMessage(inp.value); inp.value = ''; }
-function renderRadioLog() { if (!state) return; document.getElementById('radioLog').innerHTML = state.radioMessages.map(m => `<div class="radio-msg"><strong>${m.from}</strong> (T${m.turn})：${m.text}</div>`).join(''); }
+function renderRadioLog() {
+  if (!state) return;
+  document.getElementById('radioLog').innerHTML = state.radioMessages.map(m =>
+    `<div class="radio-msg ${m.self ? 'self' : ''} ${m.pin ? 'pin' : ''}"><strong>${m.from}</strong> (T${m.turn})：${m.text}</div>`
+  ).join('');
+}
 function buildRoads() { const svg = document.getElementById('roadLayer'); let h = ''; for (let i = 1; i <= 4; i++) { const p = i * 20; h += `<line x1="0" y1="${p}" x2="100" y2="${p}" stroke="var(--road)" stroke-width="1.8"/><line x1="${p}" y1="0" x2="${p}" y2="100" stroke="var(--road)" stroke-width="1.8"/>`; } svg.innerHTML = h; }
 function enqueue(items) { queue.push(...items); stepQueue(); }
 
@@ -1182,7 +1289,7 @@ function rollWitnessHint(searchedKey) {
     line = `ここから「${ns}・${ew}」方面へ抜ける気配。`;
   }
   state.logs.unshift(`T${state.turn} [聞き込み] ${line}`);
-  if (isCoop()) { state.radioMessages.unshift({ from: '聞き込み', turn: state.turn, text: line }); renderRadioLog(); }
+  if (isCoop()) { state.radioMessages.unshift({ from: '聞き込み', turn: state.turn, text: line, self: false, pin: true }); renderRadioLog(); }
   return line;
 }
 
@@ -1200,34 +1307,35 @@ async function stepQueue() {
   const it = currentQueueItem;
   if (it.speaker || it.text) setMessage(it.speaker || 'SYSTEM', it.text || '', !!it.witness);
 
+  if (it.type === 'SILENCE_FINAL_BANNER') {
+    silentFinalPending = true;
+    stopBgm(); currentBgmMode = 'NONE';
+    const el = document.getElementById('cutin');
+    el.classList.add('silent-final');
+    document.getElementById('cutinKicker').textContent = 'FINAL TURN';
+    document.getElementById('cutinTitle').textContent = '静寂';
+    document.getElementById('cutinSub').textContent = '';
+    el.classList.add('show');
+    await sleep(3000);
+    el.classList.remove('show', 'silent-final');
+    silentFinalPending = false;
+    startBgm('LAST');
+    busy = false; stepQueue(); return;
+  }
   if (it.type === 'CUTIN') {
     const el = document.getElementById('cutin');
+    el.classList.remove('silent-final');
     document.getElementById('cutinKicker').textContent = it.kicker || '';
     document.getElementById('cutinTitle').textContent = it.title;
     document.getElementById('cutinSub').textContent = it.sub || '';
     el.classList.add('show');
-    await sleep(Math.max(3000, it.duration || 4000));
+    await sleep(Math.max(3000, it.duration || 3000));
     el.classList.remove('show');
-    busy = false; stepQueue(); return;
-  }
-  if (it.type === 'SILENCE_LAST') {
-    stopBgm(); currentBgmMode = 'NONE';
-    const ov = document.getElementById('overlay');
-    ov.classList.add('silence', 'show');
-    document.getElementById('overlayKeepout').style.display = 'none';
-    document.getElementById('overlayIncident').textContent = '……';
-    document.getElementById('overlayTitle').textContent = '静寂のカウントダウン';
-    document.getElementById('overlaySub').textContent = '最終局面へ移行します…';
-    for (let s = 2; s >= 1; s--) { document.getElementById('overlayTimer').textContent = `${s}`; await sleep(900); }
-    ov.classList.remove('show', 'silence');
-    document.getElementById('overlayKeepout').style.display = '';
-    startBgm('LAST');
     busy = false; stepQueue(); return;
   }
   if (it.type === 'KEEP_OUT') {
     startBgm(state.turn === 11 ? 'LAST' : 'JOKER'); seAlarm();
     const ov = document.getElementById('overlay');
-    ov.classList.remove('silence');
     document.getElementById('overlayKeepout').style.display = '';
     document.getElementById('overlayIncident').textContent = it.incident || '事件発生！';
     document.getElementById('overlayTitle').textContent = it.title || 'JOKER潜伏中…';
@@ -1254,7 +1362,12 @@ async function stepQueue() {
   if (it.type === 'MSG') { render(); busy = false; updateNextButton(); }
 }
 
-function syncBgmForTurn() { if (state.phase === 'ENDED') startBgm('ENDING'); else if (state.turn === 11) startBgm('LAST'); else startBgm(state.phase === 'JOKER' ? 'JOKER' : 'POLICE'); }
+function syncBgmForTurn() {
+  if (silentFinalPending) return;
+  if (state.phase === 'ENDED') startBgm('ENDING');
+  else if (state.turn === 11) startBgm('LAST');
+  else startBgm(state.phase === 'JOKER' ? 'JOKER' : 'POLICE');
+}
 
 function initBoardTreasuresAndSecret() {
   const cells = [];
@@ -1268,7 +1381,7 @@ function initBoardTreasuresAndSecret() {
 
 function startSingle(mode) { ensureAudio(); seClick(); startGame(mode); }
 function startGame(mode) {
-  queue = []; currentQueueItem = null; pendingSnapshot = null; busy = false;
+  queue = []; currentQueueItem = null; pendingSnapshot = null; busy = false; silentFinalPending = false; unreadRadioCount = 0;
   currentMsgSpeaker = 'SYSTEM'; currentMsgText = ''; currentMsgIsWitness = false;
   const humanRole = mode === 'CPU_JOKER' ? 'JOKER' : 'POLICE';
   state = {
@@ -1279,10 +1392,10 @@ function startGame(mode) {
     area: null, buddyArea: null, activeBuddy: 'SPADE', policeStep: 'PLACE_AREA', policeActionUsed: false,
     revealCell: null, sirenPlayed: false, shownTips: new Set(), searchedRooms: new Set(),
     policeStaleTurns: 0, lastPoliceAreaKey: null, missStreak: 0, jokerHiding: false,
-    radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。' }], logs: ['T1 作戦開始']
+    radioMessages: [{ from: '本部', turn: 1, text: '作戦回線接続。', self: false, pin: false }], logs: ['T1 作戦開始']
   };
   initBoardTreasuresAndSecret();
-  viewRole = humanRole; initRadioPresets(); renderRadioLog(); buildRoads();
+  viewRole = humanRole; updateRadioBadge(); renderRadioPresets(); renderRadioLog(); buildRoads();
   document.getElementById('screenTitle').classList.add('hidden');
   document.getElementById('screenLobby').classList.add('hidden');
   document.getElementById('screenGame').classList.remove('hidden');
@@ -1448,7 +1561,7 @@ function setPoliceCmd(cmd) {
     const seq = [];
     if (state.mode !== 'CPU_JOKER') {
       seq.push({ type: 'KEEP_OUT', incident: state.turn === 11 ? 'FINAL' : `T${state.turn}`, title: 'JOKER思考中…', sub: '5秒待機中', onDone: cpuJokerAct });
-      if (state.turn === 11) seq.push({ type: 'SILENCE_LAST' });
+      if (state.turn === 11) seq.push({ type: 'SILENCE_FINAL_BANNER' });
       queuePolicePhase(seq, { isInitial: false, includeTip: true });
     } else {
       queueJokerPhase(seq, { playSilenceIfLast: true, includeTip: true });
@@ -1575,7 +1688,7 @@ function renderTreasureCardGrid(containerId, items, highlightSet) {
 }
 
 function finishGame(winner) {
-  state.phase = 'ENDED'; pendingSnapshot = null;
+  state.phase = 'ENDED'; pendingSnapshot = null; silentFinalPending = false;
   const jScore = calcScore(state.jokerCollected); const pScore = calcScore(state.policeProtected);
   const jHand = evaluateTreasureHand(state.jokerCollected, 'JOKER', winner === 'JOKER');
   const pHand = evaluateTreasureHand(state.policeProtected, 'POLICE', winner === 'POLICE');
