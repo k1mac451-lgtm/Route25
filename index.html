@@ -547,7 +547,7 @@ function evaluateTreasureHand(items, side, isWinner) {
   } else if (hasA && hasH) {
     rank = side === 'JOKER'
       ? { base: 'ハイソ・怪盗貴族', prefixWin: '宵闇の', prefixLose: '調子乗り・', highlight: ['♦A','♥'] }
-      : { base: 'VIP警護・筆頭SP', prefixWin: '誇り高き', prefixLose: '本丸逃し・', highlight: ['♦A','♥'] };
+      : { base: 'VIP警護・筆頭SP', prefixWin: '誇り高き', prefixLose: '警護完遂・', highlight: ['♦A','♥'] };
   } else if (hasJ && hasQ) {
     rank = side === 'JOKER'
       ? { base: '下町・コソ泥コンビ', prefixWin: '路地の', prefixLose: '説教確定・', highlight: ['♦J','♦Q'] }
@@ -555,7 +555,7 @@ function evaluateTreasureHand(items, side, isWinner) {
   } else if (hasH) {
     rank = side === 'JOKER'
       ? { base: 'ハート泥棒', prefixWin: '粋な', prefixLose: '手錠の', highlight: ['♥'] }
-      : { base: 'ハートの番人SP', prefixWin: '純情の', prefixLose: '殉職覚悟・', highlight: ['♥'] };
+      : { base: 'ハートの番人SP', prefixWin: '純情の', prefixLose: '警護完遂・', highlight: ['♥'] };
   } else if (set.size >= 1) {
     rank = side === 'JOKER'
       ? { base: 'おみやげ泥棒', prefixWin: 'ひとまず', prefixLose: '証拠品・', highlight: [...set] }
@@ -570,14 +570,18 @@ function evaluateTreasureHand(items, side, isWinner) {
   return { label, highlight: new Set(rank.highlight) };
 }
 
-/* エピローグ文脈修正：誰がどの立場で語っているか矛盾しないようにする */
+/* エピローグ文脈修正：勝敗・お宝状況・話者の矛盾を解消 */
 function buildEpilogueLine(winner, jokerItems, policeItems) {
-  const jHasH = new Set(jokerItems || []).has('♥');
-  const pHasH = new Set(policeItems || []).has('♥');
+  const jSet = new Set(jokerItems || []);
+  const pSet = new Set(policeItems || []);
+  const jHasH = jSet.has('♥');
+  const pHasH = pSet.has('♥');
+  const pLeads = calcScore(policeItems) > calcScore(jokerItems);
 
   if (winner === 'JOKER') {
     if (jHasH) return '金品も心も、この夜ごと俺のものだ……！また次のルートで会おう。';
-    return '夜風を斬る手際は見事だが、本丸の心までは届かなかったな！';
+    if (pLeads) return 'お宝のヤマは向こうに押さえられたが、最後まで捕まらなかったのは俺の勝ちだぜ！';
+    return '夜風を斬って逃げ切り完了だ。次の幕も、派手に開けてやるさ。';
   }
   if (jHasH) return '金品をさらうのは造作もないが、心まで奪うとはな……！だが出口は塞いだ。';
   if (pHasH) return 'お宝の気配は残しても、最後の砦は渡さん――警護完遂だ！';
@@ -927,6 +931,7 @@ function applySnapshot(s) {
   state.lastJokerLootCount = Math.max(0, Number(s.lastJokerLootCount) || 0);
   state.missStreak = Math.max(0, Number(s.missStreak) || 0);
   state.jokerHiding = !!s.jokerHiding;
+  state.sirenPlayed = !!s.sirenPlayed;
   state.revealCell = null;
   if (Array.isArray(s.radioMessages)) {
     state.radioMessages = s.radioMessages.slice(0, 50).map(m => ({
@@ -938,6 +943,10 @@ function applySnapshot(s) {
   }
   if (Array.isArray(s.logs)) state.logs = s.logs.slice(0, 120).map(l => sanitizeText(l, 120));
   if (Array.isArray(s.shownTips)) state.shownTips = new Set(s.shownTips.map(x => sanitizeText(x, 20)));
+  if (s.phase === 'ENDED') {
+    finishGame(calcScore(state.policeProtected) > calcScore(state.jokerCollected) ? 'POLICE' : 'JOKER');
+    return;
+  }
   syncBgmForTurn(); render();
 }
 function setupDataHandlers(conn) {
@@ -1134,7 +1143,7 @@ function syncSnapshotToPeer() {
       searchedRooms: [...(state.searchedRooms || [])],
       policeStaleTurns: state.policeStaleTurns || 0, lastPoliceAreaKey: state.lastPoliceAreaKey || null,
       lastJokerLootCount: state.lastJokerLootCount || 0,
-      missStreak: state.missStreak || 0, jokerHiding: state.jokerHiding,
+      missStreak: state.missStreak || 0, jokerHiding: state.jokerHiding, sirenPlayed: state.sirenPlayed,
       radioMessages: state.radioMessages, logs: state.logs, shownTips: [...state.shownTips]
     }
   });
@@ -1488,7 +1497,7 @@ function areaScore(area) {
 }
 function getAdjacentAreas(area) { return [[-1,0],[1,0],[0,-1],[0,1]].map(([dr,dc]) => ({ r: area.r + dr, c: area.c + dc })).filter(a => a.r >= 0 && a.r < 4 && a.c >= 0 && a.c < 4); }
 
-/* 警察CPUは「移動」か「捜査」のどちらか1手のみ行う（同時実行バグ修正） */
+/* 警察CPUは「移動」か「捜査」のどちらか1手のみ行う */
 function cpuPoliceAct() {
   if (!state.searchedRooms) state.searchedRooms = new Set();
   if (!state.area) state.area = { r: 1, c: 1 };
