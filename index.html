@@ -1072,11 +1072,16 @@ function queueJokerPhase(seq, { playSilenceIfLast = false, includeTip = true } =
     type: 'CUTIN',
     kicker: isLast ? 'FINAL' : `TURN ${state.turn}`,
     title: isLast ? 'ラストエスケープ' : 'JOKERサイド',
-    sub: isLast ? '逃げ切れ！' : 'ルートを決めよう…',
-    duration: 3000,
-    afterSpeaker: 'JOKER',
-    afterText: isLast ? '最終ターンだ。最後まで逃げ切り、夜に名を刻め。' : 'お宝を奪い、11ターン逃げ切れ。痕跡にダイヤを残すのが俺の流儀だ。'
+    sub: '',
+    duration: 3000
   });
+  pushUniqueMsg(
+    seq,
+    'JOKER',
+    isLast
+      ? '最終ターンだ。最後まで逃げ切り、夜に名を刻め。（送る / ▼ 次へ）'
+      : 'お宝を奪い、11ターン逃げ切れ。痕跡にダイヤを残すのが俺の流儀だ。'
+  );
   if (includeTip) pushTurnTipQueue(seq, 'JOKER');
 }
 function queuePolicePhase(seq, { isInitial = false, includeTip = true } = {}) {
@@ -1096,13 +1101,21 @@ function queuePolicePhase(seq, { isInitial = false, includeTip = true } = {}) {
     type: 'CUTIN',
     kicker: isInitial ? '事件発生' : (isLast ? 'FINAL' : `TURN ${state.turn}`),
     title: isInitial ? '捜査開始' : (isLast ? '最終捜査' : '警察サイド'),
-    sub: isInitial ? '犯人はダイヤのカードを残し逃走…JOKERだ！' : '包囲網を展開せよ',
-    duration: isInitial ? 3200 : 2800,
-    afterSpeaker: '捜査本部',
-    afterText: isInitial
-      ? '犯人はダイヤのカードを残し逃走…JOKERだ！宿敵を包囲し、お宝を守り抜け。'
-      : (isLast ? '最終捜査だ。最後の包囲を完成させ、JOKERを逮捕しろ！' : '包囲網を展開せよ。移動か捜査の1手を選ぼう。')
+    sub: '',
+    duration: 3000
   });
+  if (isInitial) {
+    pushUniqueMsg(seq, '捜査本部', '犯人はダイヤのカードを残し逃走…JOKERだ！');
+    pushUniqueMsg(seq, '捜査本部', '宿敵JOKERを包囲し、お宝を守り抜け。まずはA1〜D4から照射エリアを選ぼう。');
+  } else {
+    pushUniqueMsg(
+      seq,
+      '捜査本部',
+      isLast
+        ? '最終捜査だ。最後の包囲を完成させ、JOKERを逮捕しろ！'
+        : '包囲網を展開せよ。移動か捜査の1手を選ぼう。'
+    );
+  }
   if (includeTip) pushTurnTipQueue(seq, 'POLICE');
 }
 
@@ -1186,9 +1199,6 @@ async function stepQueue() {
     el.classList.add('show');
     await sleep(Math.max(3000, it.duration || 4000));
     el.classList.remove('show');
-    if (it.afterSpeaker || it.afterText) {
-      setMessage(it.afterSpeaker || 'SYSTEM', it.afterText || '', false);
-    }
     busy = false; stepQueue(); return;
   }
   if (it.type === 'SILENCE_LAST') {
@@ -1272,21 +1282,15 @@ function startGame(mode) {
 
   if (mode === 'CPU_JOKER') {
     const seq = [
-      {
-        type: 'CUTIN',
-        kicker: 'JOKERの犯行',
-        title: '始動',
-        sub: 'さぁ…ルートを決めよう',
-        duration: 3500,
-        afterSpeaker: 'JOKER',
-        afterText: 'さぁ…ルートを決めよう。お宝を奪い、11ターン逃げ切る。ダイヤの痕跡を残すのが俺の流儀だ。'
-      }
+      { type: 'CUTIN', kicker: 'JOKERの犯行', title: '始動', sub: '', duration: 3000 }
     ];
+    pushUniqueMsg(seq, 'JOKER', 'さぁ…ルートを決めよう。今夜のお宝は俺がいただく。');
+    pushUniqueMsg(seq, 'JOKER', '目的は11ターンの逃走とお宝奪取。入った部屋にはダイヤの痕跡を残すのが流儀だ。');
     pushTurnTipQueue(seq, 'JOKER');
     enqueue(seq);
   } else {
     const seq = [
-      { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: '犯人はダイヤのカードを残し逃走…JOKERだ！', onDone: cpuJokerAct }
+      { type: 'KEEP_OUT', incident: '事件発生！', title: 'JOKER潜伏中…', sub: 'JOKERテーマ再生中（5秒）', onDone: cpuJokerAct }
     ];
     queuePolicePhase(seq, { isInitial: true, includeTip: true });
     enqueue(seq);
@@ -1426,7 +1430,7 @@ function setPoliceCmd(cmd) {
     if (state.turn >= 11) {
       const seq = [];
       pushUniqueMsg(seq, '捜査本部', 'くそっ…最後まで追い込めなかったか。赤色灯の向こうへJOKERが消えていく…！');
-      seq.push({ type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 3500 });
+      seq.push({ type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: '', duration: 3000 });
       seq.push({ type: 'RUN', fn: () => finishGame('JOKER') });
       enqueue(seq);
       return;
@@ -1536,7 +1540,7 @@ function cpuPoliceAct() {
   if (state.turn >= 11) {
     pushUniqueMsg(seq, '捜査無線', '時間切れだ…！JOKERを追い込めず、闇のルートへ逃げ切られた！');
     seq.push(
-      { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: 'JOKERを追い込めなかった', duration: 3500 },
+      { type: 'CUTIN', kicker: 'TIME UP', title: '包囲失敗…', sub: '', duration: 3000 },
       { type: 'RUN', fn: () => finishGame('JOKER') }
     );
     enqueue(seq); return;
@@ -1584,7 +1588,7 @@ function finishGame(winner) {
 
   enqueue([
     { type: 'MSG', speaker: epilogueSpeaker, text: epilogue },
-    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: winner === 'POLICE' ? '赤色灯が夜を裂く' : '煙幕の向こうへ', duration: 3500 },
+    { type: 'CUTIN', kicker: 'FINISH', title: winner === 'POLICE' ? '連行サイレン' : '怪盗逃走', sub: '', duration: 3000 },
     { type: 'RUN', fn: () => { if (winner === 'JOKER') seJokerFinish(); startBgm('ENDING'); openModal('resultModal'); } }
   ]);
 }
